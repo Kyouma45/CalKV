@@ -1,0 +1,65 @@
+{
+ "status": "FINAL (confirmed by the user directly in this session, 2026-12-01 ~12:02 IST)",
+ "rule": "Pre-registered TEST decision: holdout8b_razornostate_f25_syn+holdout8b_razornostate_f25_pg19 vs holdout8b_razor_f25_syn+holdout8b_razor_f25_pg19, fixed sweep spec. Deciding tasks by the ceiling / floor rule (full-attention test EM >= 0.8 on holdout8b_full_syn+holdout8b_full_pg19; floor holdout8b_streaming_f25_syn+holdout8b_streaming_f25_pg19 (StreamingLLM, same budget) below full with bootstrap lower bound > 0); PG-19 key-NLL always decides. Pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain >= -0.05) OR (EM gain lower bound > 0 AND key-NLL gain >= -0.01). Paired bootstrap over documents / examples, 10k resamples.",
+ "ours": "holdout8b_razornostate_f25_syn+holdout8b_razornostate_f25_pg19",
+ "ref": "holdout8b_razor_f25_syn+holdout8b_razor_f25_pg19",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding": {
+  "key_nll_gain": 0.25978394441914804,
+  "key_ci95": [
+   0.191668507871123,
+   0.3325486398397051
+  ],
+  "n_docs": 49,
+  "em_gain": 0.00375,
+  "em_ci95": [
+   -0.00125,
+   0.00875
+  ],
+  "pass": true,
+  "per_task_em": {
+   "niah_single": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multikey": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multivalue": {
+    "ours": 0.89,
+    "ref": 0.875
+   },
+   "vartrack": {
+    "ours": 0.11,
+    "ref": 0.0925
+   },
+   "cwe": {
+    "ours": 0.2533333333333333,
+    "ref": 0.25999999999999995
+   },
+   "multiturn": {
+    "ours": 0.995,
+    "ref": 0.995
+   }
+  }
+ },
+ "decision": "pass",
+ "key_nll_gain": 0.25978394441914804,
+ "key_ci95": [
+  0.191668507871123,
+  0.3325486398397051
+ ],
+ "em_gain": 0.00375,
+ "em_ci95": [
+  -0.00125,
+  0.00875
+ ],
+ "reported_not_deciding": {}
+}

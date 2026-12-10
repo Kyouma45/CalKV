@@ -1,0 +1,115 @@
+{
+ "status": "REPORTED (registration 6 \u00a74, OSF w6q72)",
+ "model": "Qwen/Qwen3-8B (registration 3 revision), thinking off",
+ "protocol": "ours: whole prompt (incl. the question) prefilled exactly, compressed once; registration 3's token sequence",
+ "full": {
+  "avg": 93.70641025641027,
+  "tasks": {
+   "cwe": 97.1,
+   "fwe": 85.33333333333331,
+   "niah_multikey_1": 100.0,
+   "niah_multikey_2": 99.0,
+   "niah_multikey_3": 100.0,
+   "niah_multiquery": 100.0,
+   "niah_multivalue": 99.75,
+   "niah_single_1": 100.0,
+   "niah_single_2": 100.0,
+   "niah_single_3": 100.0,
+   "qa_1": 78.0,
+   "qa_2": 59.0,
+   "vt": 100.0
+  }
+ },
+ "arms": {
+  "razor_25": {
+   "avg": 92.21153846153847,
+   "drop_from_full": 1.4948717948717984,
+   "kv_fraction": 0.24994710181652127,
+   "tasks": {
+    "cwe": 93.8,
+    "fwe": 82.0,
+    "niah_multikey_1": 100.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 99.75,
+    "niah_multivalue": 88.0,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 79.0,
+    "qa_2": 59.0,
+    "vt": 98.2
+   }
+  },
+  "razor_calkv_25": {
+   "avg": 92.61282051282052,
+   "drop_from_full": 1.093589743589746,
+   "kv_fraction": 0.2498428733905872,
+   "tasks": {
+    "cwe": 95.6,
+    "fwe": 84.66666666666669,
+    "niah_multikey_1": 100.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 100.0,
+    "niah_multivalue": 89.5,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 79.0,
+    "qa_2": 58.0,
+    "vt": 98.2
+   }
+  },
+  "kvzip_25": {
+   "avg": 93.52564102564102,
+   "drop_from_full": 0.18076923076924345,
+   "kv_fraction": 0.2500000054648343,
+   "tasks": {
+    "cwe": 97.5,
+    "fwe": 81.33333333333333,
+    "niah_multikey_1": 100.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 100.0,
+    "niah_multivalue": 100.0,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 78.0,
+    "qa_2": 60.0,
+    "vt": 100.0
+   }
+  },
+  "kvzip_calkv_25": {
+   "avg": 93.51923076923077,
+   "drop_from_full": 0.18717948717949184,
+   "kv_fraction": 0.24999992792166142,
+   "tasks": {
+    "cwe": 97.0,
+    "fwe": 82.0,
+    "niah_multikey_1": 100.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 100.0,
+    "niah_multivalue": 99.75,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 78.0,
+    "qa_2": 60.0,
+    "vt": 100.0
+   }
+  }
+ },
+ "gu_reg3": {
+  "full": 93.79615384615384,
+  "indexmem_25pct": 92.9923076923077,
+  "drop_from_own_full": 0.8038461538461377
+ },
+ "differences_to_state": [
+  "protocol: ours compresses the whole prompt once (incl. the question) and decodes exactly over the kept cache; theirs (registration 3) compressed the context only, in their mask-mode preset",
+  "memory accounting: their 2048 entries per KV head incl. 64 CMP slots vs our kept fraction incl. the compensation token / CalKV statistics",
+  "devices: theirs RTX PRO 6000 (full) / H100 NVL (method); ours as recorded in each JSON"
+ ]
+}

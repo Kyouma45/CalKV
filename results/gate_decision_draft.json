@@ -1,0 +1,292 @@
+{
+ "status": "DRAFT (needs amtr-9b confirmation)",
+ "procedure": "docs/PLAN.md Phase 0, pre-registered 2026-11-24",
+ "splits": {
+  "key_nll": "PG-19 test books 50-99",
+  "synthetic": "fixed seeds 0-19 (WikiText filler)",
+  "selection": "PG-19 validation books 0-49 (none used here)"
+ },
+ "sources": {
+  "full": "results/eval/Qwen3-0.6B-Base_gate_full_L8192.json",
+  "drop_x0": "results/eval/Qwen3-0.6B-Base_gate_drop_x0_L8192.json"
+ },
+ "tasks": {
+  "niah_single": {
+   "full_em": 1.0,
+   "drop_x0_em": 1.0,
+   "full_minus_drop": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "deciding": false,
+   "full_logp": -0.012005015858449042
+  },
+  "niah_multikey": {
+   "full_em": 1.0,
+   "drop_x0_em": 1.0,
+   "full_minus_drop": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "deciding": false,
+   "full_logp": -0.019260720675811173
+  },
+  "niah_multivalue": {
+   "full_em": 0.8,
+   "drop_x0_em": 0.75,
+   "full_minus_drop": 0.05,
+   "ci95": [
+    -0.0125,
+    0.1125
+   ],
+   "deciding": false,
+   "full_logp": -0.09069396485574543
+  },
+  "vartrack": {
+   "full_em": 0.4,
+   "drop_x0_em": 0.1125,
+   "full_minus_drop": 0.2875,
+   "ci95": [
+    0.175,
+    0.4
+   ],
+   "deciding": false,
+   "full_logp": -0.8212103846948594
+  },
+  "cwe": {
+   "full_em": 0.08333333333333333,
+   "drop_x0_em": 0.06666666666666667,
+   "full_minus_drop": 0.016666666666666666,
+   "ci95": [
+    -0.05,
+    0.08333333333333333
+   ],
+   "deciding": false,
+   "full_logp": -5.279289696613947
+  },
+  "multiturn": {
+   "full_em": 0.9875,
+   "drop_x0_em": 0.9125,
+   "full_minus_drop": 0.075,
+   "ci95": [
+    0.025,
+    0.1375
+   ],
+   "deciding": true,
+   "full_logp": -0.013985233456878632
+  },
+  "pg19_key_nll": {
+   "full": 0.7034059658646583,
+   "drop_x0": 1.8524227738380432,
+   "deciding": true
+  }
+ },
+ "variants": {
+  "B3_fp32": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_fold_B3_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x129_L8192.json",
+   "extra_tokens": 129,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": -0.095090252161026,
+   "key_ci95": [
+    -0.23384174481034276,
+    0.02407024390995502
+   ],
+   "em_inconclusive": true,
+   "pass": false
+  },
+  "B3_bf16": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_fold_B3_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x65_L8192.json",
+   "extra_tokens": 65,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": 0.006104901432991028,
+   "key_ci95": [
+    -0.10061525233089923,
+    0.0876135999709367
+   ],
+   "em_inconclusive": true,
+   "pass": false
+  },
+  "B5_M2_fp32": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_fold_B5_M2_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x257_L8192.json",
+   "extra_tokens": 257,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0125,
+    0.1
+   ],
+   "key_nll_gain": -0.1845207244157791,
+   "key_ci95": [
+    -0.3135411521047353,
+    -0.06879269421100631
+   ],
+   "em_inconclusive": false,
+   "pass": false
+  },
+  "B5_M2_bf16": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_fold_B5_M2_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x129_L8192.json",
+   "extra_tokens": 129,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": -0.08948102593421936,
+   "key_ci95": [
+    -0.21962023809552192,
+    0.020728343874216033
+   ],
+   "em_inconclusive": true,
+   "pass": false
+  },
+  "B5_fp32": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_fold_B5_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x385_L8192.json",
+   "extra_tokens": 385,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0125,
+    0.1
+   ],
+   "key_nll_gain": -0.3041855454444885,
+   "key_ci95": [
+    -0.4401571019738913,
+    -0.1705619093030691
+   ],
+   "em_inconclusive": false,
+   "pass": false
+  },
+  "B5_bf16": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_fold_B5_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x193_L8192.json",
+   "extra_tokens": 193,
+   "em_gain": 0.0625,
+   "em_ci95": [
+    0.025,
+    0.1125
+   ],
+   "key_nll_gain": -0.16089135110378266,
+   "key_ci95": [
+    -0.28606833815574645,
+    -0.049842128828167916
+   ],
+   "em_inconclusive": false,
+   "pass": false
+  },
+  "heads_B3_bf16": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_heads_fold_B3_bf16_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x65_L8192.json",
+   "extra_tokens": 65,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": 0.006104901432991028,
+   "key_ci95": [
+    -0.10084390051662923,
+    0.0876730478554964
+   ],
+   "pass": false,
+   "kv": {
+    "tokens": 1277144.1875,
+    "full": 1605632,
+    "fraction": 0.7954152554881816
+   },
+   "role": "DECIDING"
+  },
+  "heads_B5_M2_fp32": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_heads_fold_B5_M2_fp32_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x257_L8192.json",
+   "extra_tokens": 257,
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0125,
+    0.1
+   ],
+   "key_nll_gain": -0.02787082493305206,
+   "key_ci95": [
+    -0.08496778413653373,
+    0.025035159066319444
+   ],
+   "pass": false,
+   "kv": {
+    "tokens": 1286384.2890625,
+    "full": 1605632,
+    "fraction": 0.8011700620456618
+   },
+   "role": "secondary"
+  },
+  "heads_B5_fp32": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_heads_fold_B5_fp32_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x385_L8192.json",
+   "extra_tokens": 385,
+   "em_gain": 0.03749999999999998,
+   "em_ci95": [
+    -0.0125,
+    0.0875
+   ],
+   "key_nll_gain": -0.05480803251266479,
+   "key_ci95": [
+    -0.12560946360230446,
+    0.006264917328953726
+   ],
+   "pass": false,
+   "kv": {
+    "tokens": 1292528.265625,
+    "full": 1605632,
+    "fraction": 0.8049965780608508
+   },
+   "role": "secondary"
+  },
+  "heads_B5_bf16": {
+   "fold": "results/eval/Qwen3-0.6B-Base_gate_heads_fold_B5_bf16_L8192.json",
+   "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x193_L8192.json",
+   "extra_tokens": 193,
+   "em_gain": 0.04999999999999993,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": -0.11140028834342956,
+   "key_ci95": [
+    -0.22738075733184815,
+    -0.010669549852609676
+   ],
+   "pass": false,
+   "kv": {
+    "tokens": 1283289.67578125,
+    "full": 1605632,
+    "fraction": 0.7992427130134738
+   },
+   "role": "secondary"
+  }
+ },
+ "deciding_tasks": [
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "fallback_selection": {
+  "selected": "B3_bf16",
+  "rule": "KV-head fallback: the single deciding (variant, precision) is the one with the highest median layer-level r_own over the six gate layers on PG-19 VALIDATION books 0-49 (results/phase2/layer_local_lc8k.json). Its head mask is r_own_kv > 0 on the same validation books. Only this run decides; the other five are secondary.",
+  "fixed_at": "2026-11-24T08:36:27"
+ },
+ "decision_kv_head_granularity": "kill",
+ "notes": [
+  "Which tasks decide follows mechanically from the pre-registered ceiling/floor rule (full EM >= 0.8 AND plain drop clearly below full). With six of 28 layers compressed, retrieval in Qwen3-0.6B is redundant across layers: NIAH single / multi-key stay at EM 1.00 under plain drop, multi-value 0.80 -> 0.75, multi-turn 0.99 -> 0.91; VT drops 0.40 -> 0.11 but its full-attention ceiling is < 0.8 (secondary by rule). Key-token NLL moves 0.70 -> 1.85 nats. The gate is therefore decided mainly by LongPPL key-token NLL (always deciding), possibly plus multi-turn. This was flagged before any fold result existed (message to amtr-9b, 2026-11-24) and is not a change of procedure."
+ ],
+ "decision_layer_granularity": "kill_layer (run the KV-head fallback before any kill)"
+}

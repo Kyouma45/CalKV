@@ -1,0 +1,95 @@
+{
+ "status": "REPORTED (registration 5 \u00a72, filed zcb89; razor25_8b, TEST)",
+ "base": "8b_razor_f25",
+ "calkv": "8b_calkv_f25",
+ "parity_own_vs_original": {
+  "max_abs_dkey": 0.0,
+  "n_key_identical": true,
+  "em_rows_identical": {
+   "niah_single": true,
+   "niah_multikey": true,
+   "niah_multivalue": true,
+   "vartrack": true,
+   "cwe": true,
+   "multiturn": true
+  }
+ },
+ "n_docs": 20,
+ "key_nll": {
+  "base": 1.359288477897644,
+  "own": 1.1034012652933598,
+  "shuffle": 1.149569718539715,
+  "const": 1.161493495106697
+ },
+ "calkv_gain": [
+  0.25588721260428426,
+  0.1960329407826066,
+  0.3155236200988292
+ ],
+ "variants": {
+  "M1_shuffled": {
+   "share_of_calkv_gain": [
+    0.8195749886190989,
+    0.7285858313812857,
+    0.9283460533784388
+   ],
+   "variant_minus_own": [
+    0.04616845324635506,
+    0.016798232961446048,
+    0.07623074777424335
+   ],
+   "reading": "B (distribution-shift repair)"
+  },
+  "M2a_constant": {
+   "share_of_calkv_gain": [
+    0.772977206550865,
+    0.6764306222449401,
+    0.8713357224268232
+   ],
+   "variant_minus_own": [
+    0.05809222981333732,
+    0.03056298887357116,
+    0.08729264914989472
+   ],
+   "reading": "B (distribution-shift repair)"
+  }
+ },
+ "em": {
+  "niah_single": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  },
+  "niah_multikey": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  },
+  "niah_multivalue": {
+   "base": 0.8875,
+   "own": 0.8875,
+   "shuffle": 0.9,
+   "const": 0.9
+  },
+  "vartrack": {
+   "base": 0.0625,
+   "own": 0.0875,
+   "shuffle": 0.075,
+   "const": 0.1125
+  },
+  "cwe": {
+   "base": 0.31666666666666665,
+   "own": 0.3,
+   "shuffle": 0.3,
+   "const": 0.2833333333333333
+  },
+  "multiturn": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  }
+ }
+}

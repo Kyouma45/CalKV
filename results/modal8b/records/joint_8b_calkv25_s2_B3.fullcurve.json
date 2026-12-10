@@ -1,0 +1,77 @@
+{
+ "source": "parsed from /logs/calibrate_s2.log (Modal Volume amtr-8b); attempt 1 = steps 0-150 (stopped after step 150 when the local client was killed), attempt 2 = resumed from the step-150 checkpoint (next_step 151)",
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.0612,
+   "val_kl": 0.0518,
+   "peak_gb": 22.8,
+   "s_in_attempt": 33,
+   "attempt": 1
+  },
+  {
+   "step": 25,
+   "train_kl": 0.0394,
+   "val_kl": 0.0463,
+   "peak_gb": 23.1,
+   "s_in_attempt": 292,
+   "attempt": 1
+  },
+  {
+   "step": 50,
+   "train_kl": 0.0329,
+   "val_kl": 0.0433,
+   "peak_gb": 23.1,
+   "s_in_attempt": 551,
+   "attempt": 1
+  },
+  {
+   "step": 75,
+   "train_kl": 0.0299,
+   "val_kl": 0.0401,
+   "peak_gb": 23.1,
+   "s_in_attempt": 810,
+   "attempt": 1
+  },
+  {
+   "step": 100,
+   "train_kl": 0.0388,
+   "val_kl": 0.0389,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1068,
+   "attempt": 1
+  },
+  {
+   "step": 125,
+   "train_kl": 0.0266,
+   "val_kl": 0.0383,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1327,
+   "attempt": 1
+  },
+  {
+   "step": 150,
+   "train_kl": 0.0299,
+   "val_kl": 0.0375,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1586,
+   "attempt": 1
+  },
+  {
+   "step": 175,
+   "train_kl": 0.0305,
+   "val_kl": 0.0373,
+   "peak_gb": 23.1,
+   "s_in_attempt": 276,
+   "attempt": 2
+  },
+  {
+   "step": 199,
+   "train_kl": 0.0254,
+   "val_kl": 0.0373,
+   "peak_gb": 23.1,
+   "s_in_attempt": 524,
+   "attempt": 2
+  }
+ ]
+}

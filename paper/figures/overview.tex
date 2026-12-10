@@ -1,0 +1,38 @@
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=3.5pt]},
+  box/.style={draw=black!30, rounded corners=2pt, align=center, inner ysep=3pt, inner xsep=6pt, fill=white, minimum width=#1},
+  box/.default=3.5cm,
+  learn/.style={draw=calblue, rounded corners=2pt, align=center, inner ysep=3pt, inner xsep=6pt, fill=calblue!10, minimum width=#1},
+  learn/.default=4.3cm,
+  arr/.style={->, black!55, line width=0.6pt},
+  tok/.style={minimum width=6.5pt, minimum height=9pt, inner sep=0pt, draw=white, line width=0.7pt, fill=black!18},
+]
+\foreach \i in {0,...,15} { \node[tok] (t\i) at (\i*0.255, 0) {}; }
+\foreach \i in {0,1,4,8,13,14,15} { \node[tok, fill=calblue] at (t\i) {}; }
+\node[anchor=south, align=center] at (1.9, 0.25) {prompt KV cache of one head};
+\node[tok, fill=calblue, anchor=west] (lk) at (0.0,-0.5) {};
+\node[anchor=west, inner sep=2pt] at (lk.east) {kept $\Xset$};
+\node[tok, anchor=west] (ld) at (1.75,-0.5) {};
+\node[anchor=west, inner sep=2pt] at (ld.east) {discarded $\Eset$};
+
+\node[box] (att) at (6.55, 0.95) {exact attention of query $q$\\ over kept tokens: \ $\oX$, \ $\LSE_\Xset$};
+\node[box] (stat) at (6.55, -0.75) {statistics of discarded tokens\\ $n_\Eset,\ \bar k_\Eset,\ \bar v_\Eset$ \ ($\approx$\,1 token)};
+
+\node[learn] (f) at (11.4, 0.2) {share correction $f$\\ $\hat\zeta=\log n_\Eset+q^\top\bar k_\Eset/\sqrt d+f(\cdot)$};
+\node[learn] (g) at (11.4, -0.95) {contribution correction $g$\\ $\hatoE=\bar v_\Eset+g(\cdot)$};
+\begin{scope}[on background layer]
+  \node[draw=calblue!45, rounded corners=3pt, fill=calblue!4, fit=(f)(g), inner sep=4pt,
+        label={[font=\scriptsize, text=black!65, inner sep=1pt]below:learned; all layers calibrated jointly}] (lbox) {};
+\end{scope}
+
+\node[box=2.9cm] (mix) at (15.55, -0.37) {$o=\hat\lambda\,\oX+(1-\hat\lambda)\,\hatoE$\\[1pt] $\hat\lambda=\sigma(\LSE_\Xset-\hat\zeta)$};
+
+\draw[arr] (4.15,0) -- (4.55,0) |- (att.west);
+\draw[arr] (4.15,0) -- (4.55,0) |- (stat.west);
+\draw[arr] (stat.east) -- (f.west);
+\draw[arr] (stat.east) -- (g.west);
+\draw[arr] (att.east) -- (mix.north |- att.east) -- (mix.north);
+\draw[arr] (f.east) -- ([yshift=5pt]mix.west);
+\draw[arr] (g.east) -- ([yshift=-5pt]mix.west);
+\end{tikzpicture}

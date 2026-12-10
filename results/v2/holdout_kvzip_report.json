@@ -1,0 +1,286 @@
+{
+ "status": "REPORTED (fresh-holdout specification; KVzip at the deciding budgets; means only, no contrast registered)",
+ "budgets": {
+  "f5": {
+   "kvzip": {
+    "em": {
+     "niah_single": 0.06,
+     "niah_multikey": 0.06,
+     "niah_multivalue": 0.0,
+     "vartrack": 0.0,
+     "cwe": 0.03333333333333333,
+     "multiturn": 0.1075
+    },
+    "em_mean6": 0.04347222222222222,
+    "pg19": {
+     "nll": 3.0307995796203615,
+     "nll_key": 3.1797878965735435,
+     "nll_far": 2.356515610218048
+    }
+   },
+   "cakenostate": {
+    "em": {
+     "niah_single": 0.56,
+     "niah_multikey": 0.21,
+     "niah_multivalue": 0.1025,
+     "vartrack": 0.1025,
+     "cwe": 0.026666666666666665,
+     "multiturn": 0.16
+    },
+    "em_mean6": 0.1936111111111111,
+    "pg19": {
+     "nll": 2.940867443084717,
+     "nll_key": 3.6506018166740737,
+     "nll_far": 2.3558837080001833
+    }
+   },
+   "cake": {
+    "em": {
+     "niah_single": 0.34,
+     "niah_multikey": 0.11,
+     "niah_multivalue": 0.045,
+     "vartrack": 0.06,
+     "cwe": 0.02,
+     "multiturn": 0.06
+    },
+    "em_mean6": 0.10583333333333333,
+    "pg19": {
+     "nll": 2.949457869529724,
+     "nll_key": 3.864500838021437,
+     "nll_far": 2.3797425746917726
+    }
+   },
+   "streaming": {
+    "em": {
+     "niah_single": 0.0,
+     "niah_multikey": 0.0,
+     "niah_multivalue": 0.0,
+     "vartrack": 0.0,
+     "cwe": 0.02333333333333333,
+     "multiturn": 0.0
+    },
+    "em_mean6": 0.0038888888888888883,
+    "pg19": {
+     "nll": 2.97205979347229,
+     "nll_key": 4.802213450272878,
+     "nll_far": 2.4381579661369326
+    }
+   }
+  },
+  "f10": {
+   "kvzip": {
+    "em": {
+     "niah_single": 0.8,
+     "niah_multikey": 0.74,
+     "niah_multivalue": 0.2675,
+     "vartrack": 0.125,
+     "cwe": 0.026666666666666665,
+     "multiturn": 0.495
+    },
+    "em_mean6": 0.40902777777777777,
+    "pg19": {
+     "nll": 2.9524769163131714,
+     "nll_key": 1.633280775199334,
+     "nll_far": 2.229543809890747
+    }
+   },
+   "cakenostate": {
+    "em": {
+     "niah_single": 0.76,
+     "niah_multikey": 0.47,
+     "niah_multivalue": 0.22,
+     "vartrack": 0.2075,
+     "cwe": 0.026666666666666665,
+     "multiturn": 0.4125
+    },
+    "em_mean6": 0.34944444444444445,
+    "pg19": {
+     "nll": 2.9183225536346438,
+     "nll_key": 3.0438822197417417,
+     "nll_far": 2.3097096562385557
+    }
+   },
+   "cake": {
+    "em": {
+     "niah_single": 0.66,
+     "niah_multikey": 0.39,
+     "niah_multivalue": 0.1025,
+     "vartrack": 0.175,
+     "cwe": 0.02333333333333333,
+     "multiturn": 0.23
+    },
+    "em_mean6": 0.2634722222222222,
+    "pg19": {
+     "nll": 2.9270839738845824,
+     "nll_key": 3.2975308249394097,
+     "nll_far": 2.3384437727928162
+    }
+   },
+   "streaming": {
+    "em": {
+     "niah_single": 0.06,
+     "niah_multikey": 0.04,
+     "niah_multivalue": 0.025,
+     "vartrack": 0.0,
+     "cwe": 0.03333333333333333,
+     "multiturn": 0.0
+    },
+    "em_mean6": 0.02638888888888889,
+    "pg19": {
+     "nll": 2.9502687740325926,
+     "nll_key": 3.9450025856494904,
+     "nll_far": 2.4122182822227476
+    }
+   }
+  },
+  "f15": {
+   "kvzip": {
+    "em": {
+     "niah_single": 0.99,
+     "niah_multikey": 0.94,
+     "niah_multivalue": 0.45,
+     "vartrack": 0.21,
+     "cwe": 0.04666666666666666,
+     "multiturn": 0.6
+    },
+    "em_mean6": 0.5394444444444444,
+    "pg19": {
+     "nll": 2.9004734420776366,
+     "nll_key": 1.2809879574924707,
+     "nll_far": 2.1727235317230225
+    }
+   },
+   "razornostate": {
+    "em": {
+     "niah_single": 1.0,
+     "niah_multikey": 0.94,
+     "niah_multivalue": 0.615,
+     "vartrack": 0.1175,
+     "cwe": 0.05,
+     "multiturn": 0.81
+    },
+    "em_mean6": 0.58875,
+    "pg19": {
+     "nll": 2.8928395223617556,
+     "nll_key": 1.5950251302371423,
+     "nll_far": 2.161670150756836
+    }
+   },
+   "razor": {
+    "em": {
+     "niah_single": 1.0,
+     "niah_multikey": 0.93,
+     "niah_multivalue": 0.55,
+     "vartrack": 0.0825,
+     "cwe": 0.03666666666666667,
+     "multiturn": 0.68
+    },
+    "em_mean6": 0.5465277777777778,
+    "pg19": {
+     "nll": 2.925983123779297,
+     "nll_key": 2.5160620138049126,
+     "nll_far": 2.24781418800354
+    }
+   },
+   "streaming": {
+    "em": {
+     "niah_single": 0.12,
+     "niah_multikey": 0.07,
+     "niah_multivalue": 0.05,
+     "vartrack": 0.0125,
+     "cwe": 0.04,
+     "multiturn": 0.06
+    },
+    "em_mean6": 0.05875,
+    "pg19": {
+     "nll": 2.934023561477661,
+     "nll_key": 3.4716631465901933,
+     "nll_far": 2.3836151719093324
+    }
+   }
+  },
+  "f25": {
+   "kvzip": {
+    "em": {
+     "niah_single": 1.0,
+     "niah_multikey": 0.94,
+     "niah_multivalue": 0.625,
+     "vartrack": 0.4075,
+     "cwe": 0.07,
+     "multiturn": 0.7375
+    },
+    "em_mean6": 0.63,
+    "pg19": {
+     "nll": 2.8684584093093872,
+     "nll_key": 1.0349348615854979,
+     "nll_far": 2.1368829464912413
+    }
+   },
+   "razornostate": {
+    "em": {
+     "niah_single": 1.0,
+     "niah_multikey": 0.94,
+     "niah_multivalue": 0.66,
+     "vartrack": 0.165,
+     "cwe": 0.07333333333333333,
+     "multiturn": 0.8025
+    },
+    "em_mean6": 0.6068055555555555,
+    "pg19": {
+     "nll": 2.8692460203170778,
+     "nll_key": 1.2656086768644552,
+     "nll_far": 2.1475745582580568
+    }
+   },
+   "razor": {
+    "em": {
+     "niah_single": 1.0,
+     "niah_multikey": 0.94,
+     "niah_multivalue": 0.595,
+     "vartrack": 0.1075,
+     "cwe": 0.06333333333333332,
+     "multiturn": 0.7125
+    },
+    "em_mean6": 0.5697222222222222,
+    "pg19": {
+     "nll": 2.8835663270950316,
+     "nll_key": 1.6824472428609927,
+     "nll_far": 2.1950422859191896
+    }
+   },
+   "streaming": {
+    "em": {
+     "niah_single": 0.22,
+     "niah_multikey": 0.22,
+     "niah_multivalue": 0.125,
+     "vartrack": 0.0625,
+     "cwe": 0.06,
+     "multiturn": 0.1775
+    },
+    "em_mean6": 0.14416666666666667,
+    "pg19": {
+     "nll": 2.907776174545288,
+     "nll_key": 2.781699252935747,
+     "nll_far": 2.3107074308395386
+    }
+   }
+  }
+ },
+ "missing": [],
+ "full": {
+  "em": {
+   "niah_single": 1.0,
+   "niah_multikey": 0.96,
+   "niah_multivalue": 0.7975,
+   "vartrack": 0.4025,
+   "cwe": 0.07333333333333333,
+   "multiturn": 0.9625
+  },
+  "em_mean6": 0.6993055555555556,
+  "pg19": {
+   "nll": 2.8400000047683718,
+   "nll_key": 0.6989769442006946,
+   "nll_far": 2.093176953792572
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "config": {
+  "method": "razor",
+  "tasks": "niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19",
+  "n": 20,
+  "n_docs": 0,
+  "L": 8192,
+  "W": 256,
+  "key_W": 256,
+  "n_sink": 4,
+  "layers": "",
+  "heads": "",
+  "extra": 0,
+  "variant": "B5",
+  "params_tag": "lc16k",
+  "bank_bytes": 4,
+  "budget": 0,
+  "obs": 0,
+  "ratio": 0.5,
+  "frac": 0.05,
+  "kernel": 5,
+  "tau1": 1.0,
+  "tau2": 1.0,
+  "razor_frac": 0.1,
+  "seed": 0,
+  "name": "sweep_razor_f5",
+  "model": "Qwen/Qwen3-0.6B-Base"
+ },
+ "infeasible": "razor: protected heads (30/224) alone exceed budget 0.050"
+}

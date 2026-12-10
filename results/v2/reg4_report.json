@@ -1,0 +1,699 @@
+{
+ "status": "REPORTED (registration 4, OSF xkef2; no pass / fail)",
+ "budget": 0.15,
+ "sets": {
+  "test": {
+   "n": 20,
+   "methods": {
+    "kvzipnostate": {
+     "mtq_agnostic": {
+      "em": 0.9,
+      "em_turn1": 1.0,
+      "em_turn2": 0.8,
+      "em_turn3": 0.9,
+      "em_turn4": 0.9
+     },
+     "mtq": {
+      "em": 0.9375,
+      "em_turn1": 1.0,
+      "em_turn2": 0.85,
+      "em_turn3": 0.95,
+      "em_turn4": 0.95
+     },
+     "multiturn": {
+      "em": 0.9625,
+      "em_turn1": 1.0,
+      "em_turn2": 0.95,
+      "em_turn3": 0.9,
+      "em_turn4": 1.0
+     }
+    },
+    "kvzip": {
+     "mtq_agnostic": {
+      "em": 0.2375,
+      "em_turn1": 0.25,
+      "em_turn2": 0.15,
+      "em_turn3": 0.3,
+      "em_turn4": 0.25
+     },
+     "mtq": {
+      "em": 0.4625,
+      "em_turn1": 0.95,
+      "em_turn2": 0.2,
+      "em_turn3": 0.35,
+      "em_turn4": 0.35
+     },
+     "multiturn": {
+      "em": 0.6125,
+      "em_turn1": 0.95,
+      "em_turn2": 0.45,
+      "em_turn3": 0.45,
+      "em_turn4": 0.6
+     }
+    },
+    "razornostate": {
+     "mtq_agnostic": {
+      "em": 0.75,
+      "em_turn1": 0.85,
+      "em_turn2": 0.65,
+      "em_turn3": 0.75,
+      "em_turn4": 0.75
+     },
+     "mtq": {
+      "em": 0.75,
+      "em_turn1": 0.95,
+      "em_turn2": 0.45,
+      "em_turn3": 0.8,
+      "em_turn4": 0.8
+     },
+     "multiturn": {
+      "em": 0.9125,
+      "em_turn1": 1.0,
+      "em_turn2": 0.85,
+      "em_turn3": 0.9,
+      "em_turn4": 0.9
+     }
+    }
+   },
+   "contrasts": {
+    "kvzipnostate_vs_kvzip_mtq_agnostic": {
+     "ours": 0.9,
+     "ref": 0.2375,
+     "gain": 0.6625,
+     "ci95": [
+      0.55,
+      0.775
+     ],
+     "turn1": {
+      "ours": 1.0,
+      "ref": 0.25,
+      "gain": 0.75,
+      "ci95": [
+       0.55,
+       0.95
+      ]
+     },
+     "turn2": {
+      "ours": 0.8,
+      "ref": 0.15,
+      "gain": 0.65,
+      "ci95": [
+       0.4,
+       0.9
+      ]
+     },
+     "turn3": {
+      "ours": 0.9,
+      "ref": 0.3,
+      "gain": 0.6,
+      "ci95": [
+       0.35,
+       0.85
+      ]
+     },
+     "turn4": {
+      "ours": 0.9,
+      "ref": 0.25,
+      "gain": 0.65,
+      "ci95": [
+       0.45,
+       0.85
+      ]
+     }
+    },
+    "kvzipnostate_vs_kvzip_mtq": {
+     "ours": 0.9375,
+     "ref": 0.4625,
+     "gain": 0.475,
+     "ci95": [
+      0.4,
+      0.55
+     ],
+     "turn1": {
+      "ours": 1.0,
+      "ref": 0.95,
+      "gain": 0.05,
+      "ci95": [
+       0.0,
+       0.15
+      ]
+     },
+     "turn2": {
+      "ours": 0.85,
+      "ref": 0.2,
+      "gain": 0.65,
+      "ci95": [
+       0.45,
+       0.85
+      ]
+     },
+     "turn3": {
+      "ours": 0.95,
+      "ref": 0.35,
+      "gain": 0.6,
+      "ci95": [
+       0.4,
+       0.8
+      ]
+     },
+     "turn4": {
+      "ours": 0.95,
+      "ref": 0.35,
+      "gain": 0.6,
+      "ci95": [
+       0.4,
+       0.8
+      ]
+     }
+    },
+    "kvzipnostate_vs_kvzip_multiturn": {
+     "ours": 0.9625,
+     "ref": 0.6125,
+     "gain": 0.35,
+     "ci95": [
+      0.25,
+      0.4625
+     ],
+     "turn1": {
+      "ours": 1.0,
+      "ref": 0.95,
+      "gain": 0.05,
+      "ci95": [
+       0.0,
+       0.15
+      ]
+     },
+     "turn2": {
+      "ours": 0.95,
+      "ref": 0.45,
+      "gain": 0.5,
+      "ci95": [
+       0.3,
+       0.7
+      ]
+     },
+     "turn3": {
+      "ours": 0.9,
+      "ref": 0.45,
+      "gain": 0.45,
+      "ci95": [
+       0.15,
+       0.75
+      ]
+     },
+     "turn4": {
+      "ours": 1.0,
+      "ref": 0.6,
+      "gain": 0.4,
+      "ci95": [
+       0.2,
+       0.6
+      ]
+     }
+    },
+    "kvzipnostate_vs_razornostate_mtq_agnostic": {
+     "ours": 0.9,
+     "ref": 0.75,
+     "gain": 0.15,
+     "ci95": [
+      0.0625,
+      0.2375
+     ],
+     "turn1": {
+      "ours": 1.0,
+      "ref": 0.85,
+      "gain": 0.15,
+      "ci95": [
+       0.0,
+       0.3
+      ]
+     },
+     "turn2": {
+      "ours": 0.8,
+      "ref": 0.65,
+      "gain": 0.15,
+      "ci95": [
+       -0.05,
+       0.35
+      ]
+     },
+     "turn3": {
+      "ours": 0.9,
+      "ref": 0.75,
+      "gain": 0.15,
+      "ci95": [
+       0.0,
+       0.3
+      ]
+     },
+     "turn4": {
+      "ours": 0.9,
+      "ref": 0.75,
+      "gain": 0.15,
+      "ci95": [
+       0.0,
+       0.3
+      ]
+     }
+    },
+    "kvzipnostate_vs_razornostate_mtq": {
+     "ours": 0.9375,
+     "ref": 0.75,
+     "gain": 0.1875,
+     "ci95": [
+      0.125,
+      0.25
+     ],
+     "turn1": {
+      "ours": 1.0,
+      "ref": 0.95,
+      "gain": 0.05,
+      "ci95": [
+       0.0,
+       0.15
+      ]
+     },
+     "turn2": {
+      "ours": 0.85,
+      "ref": 0.45,
+      "gain": 0.4,
+      "ci95": [
+       0.2,
+       0.6
+      ]
+     },
+     "turn3": {
+      "ours": 0.95,
+      "ref": 0.8,
+      "gain": 0.15,
+      "ci95": [
+       0.0,
+       0.3
+      ]
+     },
+     "turn4": {
+      "ours": 0.95,
+      "ref": 0.8,
+      "gain": 0.15,
+      "ci95": [
+       0.0,
+       0.3
+      ]
+     }
+    },
+    "kvzipnostate_vs_razornostate_multiturn": {
+     "ours": 0.9625,
+     "ref": 0.9125,
+     "gain": 0.05,
+     "ci95": [
+      -0.0125,
+      0.1125
+     ],
+     "turn1": {
+      "ours": 1.0,
+      "ref": 1.0,
+      "gain": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "turn2": {
+      "ours": 0.95,
+      "ref": 0.85,
+      "gain": 0.1,
+      "ci95": [
+       0.0,
+       0.25
+      ]
+     },
+     "turn3": {
+      "ours": 0.9,
+      "ref": 0.9,
+      "gain": 0.0,
+      "ci95": [
+       -0.2,
+       0.2
+      ]
+     },
+     "turn4": {
+      "ours": 1.0,
+      "ref": 0.9,
+      "gain": 0.1,
+      "ci95": [
+       0.0,
+       0.25
+      ]
+     }
+    }
+   }
+  },
+  "holdout": {
+   "n": 100,
+   "methods": {
+    "kvzipnostate": {
+     "mtq_agnostic": {
+      "em": 0.9175,
+      "em_turn1": 0.97,
+      "em_turn2": 0.82,
+      "em_turn3": 0.93,
+      "em_turn4": 0.95
+     },
+     "mtq": {
+      "em": 0.9525,
+      "em_turn1": 0.96,
+      "em_turn2": 0.91,
+      "em_turn3": 0.98,
+      "em_turn4": 0.96
+     },
+     "multiturn": {
+      "em": 0.9425,
+      "em_turn1": 0.95,
+      "em_turn2": 0.9,
+      "em_turn3": 0.95,
+      "em_turn4": 0.97
+     }
+    },
+    "kvzip": {
+     "mtq_agnostic": {
+      "em": 0.2675,
+      "em_turn1": 0.24,
+      "em_turn2": 0.29,
+      "em_turn3": 0.17,
+      "em_turn4": 0.37
+     },
+     "mtq": {
+      "em": 0.575,
+      "em_turn1": 0.95,
+      "em_turn2": 0.38,
+      "em_turn3": 0.32,
+      "em_turn4": 0.65
+     },
+     "multiturn": {
+      "em": 0.6,
+      "em_turn1": 0.93,
+      "em_turn2": 0.46,
+      "em_turn3": 0.48,
+      "em_turn4": 0.53
+     }
+    },
+    "razornostate": {
+     "mtq_agnostic": {
+      "em": 0.795,
+      "em_turn1": 0.79,
+      "em_turn2": 0.71,
+      "em_turn3": 0.82,
+      "em_turn4": 0.86
+     },
+     "mtq": {
+      "em": 0.8075,
+      "em_turn1": 0.96,
+      "em_turn2": 0.68,
+      "em_turn3": 0.79,
+      "em_turn4": 0.8
+     },
+     "multiturn": {
+      "em": 0.81,
+      "em_turn1": 0.93,
+      "em_turn2": 0.7,
+      "em_turn3": 0.8,
+      "em_turn4": 0.81
+     }
+    }
+   },
+   "contrasts": {
+    "kvzipnostate_vs_kvzip_mtq_agnostic": {
+     "ours": 0.9175,
+     "ref": 0.2675,
+     "gain": 0.65,
+     "ci95": [
+      0.6025,
+      0.6975
+     ],
+     "turn1": {
+      "ours": 0.97,
+      "ref": 0.24,
+      "gain": 0.73,
+      "ci95": [
+       0.64,
+       0.82
+      ]
+     },
+     "turn2": {
+      "ours": 0.82,
+      "ref": 0.29,
+      "gain": 0.53,
+      "ci95": [
+       0.43,
+       0.63
+      ]
+     },
+     "turn3": {
+      "ours": 0.93,
+      "ref": 0.17,
+      "gain": 0.76,
+      "ci95": [
+       0.67,
+       0.84
+      ]
+     },
+     "turn4": {
+      "ours": 0.95,
+      "ref": 0.37,
+      "gain": 0.58,
+      "ci95": [
+       0.48,
+       0.68
+      ]
+     }
+    },
+    "kvzipnostate_vs_kvzip_mtq": {
+     "ours": 0.9525,
+     "ref": 0.575,
+     "gain": 0.3775,
+     "ci95": [
+      0.33,
+      0.4225
+     ],
+     "turn1": {
+      "ours": 0.96,
+      "ref": 0.95,
+      "gain": 0.01,
+      "ci95": [
+       0.0,
+       0.03
+      ]
+     },
+     "turn2": {
+      "ours": 0.91,
+      "ref": 0.38,
+      "gain": 0.53,
+      "ci95": [
+       0.42,
+       0.63
+      ]
+     },
+     "turn3": {
+      "ours": 0.98,
+      "ref": 0.32,
+      "gain": 0.66,
+      "ci95": [
+       0.57,
+       0.75
+      ]
+     },
+     "turn4": {
+      "ours": 0.96,
+      "ref": 0.65,
+      "gain": 0.31,
+      "ci95": [
+       0.22,
+       0.41
+      ]
+     }
+    },
+    "kvzipnostate_vs_kvzip_multiturn": {
+     "ours": 0.9425,
+     "ref": 0.6,
+     "gain": 0.3425,
+     "ci95": [
+      0.2975,
+      0.3875
+     ],
+     "turn1": {
+      "ours": 0.95,
+      "ref": 0.93,
+      "gain": 0.02,
+      "ci95": [
+       -0.02,
+       0.06
+      ]
+     },
+     "turn2": {
+      "ours": 0.9,
+      "ref": 0.46,
+      "gain": 0.44,
+      "ci95": [
+       0.34,
+       0.54
+      ]
+     },
+     "turn3": {
+      "ours": 0.95,
+      "ref": 0.48,
+      "gain": 0.47,
+      "ci95": [
+       0.37,
+       0.57
+      ]
+     },
+     "turn4": {
+      "ours": 0.97,
+      "ref": 0.53,
+      "gain": 0.44,
+      "ci95": [
+       0.34,
+       0.54
+      ]
+     }
+    },
+    "kvzipnostate_vs_razornostate_mtq_agnostic": {
+     "ours": 0.9175,
+     "ref": 0.795,
+     "gain": 0.1225,
+     "ci95": [
+      0.09,
+      0.155
+     ],
+     "turn1": {
+      "ours": 0.97,
+      "ref": 0.79,
+      "gain": 0.18,
+      "ci95": [
+       0.11,
+       0.26
+      ]
+     },
+     "turn2": {
+      "ours": 0.82,
+      "ref": 0.71,
+      "gain": 0.11,
+      "ci95": [
+       0.03,
+       0.19
+      ]
+     },
+     "turn3": {
+      "ours": 0.93,
+      "ref": 0.82,
+      "gain": 0.11,
+      "ci95": [
+       0.03,
+       0.19
+      ]
+     },
+     "turn4": {
+      "ours": 0.95,
+      "ref": 0.86,
+      "gain": 0.09,
+      "ci95": [
+       0.03,
+       0.16
+      ]
+     }
+    },
+    "kvzipnostate_vs_razornostate_mtq": {
+     "ours": 0.9525,
+     "ref": 0.8075,
+     "gain": 0.145,
+     "ci95": [
+      0.11,
+      0.18
+     ],
+     "turn1": {
+      "ours": 0.96,
+      "ref": 0.96,
+      "gain": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "turn2": {
+      "ours": 0.91,
+      "ref": 0.68,
+      "gain": 0.23,
+      "ci95": [
+       0.15,
+       0.32
+      ]
+     },
+     "turn3": {
+      "ours": 0.98,
+      "ref": 0.79,
+      "gain": 0.19,
+      "ci95": [
+       0.11,
+       0.27
+      ]
+     },
+     "turn4": {
+      "ours": 0.96,
+      "ref": 0.8,
+      "gain": 0.16,
+      "ci95": [
+       0.09,
+       0.23
+      ]
+     }
+    },
+    "kvzipnostate_vs_razornostate_multiturn": {
+     "ours": 0.9425,
+     "ref": 0.81,
+     "gain": 0.1325,
+     "ci95": [
+      0.1,
+      0.1675
+     ],
+     "turn1": {
+      "ours": 0.95,
+      "ref": 0.93,
+      "gain": 0.02,
+      "ci95": [
+       0.0,
+       0.05
+      ]
+     },
+     "turn2": {
+      "ours": 0.9,
+      "ref": 0.7,
+      "gain": 0.2,
+      "ci95": [
+       0.11,
+       0.29
+      ]
+     },
+     "turn3": {
+      "ours": 0.95,
+      "ref": 0.8,
+      "gain": 0.15,
+      "ci95": [
+       0.07,
+       0.23
+      ]
+     },
+     "turn4": {
+      "ours": 0.97,
+      "ref": 0.81,
+      "gain": 0.16,
+      "ci95": [
+       0.09,
+       0.24
+      ]
+     }
+    }
+   }
+  }
+ },
+ "missing": []
+}

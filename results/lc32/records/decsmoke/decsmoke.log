@@ -1,0 +1,50 @@
+
+### 06:45:02 /usr/local/bin/python -u scripts/decode_parity.py --L 16384 --tag razor25 --methods full,razor,razor_calkv --frac 0.25 --razor_tag lc16_calkv25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   5%|▍         | 19/399 [00:00<00:07, 50.32it/s]Loading weights:   9%|▉         | 35/399 [00:00<00:06, 60.10it/s]Loading weights:  11%|█         | 42/399 [00:01<00:21, 16.32it/s]Loading weights:  19%|█▉        | 75/399 [00:02<00:07, 40.81it/s]Loading weights:  32%|███▏      | 127/399 [00:02<00:03, 85.52it/s]Loading weights:  38%|███▊      | 153/399 [00:02<00:02, 104.41it/s]Loading weights:  62%|██████▏   | 249/399 [00:02<00:00, 226.35it/s]Loading weights:  74%|███████▎  | 294/399 [00:02<00:00, 235.68it/s]Loading weights: 100%|██████████| 399/399 [00:02<00:00, 153.85it/s]
+full         NLL sim 1.819363 dec 1.821248 dNLL +1.89e-03 max|dlogit| 3.56e+00 argmax 0.9795 kv sim 1.0000 dec 1.0000
+razor        NLL sim 1.860672 dec 1.859575 dNLL -1.10e-03 max|dlogit| 8.62e+00 argmax 0.9775 kv sim 0.2500 dec 0.2500
+razor_calkv  NLL sim 1.849355 dec 1.847684 dNLL -1.67e-03 max|dlogit| 6.77e+00 argmax 0.9824 kv sim 0.2499 dec 0.2499
+wrote /vol/results/decode_parity_Qwen3-8B-Base_L16384_razor25.json
+### rc=0
+
+### 06:45:57 /usr/local/bin/python -u scripts/decode_parity.py --L 16384 --tag cake10 --methods cake,cake_calkv --frac 0.10 --cake_tag lc16_cakecalkv10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 26349.37it/s]
+cake         NLL sim 1.882247 dec 1.880715 dNLL -1.53e-03 max|dlogit| 1.97e+00 argmax 0.9834 kv sim 0.1000 dec 0.1000
+cake_calkv   NLL sim 1.880507 dec 1.876405 dNLL -4.10e-03 max|dlogit| 1.38e+00 argmax 0.9775 kv sim 0.1000 dec 0.1000
+wrote /vol/results/decode_parity_Qwen3-8B-Base_L16384_cake10.json
+### rc=0
+
+### 06:46:37 /usr/local/bin/python -u scripts/ruler_eval.py --data_dir data/ruler16k_smoke --tasks niah_single_2,qa_1 --method full --n 2 --name smoke_full
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 16102.29it/s]
+06:46:49 niah_single_2    score 100.00  n 2  kv 1.000
+06:46:51 qa_1             score 100.00  n 2  kv 1.000
+RULER avg 100.00 over 2 tasks -> /vol/results/ruler/Qwen3-8B-Base_smoke_full.json
+### rc=0
+
+### 06:46:57 /usr/local/bin/python -u scripts/ruler_eval.py --data_dir data/ruler16k_smoke --tasks niah_single_2,qa_1 --method razor --n 2 --name smoke_razor --frac 0.25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 17352.86it/s]
+06:47:11 niah_single_2    score 100.00  n 2  kv 0.250
+06:47:14 qa_1             score 100.00  n 2  kv 0.250
+RULER avg 100.00 over 2 tasks -> /vol/results/ruler/Qwen3-8B-Base_smoke_razor.json
+### rc=0
+
+### 06:47:17 /usr/local/bin/python -u scripts/ruler_eval.py --data_dir data/ruler16k_smoke --tasks niah_single_2,qa_1 --method razor_calkv --n 2 --name smoke_razor_calkv --frac 0.25 --calkv_tag lc16_calkv25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 12354.58it/s]
+06:47:31 niah_single_2    score 100.00  n 2  kv 0.250
+06:47:34 qa_1             score 100.00  n 2  kv 0.250
+RULER avg 100.00 over 2 tasks -> /vol/results/ruler/Qwen3-8B-Base_smoke_razor_calkv.json
+### rc=0
+
+### 06:47:37 /usr/local/bin/python -u scripts/ruler_eval.py --data_dir data/ruler16k_smoke --tasks niah_single_2,qa_1 --method cake --n 2 --name smoke_cake --frac 0.10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 20182.43it/s]
+06:47:51 niah_single_2    score 100.00  n 2  kv 0.100
+06:47:55 qa_1             score 100.00  n 2  kv 0.100
+RULER avg 100.00 over 2 tasks -> /vol/results/ruler/Qwen3-8B-Base_smoke_cake.json
+### rc=0
+
+### 06:47:57 /usr/local/bin/python -u scripts/ruler_eval.py --data_dir data/ruler16k_smoke --tasks niah_single_2,qa_1 --method cake_calkv --n 2 --name smoke_cake_calkv --frac 0.10 --calkv_tag lc16_cakecalkv10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 21827.95it/s]
+06:48:10 niah_single_2    score 100.00  n 2  kv 0.100
+06:48:14 qa_1             score 100.00  n 2  kv 0.100
+RULER avg 100.00 over 2 tasks -> /vol/results/ruler/Qwen3-8B-Base_smoke_cake_calkv.json
+### rc=0

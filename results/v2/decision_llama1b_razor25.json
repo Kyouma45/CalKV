@@ -1,0 +1,64 @@
+{
+ "status": "FINAL (user confirmed directly in this session, 2026-12-05 ~11:40 IST)",
+ "rule": "Pre-registered TEST decision: llama1b_calkv_f25 vs llama1b_razor_f25, fixed sweep spec. Deciding tasks by the ceiling / floor rule (full-attention test EM >= 0.8 on llama1b_full; floor llama1b_streaming_f25 (StreamingLLM, same budget) below full with bootstrap lower bound > 0); PG-19 key-NLL always decides. Pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain >= -0.05) OR (EM gain lower bound > 0 AND key-NLL gain >= -0.01). Paired bootstrap over documents / examples, 10k resamples.",
+ "ours": "llama1b_calkv_f25",
+ "ref": "llama1b_razor_f25",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding": {
+  "key_nll_gain": 0.349497389793396,
+  "key_ci95": [
+   0.26730752080678943,
+   0.43365953430533405
+  ],
+  "n_docs": 20,
+  "em_gain": 0.004166666666666667,
+  "em_ci95": [
+   0.0,
+   0.0125
+  ],
+  "pass": true,
+  "per_task_em": {
+   "niah_single": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multikey": {
+    "ours": 0.95,
+    "ref": 0.95
+   },
+   "niah_multivalue": {
+    "ours": 0.375,
+    "ref": 0.275
+   },
+   "vartrack": {
+    "ours": 0.0,
+    "ref": 0.0
+   },
+   "cwe": {
+    "ours": 0.05,
+    "ref": 0.05
+   },
+   "multiturn": {
+    "ours": 1.0,
+    "ref": 0.9875
+   }
+  }
+ },
+ "decision": "pass",
+ "key_nll_gain": 0.349497389793396,
+ "key_ci95": [
+  0.26730752080678943,
+  0.43365953430533405
+ ],
+ "em_gain": 0.004166666666666667,
+ "em_ci95": [
+  0.0,
+  0.0125
+ ],
+ "reported_not_deciding": {}
+}

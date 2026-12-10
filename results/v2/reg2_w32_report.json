@@ -1,0 +1,79 @@
+{
+ "status": "REPORTED (registration 2, 0.6B w32, VALIDATION, Razor @15%)",
+ "n_docs": 18,
+ "razor_rows": "tune_razor_razor_frac0.1_pg19val",
+ "calkv_rows": "v2nostate_razor_f15_pg19_val",
+ "calkv_gain": [
+  0.9149846500820584,
+  0.6751164853572845,
+  1.169019410510858
+ ],
+ "variants": {
+  "w32": {
+   "key_nll": {
+    "razor": 2.269256158007516,
+    "calkv": 1.3542715079254575,
+    "variant": 1.46366775698132
+   },
+   "gain": [
+    0.805588401026196,
+    0.5932516555819247,
+    1.0430784323149258
+   ],
+   "share_of_calkv_gain": [
+    0.8804392521272882,
+    0.8349805458857595,
+    0.9208820368661286
+   ],
+   "variant_minus_calkv": [
+    0.10939624905586243,
+    0.0673263996011681,
+    0.16374101158645418
+   ],
+   "reading": "B (distribution-shift repair)"
+  }
+ },
+ "key_nll": {
+  "razor": 2.269256158007516,
+  "calkv": 1.3542715079254575,
+  "variant": 1.46366775698132
+ },
+ "reading": "B (distribution-shift repair)",
+ "share_of_calkv_gain": [
+  0.8804392521272882,
+  0.8349805458857595,
+  0.9208820368661286
+ ],
+ "em": {
+  "niah_single": {
+   "razor": 1.0,
+   "calkv": 1.0,
+   "variant": 1.0
+  },
+  "niah_multikey": {
+   "razor": 0.9,
+   "calkv": 0.95,
+   "variant": 0.9
+  },
+  "niah_multivalue": {
+   "razor": 0.525,
+   "calkv": 0.575,
+   "variant": 0.5875
+  },
+  "vartrack": {
+   "razor": 0.125,
+   "calkv": 0.1375,
+   "variant": 0.15
+  },
+  "cwe": {
+   "razor": 0.1,
+   "calkv": 0.1,
+   "variant": 0.1
+  },
+  "multiturn": {
+   "razor": 0.675,
+   "calkv": 0.8125,
+   "variant": 0.775
+  }
+ }
+}

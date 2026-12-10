@@ -1,0 +1,59 @@
+{
+ "model": "Qwen/Qwen3-8B-Base",
+ "device": "cuda:0",
+ "dtype": "torch.float32",
+ "L": 16384,
+ "P": 15360,
+ "frac": 0.25,
+ "doc": 0,
+ "methods": {
+  "full": {
+   "nll_sim": 1.8196641206741333,
+   "nll_dec": 1.8196637630462646,
+   "max_abs_dlogit": 0.007398128509521484,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 1.0,
+   "kv_dec": {
+    "kept": 4423680,
+    "extra": 0,
+    "full": 4423680,
+    "fraction": 1.0
+   },
+   "s_sim": 17.4,
+   "s_dec": 9.6,
+   "dnll": -3.5762786865234375e-07
+  },
+  "razor": {
+   "nll_sim": 1.8578097820281982,
+   "nll_dec": 1.8578094244003296,
+   "max_abs_dlogit": 0.004685401916503906,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 0.2499500415943287,
+   "kv_dec": {
+    "kept": 1105470,
+    "extra": 229,
+    "full": 4423680,
+    "fraction": 0.2499500415943287
+   },
+   "s_sim": 6.8,
+   "s_dec": 6.2,
+   "dnll": -3.5762786865234375e-07
+  },
+  "razor_calkv": {
+   "nll_sim": 1.844547986984253,
+   "nll_dec": 1.8445476293563843,
+   "max_abs_dlogit": 0.0012688636779785156,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 0.24989827473958334,
+   "kv_dec": {
+    "kept": 1105241,
+    "extra": 229,
+    "full": 4423680,
+    "fraction": 0.24989827473958334
+   },
+   "s_sim": 7.8,
+   "s_dec": 6.5,
+   "dnll": -3.5762786865234375e-07
+  }
+ }
+}

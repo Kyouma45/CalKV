@@ -1,0 +1,53 @@
+{
+ "config": {
+  "selector": "razor",
+  "arm": "lora",
+  "hidden": 233,
+  "lora_rank": 41,
+  "const_books": 16,
+  "razor_heads": "/vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json",
+  "frac": 0.25,
+  "tag": "8b_lora25",
+  "L": 8192,
+  "cont": 1024,
+  "n_sink": 4,
+  "n_train_books": 128,
+  "n_val_books": 2,
+  "steps": 200,
+  "lr": 0.0003,
+  "kl_positions": 512,
+  "lm_chunk": 256,
+  "eval_every": 25,
+  "seed": 0,
+  "resume": true,
+  "max_steps_probe": 0,
+  "model": "Qwen/Qwen3-8B-Base",
+  "device": "cuda:0",
+  "torch": "2.14.0+cu130",
+  "P": 7168,
+  "bank_tokens": 1.0,
+  "selector_frac": 0.25
+ },
+ "curve": [
+  {
+   "step": 150,
+   "train_kl": 0.011205877177417278,
+   "val_kl": 0.0373599324375391,
+   "s": 276.3
+  },
+  {
+   "step": 175,
+   "train_kl": 0.03691210225224495,
+   "val_kl": 0.03743245732039213,
+   "s": 534.8
+  },
+  {
+   "step": 199,
+   "train_kl": 0.040467170998454094,
+   "val_kl": 0.03741589654237032,
+   "s": 782.7
+  }
+ ],
+ "peak_device_gb": 23.092034816741943,
+ "seconds": 783.0
+}

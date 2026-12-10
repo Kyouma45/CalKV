@@ -1,0 +1,90 @@
+{
+ "config": {
+  "model": "Qwen3-0.6B-Base",
+  "L": 8192,
+  "single": "f1_fold_B3joint_bf16_s2_L8192:65",
+  "out": "results/eval/f1_seedrep_s2.json",
+  "full": "",
+  "drop_prefix": "gate_drop_x",
+  "key_task": "pg19",
+  "drop_name": ""
+ },
+ "sources": {
+  "full": "results/eval/Qwen3-0.6B-Base_gate_full_L8192.json",
+  "drop_x0": "results/eval/Qwen3-0.6B-Base_gate_drop_x0_L8192.json",
+  "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x65_L8192.json",
+  "fold": "results/eval/Qwen3-0.6B-Base_f1_fold_B3joint_bf16_s2_L8192.json"
+ },
+ "tasks": {
+  "niah_single": {
+   "full_em": 1.0,
+   "drop_x0_em": 1.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "deciding": false
+  },
+  "niah_multikey": {
+   "full_em": 1.0,
+   "drop_x0_em": 1.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "deciding": false
+  },
+  "niah_multivalue": {
+   "full_em": 0.8,
+   "drop_x0_em": 0.75,
+   "ci95": [
+    -0.0125,
+    0.1125
+   ],
+   "deciding": false
+  },
+  "vartrack": {
+   "full_em": 0.4,
+   "drop_x0_em": 0.1125,
+   "ci95": [
+    0.175,
+    0.4
+   ],
+   "deciding": false
+  },
+  "cwe": {
+   "full_em": 0.08333333333333333,
+   "drop_x0_em": 0.06666666666666667,
+   "ci95": [
+    -0.05,
+    0.08333333333333333
+   ],
+   "deciding": false
+  },
+  "multiturn": {
+   "full_em": 0.9875,
+   "drop_x0_em": 0.9125,
+   "ci95": [
+    0.025,
+    0.1375
+   ],
+   "deciding": true
+  }
+ },
+ "deciding_tasks": [
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "em_gain": 0.03749999999999998,
+ "em_ci95": [
+  -0.0125,
+  0.0875
+ ],
+ "key_nll_gain": 0.24487218260765076,
+ "key_ci95": [
+  0.15964007019996643,
+  0.32007621973752975
+ ],
+ "decision": "pass",
+ "procedure": "docs/PLAN.md Phase 0 rules, applied per Phase 2b (single val-selected deciding configuration)"
+}

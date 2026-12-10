@@ -1,0 +1,35 @@
+
+### 00:06:58 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector kvzip --frac 0.15 --tag 8b_kvzipcalkv15 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 8192 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   8%|▊         | 30/399 [00:00<00:10, 34.75it/s]Loading weights:  12%|█▏        | 48/399 [00:02<00:18, 19.28it/s]Loading weights:  15%|█▍        | 58/399 [00:02<00:16, 21.25it/s]Loading weights:  21%|██        | 82/399 [00:02<00:09, 32.80it/s]Loading weights:  27%|██▋       | 106/399 [00:03<00:05, 50.36it/s]Loading weights:  31%|███▏      | 125/399 [00:03<00:04, 64.25it/s]Loading weights:  35%|███▍      | 138/399 [00:03<00:03, 69.67it/s]Loading weights:  42%|████▏     | 169/399 [00:03<00:02, 106.34it/s]Loading weights:  49%|████▉     | 195/399 [00:03<00:01, 126.68it/s]Loading weights:  55%|█████▌    | 220/399 [00:03<00:01, 138.37it/s]Loading weights:  64%|██████▍   | 256/399 [00:03<00:00, 170.09it/s]Loading weights:  72%|███████▏  | 286/399 [00:03<00:00, 192.46it/s]Loading weights:  77%|███████▋  | 309/399 [00:04<00:00, 164.71it/s]Loading weights:  87%|████████▋ | 347/399 [00:04<00:00, 206.65it/s]Loading weights:  93%|█████████▎| 371/399 [00:04<00:00, 187.16it/s]Loading weights: 100%|██████████| 399/399 [00:04<00:00, 90.84it/s] 
+step 0 grad: params with nonzero grad 144/288
+step    0 train_kl=0.0636 val_kl=0.0470 peak=22.8GB (43s)
+### INTERRUPTED (cancellation / preemption): child stopped
+
+### 00:09:17 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector kvzip --frac 0.15 --tag 8b_kvzipcalkv15 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 8192 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   7%|▋         | 29/399 [00:00<00:01, 273.55it/s]Loading weights:  15%|█▍        | 58/399 [00:00<00:01, 276.99it/s]Loading weights:  22%|██▏       | 86/399 [00:00<00:01, 254.06it/s]Loading weights:  28%|██▊       | 112/399 [00:00<00:01, 205.94it/s]Loading weights:  35%|███▍      | 139/399 [00:00<00:01, 196.61it/s]Loading weights:  43%|████▎     | 171/399 [00:00<00:01, 224.86it/s]Loading weights:  49%|████▉     | 195/399 [00:00<00:00, 216.41it/s]Loading weights:  55%|█████▌    | 221/399 [00:00<00:00, 225.67it/s]Loading weights:  62%|██████▏   | 248/399 [00:01<00:00, 220.45it/s]Loading weights:  68%|██████▊   | 271/399 [00:01<00:00, 199.96it/s]Loading weights:  76%|███████▌  | 302/399 [00:01<00:00, 204.15it/s]Loading weights:  82%|████████▏ | 326/399 [00:01<00:00, 212.88it/s]Loading weights:  88%|████████▊ | 352/399 [00:01<00:00, 222.83it/s]Loading weights:  94%|█████████▍| 375/399 [00:01<00:00, 217.00it/s]Loading weights: 100%|██████████| 399/399 [00:01<00:00, 224.89it/s]
+/root/amtr/scripts/v2_step2_joint.py:198: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+step 1 grad: params with nonzero grad 288/288
+step   25 train_kl=0.0248 val_kl=0.0376 peak=23.1GB (361s)
+step   50 train_kl=0.0286 val_kl=0.0359 peak=23.1GB (705s)
+step   75 train_kl=0.0332 val_kl=0.0332 peak=23.1GB (1048s)
+step  100 train_kl=0.0228 val_kl=0.0330 peak=23.1GB (1391s)
+step  125 train_kl=0.0367 val_kl=0.0316 peak=23.1GB (1735s)
+step  150 train_kl=0.0217 val_kl=0.0310 peak=23.1GB (2078s)
+step  175 train_kl=0.0273 val_kl=0.0308 peak=23.1GB (2421s)
+step  199 train_kl=0.0302 val_kl=0.0304 peak=23.1GB (2751s)
+saved 8b_kvzipcalkv15
+### rc=0
+
+### 00:55:32 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector kvzip --frac 0.15 --tag 8b_kvzipcalkv15 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 8192 --cont 1024 --steps 300 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 78/399 [00:00<00:00, 606.67it/s]Loading weights:  35%|███▍      | 139/399 [00:00<00:00, 499.56it/s]Loading weights:  49%|████▉     | 195/399 [00:00<00:00, 491.97it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 857.77it/s]
+/root/amtr/scripts/v2_step2_joint.py:198: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+step 200 grad: params with nonzero grad 288/288
+step  200 train_kl=0.0174 val_kl=0.0311 peak=22.8GB (41s)
+step  225 train_kl=0.0265 val_kl=0.0301 peak=23.1GB (384s)
+step  250 train_kl=0.0446 val_kl=0.0301 peak=23.1GB (727s)
+step  275 train_kl=0.0295 val_kl=0.0302 peak=23.1GB (1070s)
+step  299 train_kl=0.0272 val_kl=0.0303 peak=23.1GB (1400s)
+saved 8b_kvzipcalkv15
+### rc=0

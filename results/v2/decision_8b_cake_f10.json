@@ -1,0 +1,106 @@
+{
+ "status": "FINAL (confirmed by the user directly in this session, 2026-11-30 ~00:20 IST)",
+ "rule": "Pre-registered TEST decision: 8b_cakecalkv_f10 vs 8b_cake_f10, fixed sweep spec. Deciding tasks by the ceiling / floor rule (full-attention test EM >= 0.8 on 8b_full; floor 8b_streaming_f10 (StreamingLLM, same budget) below full with bootstrap lower bound > 0); PG-19 key-NLL always decides. Pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain >= -0.05) OR (EM gain lower bound > 0 AND key-NLL gain >= -0.01). Paired bootstrap over documents / examples, 10k resamples.",
+ "ours": "8b_cakecalkv_f10",
+ "ref": "8b_cake_f10",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding": {
+  "key_nll_gain": 0.2124856024980545,
+  "key_ci95": [
+   0.12749286718666555,
+   0.3173261708021164
+  ],
+  "n_docs": 20,
+  "em_gain": 0.025,
+  "em_ci95": [
+   0.00625,
+   0.046875
+  ],
+  "pass": true,
+  "per_task_em": {
+   "niah_single": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multikey": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multivalue": {
+    "ours": 0.875,
+    "ref": 0.7625
+   },
+   "vartrack": {
+    "ours": 0.15,
+    "ref": 0.0875
+   },
+   "cwe": {
+    "ours": 0.2,
+    "ref": 0.18333333333333335
+   },
+   "multiturn": {
+    "ours": 0.925,
+    "ref": 0.9375
+   }
+  }
+ },
+ "decision": "pass",
+ "key_nll_gain": 0.2124856024980545,
+ "key_ci95": [
+  0.12749286718666555,
+  0.3173261708021164
+ ],
+ "em_gain": 0.025,
+ "em_ci95": [
+  0.00625,
+  0.046875
+ ],
+ "reported_not_deciding": {
+  "streaming": {
+   "key_nll_gain": 0.8105773270130158,
+   "key_ci95": [
+    0.29781565874814986,
+    1.3894236126542092
+   ],
+   "n_docs": 20,
+   "em_gain": 0.934375,
+   "em_ci95": [
+    0.9,
+    0.965625
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.05
+    },
+    "niah_multikey": {
+     "ours": 1.0,
+     "ref": 0.0
+    },
+    "niah_multivalue": {
+     "ours": 0.875,
+     "ref": 0.0125
+    },
+    "vartrack": {
+     "ours": 0.15,
+     "ref": 0.0
+    },
+    "cwe": {
+     "ours": 0.2,
+     "ref": 0.18333333333333335
+    },
+    "multiturn": {
+     "ours": 0.925,
+     "ref": 0.0
+    }
+   }
+  }
+ }
+}

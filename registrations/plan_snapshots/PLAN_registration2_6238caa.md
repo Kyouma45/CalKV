@@ -1,0 +1,701 @@
+# AMTR-KV — Execution Plan
+
+Tracks [`idea.md`](../idea.md): a **fixed, calibrated three-mode** allocation (EXACT / FOLD / DROP; per-conversation
+re-scoring is an optional refinement, H3) and a banded **GDN-2 state bank** for FOLD layers. Hypothesis IDs (H1–H6) and ladder IDs (B0–B5) follow idea.md §3 and §6.
+The critique is in [`ANALYSIS.md`](ANALYSIS.md), reading notes in [`phase0_5_overlap.md`](phase0_5_overlap.md).
+
+## Compute strategy (user decision, 2026-11-23)
+
+* **Primary machine: M4 Pro, 48 GB.** Runs all development and tests, Phases 1–2 and ablations at 0.6B / 1.7B / 4B, 8B Phase 1 profiling at 8–16K, and 8B Stage 1 adapter development at 8–16K. This M1 Pro (32 GB) is used for 0.6B work meanwhile.
+* **Mac rules:**
+  * One MPS job at a time.
+  * 0.6B / 1.7B in fp32. At 4B / 8B, bf16 weights with fp32 statistics math (the decomposition always casts to fp32).
+  * Never N×N attention: the chunked path sizes chunks automatically (`auto_q_chunk`).
+  * Cap Mac runs at ≤ 32–64K. The macOS GPU limit is ~70–75% of RAM (~36 GB); 8B at 128K does not fit.
+* **First step on the M4 Pro:** run `python3 scripts/bench_mac.py` (Qwen3-4B / 8B bf16 forward at 8K and 32K, peak memory, one-doc headroom pass → `results/bench_<host>.json`). Its numbers replace the rough estimates (~50–100× slower than an H100 on compute, ~12× on bandwidth). Evaluate MLX only if the benchmark shows PyTorch MPS is the bottleneck for large inference / profiling runs; don't port core code otherwise.
+* **Portability:** device auto-detect (cuda → mps → cpu). Model via `AMTR_MODEL`, dtype via `AMTR_DTYPE`. WikiText falls back to `datasets.load_dataset` when not cached. All result paths are repo-relative.
+* **Rented GPU (Vast.ai) only at the end** (Phase 3.5): final 8B adapters at 32K, Stage 1b end-to-end backprop, 64K–128K evaluation, CUDA-only baselines, fused kernels and throughput. Lean ≈ 350–600 H100-h (≈ $500–1,500); full ≈ 1,200–1,800 H100-h.
+
+Model: Qwen3-0.6B-Base (local, MPS, fp32). Data: WikiText-2 long docs and synthetic NIAH / aggregation / variable tracking.
+GPU work runs **one job at a time** through `scripts/queue.sh` (resumable; log in `results/queue.log`). CPU-only work may run alongside, with `scripts/mem_watchdog.sh`.
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done
+
+## Phase 0: Infrastructure: DONE
+
+- [x] RoPE inversion · exact X/E decomposition · chunkwise GDN (grouped queries) · per-layer attention patching · prefix-cached runner
+- [x] GDN-2: `chunk_gdn2`, `chunk_gdn2_hooked` (chunk-lagged write hook). Form verified against arXiv 2605.22791 Eq. 10. The repo's erase guard (`erase_guard`) is reproduced and tested in fp64
+- [x] State bank `amtr/bank.py`: M states in one batched pass; window-relative bands; per-state regimes; surprise-gated `S_long`; RMSNorm + c_m; router; LSE gate; base ∈ {window = drop at init, mean = B1 at init}
+- [x] **36 tests passing** (`python3 -m pytest tests`)
+
+## Phase 0.5: Overlap check: DONE → `docs/phase0_5_overlap.md`, `literature_check.md` §(d), §(e)
+
+## Phase 1: Taxonomy and ground truth (decision gate; H3, H6)
+
+- [x] Profiles at W ∈ {256, 512, 1024}: m_out, headroom (mean, p99), entropy, max-prob and exp(H_E) within E
+- [x] Whole-layer eviction ground truth: entropy ρ = +0.03 vs ΔNLL, headroom ρ = +0.77
+- [x] **Gate (`scripts/phase1_taxonomy.py` → `results/phase1/taxonomy_W512.json`): PASSED.**
+  - KV heads (224): A / B / C = 75 / **133** / 16 at defaults (h ≥ 0.10, NIAH-time max-prob ≥ 0.3). Type B is 31–79% across the threshold grid.
+  - Layers: 6 A (0, 4, 5, 7, 10, 27), 10 B, 8 B* (one concentrated head), 4 C (6, 11, 13, 16).
+  - Type B / B* layers carry 0.13 of the 0.17 total single-layer ΔNLL.
+- [x] Cross-task stability (`scripts/phase1_tasks.py` on CPU; `scripts/h3_report.py`). Prose, NIAH, aggregation, variable tracking. Layer-score ρ: prose–NIAH 0.98, prose–vartrack 0.99, **aggregation 0.76–0.81 vs the rest**. Bottom-k Jaccard 0.52–1.0. Static (prose-calibrated) mask proxy regret 0.5–1.7% mean, ≤ 7% max. → H3 is secondary; aggregation is the candidate for an end-to-end regret test. QA is still to be added.
+- [x] Last-64-query scorer vs full sequence: ρ = 0.97–0.99
+- [~] Per-KV-head eviction ground truth (224 runs, checkpointed) and proxy curves: queued (H6)
+- [~] **Taxonomy recheck at larger windows** (8K docs; profiles done on CPU, ground truth queued in `scripts/queue2.sh`). Mean rel. headroom 0.194 / 0.145 / 0.100 and type-B KV-head share (defaults) **63% / 55% / 46%** (strict h ≥ 0.2: 44% / 32% / 17%) at W = 512 / 1024 / 2048. Type B/B* layers: 22 / 18 / 16 of 28. On 4K docs: W = 512: 59%; W = 1024: 50%. Threshold-robust (4K, W = 512): 82% of ΔNLL in above-median-headroom layers, but only 31% in high-headroom ∧ below-median-concentration layers. ΔNLL shares at W = 1024 / 2048 pending
+
+## Phase 2: Fold-operator ladder on type-B layers, then three-mode vs two-mode (H1, H2, H4, H5)
+
+| ID | Mechanism | Status |
+|----|-----------|--------|
+| B0 | drop; **equal-byte drop** (W + 385) is the bar for all claims | done |
+| B1 / B1m | mean compensation token / MomentKV moments (training-free) | done |
+| B3 / B3w | single GDN-2 state / 3× key width (same bytes as the bank) | B3w queued on all type-B layers |
+| B4 | bank M = 3, unconstrained gates | todo |
+| B5 | bank M = 3, window-relative bands, regimes, surprise `S_long` | 16 layers trained; 9 more type-B layers queued |
+
+- [x] Layer-local trainer reports `recovered` (vs plain drop) and **`r_eq` (vs equal-byte drop)** per layer and per KV head; it reuses saved params (resumable, re-scoring)
+- [x] B5, B3w, B1, B1m, zero readout on all 17 type-B layers, with type-A controls → `docs/RESULTS_phase2.md`. **H1(a) fails at W = 512** (B5 r_eq median −0.02; 1/17 layers ≥ 0.25), but 32% of type-B KV heads reach ≥ 0.25. **H2 weak** (B5 > B3w on 14/17, mean +0.02). Early-layer gate failure on layers 1–2
+- [x] ~~H1(a) re-run at W = 2048, 8K docs~~ **cancelled**: N/W = 4 makes evicted mass sit at the window edge, which favors window extension by construction
+
+### H1(a) corrected run plan (2026-11-23; supersedes the W = 512 / 4K-doc verdict)
+
+The W = 512 / 4K-doc result (median r_eq ≈ 0) has five confounds, and none of it is used for the kill decision:
+1. **N/W = 8**, vs ≈ 32 in deployment (W ≈ 4K at N ≈ 128K).
+2. **The bands don't separate.** About 3.5K tokens are evicted, but `S_long` starts at 8W = 4096, so **H2 is untested**.
+3. **Smoke-test training budget** (150 steps, 12 docs); equal-byte drop needs no training.
+4. **One byte cost for every variant**, where each should be scored at its own.
+5. **Layer-local MSE favors mass near the window.** End to end, B1m kept NIAH at 100% where equal-byte drop did not.
+
+Corrected protocol:
+- **Data:** PG-19 books (`data/pg19`, `emozilla/pg19`), with disjoint train shard / validation books 0–49 / test books 50–99.
+- **Regime:** N = 16K at W = 512 (N/W = 32); later 32K, and W = 1024 at N/W ≥ 16–32. W = 2048 is a secondary point only.
+- **Training to a plateau:** 600 steps on 20 books, with validation-loss learning curves stored per run. More books or steps if a curve hasn't plateaued.
+- **Own-cost scoring:** r at each variant's own byte cost, fp32 and bf16 (`r_own_fp32 / r_own_bf16`). Drop is evaluated at +64 / 128 / 192 / 256 / 385 tokens: B3 = 129 / 65, B5_M2 = 257 / 129, B5 = 385 / 193, B1m = 130 / 65.
+- **Variants:** B5, B3w, B3, B5_M2, B1m, B1.
+- **Layers:** 12 and 26 first (queued now, `--tag lc16k`), then 25, 24, 14, 8. The full layer sweep and the 32K run go on the M4 Pro.
+- **Then end-to-end at N/W ≥ 32:** multi-key NIAH, variable tracking, aggregation, and ΔNLL restricted to positions far from the window, with adapters on the allocated layers / KV heads. Layer-local MSE is a diagnostic only.
+
+**Pre-registered kill rule for H1(a)**, fixed now before the long-context results: H1(a) is dead if, at N/W ≥ 32 with training plateaued, **every** bank variant (B3, B5_M2, B5; fp32 and bf16), at its own byte cost, fails to beat equal-byte drop on the end-to-end task metrics above, at **both** layer and KV-head granularity. "Beat" means a gain larger than the across-seed noise on the task average.
+
+**H2 decision rule:** decided only at N ≥ 16–32·W, where the bands separate, by B5 vs B3w (same bytes) and B5 vs B5_M2 / B3 at their own costs.
+
+- [ ] Layers 1–2 gate fix: until then they default to drop / exact in any allocation
+- [x] Init choice: **base = mean wins on 4/4 layers** (12, 25, 1, 9) at equal training → the default (`BankConfig.base = "mean"`); base = window (exactly drop at init) stays an option
+- [ ] **H1(b) headline:** knapsack allocation (idea.md §4.3) with and without FOLD, budget sweep, end-to-end NLL + NIAH vs total KV bytes
+- [ ] H2 (B5 vs B3w vs B4), H4 (GDN-2 vs GDN: read as "does the channel-wise write help", since the guard makes erase ~scalar), H5 (LSE vs q-only gate), ablations
+
+Results so far (layer-local, val docs, B5 vs plain drop): layer 7 +0.61 · 27 +0.77 · 5 +0.58 · 4 +0.36 · **0 −0.16** · **1 −0.02** (λ̂ miscalibrated, MAE 0.117). The mean token B1 gives +0.33 / +0.39 / +0.31 / +0.07 / 0.00 on the same layers. Zero readout (`W_o′ = 0`, no base) is worse than drop on 3 of 4 layers. The equal-byte numbers are pending.
+
+End-to-end bottom-k sweep (superseded by the three-mode design, kept for reference: `results/phase2/h1_sweep_gt.json`): equal-byte drop halves plain drop's ΔNLL at every k. B1m keeps NIAH at 100% up to k = 14 where equal-byte drop falls to 88–94%.
+
+## Phase 2b: Follow-up after the small-regime kill (pre-registered 2026-11-24, before any follow-up result)
+
+Context: the H1(a) gate is **KILL** at W = 256 / N/W = 32 / Qwen3-0.6B / six type-B layers / layer-local adapters / n = 20 (`results/gate_decision.json`, confirmed by the user). The user chose three follow-ups. **Every Phase 0 rule carries over unless changed below:**
+- splits: PG-19 train shard / validation books 0–49 / test books 50–99, and fixed-seed synthetic tasks;
+- deciding tasks by the ceiling/floor rule, recomputed per regime from that regime's own full and plain-drop JSONs;
+- the own-cost equal-byte comparator;
+- the paired document-level bootstrap, requiring the primary metric's lower 95% bound > 0;
+- non-inferiority on the other metric (δ = 0.05 EM / 0.01 nats);
+- **exactly one val-selected deciding configuration per test**, with the others secondary.
+Every F result goes into the paper, pass or fail. The small-regime kill is reported in full and never dropped.
+
+### F1: joint calibration (Stage 1b), M1 Pro, now
+- **Regime:** the gate's: Qwen3-0.6B, 8K PG-19, W = 256, the six gate layers (12, 26, 25, 24, 14, 8).
+- **Training:**
+  - Start from the lc8k layer-local adapters. With all six layers folded together, fine-tune **only the fold adapters** (base frozen) on KL(full-model logits ‖ folded-model logits), plus the layer-local loss as an optional regulariser, on PG-19 **train** books.
+  - Gradient checkpointing and bf16 autocast as needed; report the memory footprint.
+  - If 0.6B forward + backward at 8K does not fit, say so **before** reducing anything.
+- **Variants:** **B3 bf16 = deciding** (fixed in advance); B5 bf16 = secondary (H2).
+- **Test:** the gate procedure on test data (CPU, n = 20, the same full / drop JSONs), comparing the jointly calibrated B3 bf16 against drop_x65.
+- **Convergence check (validation only):** validation KL is logged every 25 steps. If it still improves by more than 1% from step 175 to 199, the deciding test eval is NOT run; any training extension is decided on validation alone first. The 175 → 199 change is recorded in `results/decision_F1.json`.
+- **Recipe selection for F3 (validation only):** F3 uses joint calibration **iff** F1's B3 bf16 *validation* key-token NLL (PG-19 validation books) improves over the layer-local B3 bf16 adapters.
+
+- **Seed replicates (robustness; added 2026-11-25, after F1 / F2, before any replicate number; not re-deciding):** seeds 1 and 2 of the whole F1 pipeline: layer-local B3 with the lc8k recipe (`--seed S`), then joint B3 bf16 with the F1 recipe (`--init_seed S --seed S`, tag `lc8k_joint_sS`). Each seed gets the same CPU test eval vs drop+65 (n = 20). Reported: per-seed key-NLL gain with its bootstrap CI, and the 3-seed mean ± spread. F1's decision stays as recorded. The plateau rule is recorded per seed. Outputs: `results/eval/f1_seedrep_s{1,2}.json`.
+
+### F2: window + bank as one mode, M1 Pro, after F1
+- At a fixed extra budget E per KV head (bf16 token-equivalents), compare drop+E against fold with window W′ = 256 + E − 65 plus a B3 bf16 bank (65).
+- Adapters are **retrained at W′** (layer-local, plus joint if F1 selects it), since a bank trained at W = 256 sees a different eviction stream.
+- **Deciding: E = 385 only**; E = 129 is secondary. This decides whether splitting a fixed budget between window and bank beats spending it all on the window. It is secondary to F3 for the overall verdict.
+- **Implementation (fixed 2026-11-24, before any F2 number):**
+  - The six gate layers.
+  - Adapters, both from the same recipes as F1, at W′ = 576 (E = 385), then W′ = 320 (E = 129):
+    - layer-local Stage 1 with the lc8k recipe (16 train books, 300 steps), tag `f2w<W′>`;
+    - joint calibration with the F1 recipe (200 steps, validation every 25, the 175 → 199 plateau rule), tag `f2w<W′>_joint`.
+  - Test eval: the gate procedure on CPU, n = 20: fold at `--W <W′> --extra 0 --bank_bytes 2` vs the existing `gate_drop_x<E>`.
+  - **Key and far-repeat tokens are defined at W = 256 for both arms** (`eval_suite.py --key_W 256`), i.e. the gate's token sets. Defining them at W′ would score the two arms on different tokens.
+  - Output `results/decision_F2.json` (draft until confirmed by the user).
+
+### F3: realistic absolute window, RTX 3070 Ti (8 GB, native Windows; bf16 weights and KV, fp32 statistics); the M4 Pro if the 3070 Ti can't fit it
+- **Device plan (user, 2026-11-26):** if the user rents an RTX 5090 (decision after reviewing the M1 Pro results), F3 and then F4 run there (`docs/HANDOFF_RTX5090.md`). The F3 joint stage is probed on the 5090 with the same fit rule, with the A100 80 GB fallback for that stage only. The RTX 3070 Ti and M4 Pro hand-offs remain as fallbacks. Hardware is not part of the experimental spec.
+- **Regime:** Qwen3-0.6B, W = 2048, **N = 32K (N/W = 16) primary**; N = 64K (N/W = 32) if memory allows. Bank cost: B3 bf16 = 65 (3% of W); B5 bf16 = 193 (9%).
+- **Layers:** type-B layers re-selected at this regime with the Phase 1 taxonomy on **validation books only**. Fold 6 layers, the top-6 type-B by validation headroom.
+- **Recipe:** training recipe from F1. Power: n = 50 per synthetic task and ≥ 40 PG-19 test documents.
+- **Deciding: B3 bf16 vs drop+65.** Secondary: B5 bf16 vs drop+193 (H2 at the realistic regime), and the F2-style window + bank split if F2 passes.
+- **Program decision:**
+  - **F3 FAIL** with the selected recipe: the fold idea is declared dead. The paper pivots to the analysis (headroom bound, taxonomy, redundancy), with the fold reported as a negative result.
+  - **F3 PASS:** the method is validated at a realistic window, and the small-regime kill is reported as "folding pays only when the bank's byte cost is small relative to the window".
+- **Hand-off:** F3's taxonomy step (Phase 1 at W = 2048, N = 32K, validation books) is READY for the RTX 3070 Ti now. Its training and evaluation jobs become READY once F1's recipe decision is recorded.
+
+**Order:** this pre-registration → F1 → F2 on the M1 Pro, with the F3 taxonomy on the RTX 3070 Ti in parallel.
+
+### Added 2026-11-24 (user requests; pre-registered before any F2–F4 result)
+
+**Multi-head bank memory (secondary arms only; deciding configurations above are unchanged).** Each bank state is split into H independent sub-heads, each with its own key / value channel group and gates; bytes = M·d_feat·d/H (`BankConfig.sub_heads`, variants in `phase2_layer.py`):
+- **B3mh2:** half of B3's bytes (bf16 ≈ 33 tokens), compared with drop+33.
+- **B3mh2w:** equal bytes to B3 (d_feat = 256, H = 2), compared with drop+65. This isolates "more heads at fixed memory".
+- These are added as secondary arms to **F3** and **F4**. They never decide.
+
+**Out-of-domain (OOD) key-token check (secondary; pre-registered 2026-11-24, after F1's PG-19 result but before ANY OOD number).** Rationale: joint adapters are distilled on PG-19 *train* books, and the deciding key-NLL is on PG-19 *test* books (same domain; drop needs no training). This tests whether the gain is more than in-domain adaptation. Not deciding; reported next to the PG-19 result.
+- **F1-OOD:**
+  - Corpus: WikiText-2 (Wikipedia; out of domain for book-trained adapters). Fixed set: **all 21 test + validation documents with ≥ 8192 tokens** (test first, then validation, in file order), truncated to 8192. Prompt = first 7168 tokens; score the last 1024. LongPPL key tokens are computed exactly as for PG-19 (base model, full vs window W = 256).
+  - Comparison: joint B3 bf16 (`lc8k_joint`) vs drop_x65 on the six gate layers, with the paired document-level bootstrap on key-token NLL (also overall and far-token NLL). Layer-local B3 bf16 vs drop_x65 is reported as a reference.
+- **F3-OOD / F4-OOD:** the same comparison for each test's deciding configuration vs its equal-byte drop, on **GovReport** (`ccdv/govreport-summarization`, test split): the first 40 documents in file order with ≥ N tokens. If fewer than 20 qualify, fall back to **arXiv** (`ccdv/arxiv-summarization`, test split), first 40 with ≥ N tokens.
+
+**F3 joint-calibration stage (user decision 2026-11-24, before any F3 adapter is trained).** F1's recipe selection chose **joint** calibration (val key-NLL, layer-local 1.771 → joint 1.424; `results/decision_F1.json`). F3's joint stage runs **at the evaluation regime itself, N = 32K, W = 2048: no length reduction**:
+1. **Probe on the M4 Pro:** run `scripts/phase2_joint.py --max_steps_probe 3 --probe_out results/f3_joint_feasibility.json` with the full F3 spec (the six F3.1 layers, B3, bf16 weights, initialized from the F3 layer-local adapters), with `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.9`. It **fits with margin** iff the 3 steps complete without OOM and peak ≤ 0.85 × (0.9 × `torch.mps.recommended_max_memory()`). Record this in `results/f3_joint_feasibility.json` before any F3 eval.
+2. If it fits, F3's joint stage runs on the M4 Pro. Otherwise it runs on **one rented CUDA GPU** at 32K with the same spec, budget ≈ $10–25, following `docs/RENT_GPU_F3.md`. Everything else (taxonomy, layer-local Stage 1, evals) stays on the local machines.
+   - **Rented device order (user decision 2026-11-24):** one **RTX 5090 (32 GB)** first: kernel sanity check, then the same 3-step probe and fit rule. If the probe doesn't fit, or any kernel fails on sm_120, one **A100 80 GB** with the identical spec. Hardware is not part of the experimental spec; the device is recorded in the probe JSON.
+3. Same as F1: 200 steps, validation curve every 25 steps, and the 175 → 199 plateau rule (> 1% improvement means no deciding test eval until an extension is decided on validation).
+4. **One joint secondary arm, B5_M2 bf16 joint (pre-registered 2026-11-24, before any F3 result).** Comparing a layer-local multi-state bank with the joint B3 would confound the recipe with the number of states, so B5_M2 also gets the joint recipe at F3:
+   - **Spec:** identical to the B3 joint stage (same layers, N, W, steps, plateau rule), initialized from F3's layer-local B5_M2 adapters (tag `f3`). Output tag `f3_joint`, variant `B5_M2`.
+   - **Comparison:** joint B5_M2 bf16 vs its own equal-byte drop+129 (same statistics, secondary). Reported **per byte** next to joint B3 vs drop+65; same recipe, so the per-byte comparison is clean.
+   - **Scheduling condition:** it starts only **after** the deciding joint B3 run has finished **and** F3's deciding eval (joint B3 vs drop+65) exists. It runs on the M4 Pro if the F3 joint probe fit there. If the joint stage went to the rented GPU, it runs only if its estimated extra cost is **≤ $10**: the B3 run's measured s/step × 1.1 (B5_M2's larger bank) × 200 steps, plus probe and setup time, at the box's hourly rate. Otherwise it is not run and is reported as "not run (budget)".
+   - Not deciding; the F3 program rule is unchanged.
+   - **The formal H2 test stays layer-local at F3:** B5 bf16 vs B3w bf16 at equal bytes (each vs drop+193), both layer-local, labelled as such. The other secondary arms (B5, B3mh2, B3mh2w, layer-local B5_M2) are also layer-local and labelled.
+5. **F2-style window + bank arm at F3 (pre-registered 2026-11-25, after F2's pass and before any F3 result; amtr-9b's default, the user may override).**
+   - **Budget E = 385 absolute at W = 2048 (~19% of W):** fold = window W′ = 2048 + 385 − 65 = **2368** + B3 bf16 bank (65), vs drop = window 2048 + 385. The relative split (E ≈ 3080) would be a different, memory-heavy regime; E = 385 asks the deployment question: is a small window extension plus a bank better than the same bytes spent on window alone?
+   - **Recipe: joint.** Layer-local Stage 1 at W′ = 2368, N = 32K (tag `f3w2368`), then the joint stage at 32K (tag `f3w2368_joint`) with the same spec and plateau rule as item 1–3. F1 and F2 showed that layer-local arms are uninformative.
+   - **Key and far-repeat tokens are defined at W = 2048 for both arms** (`--key_W 2048`).
+   - **Priority: last in F3,** after the deciding B3 eval and the joint B5_M2 secondary. It runs on the M4 Pro if the F3 joint probe fit there. On the rented route it runs only under its own ≤ $10 cap (same estimate rule as item 4); otherwise it is reported as "not run (budget)".
+   - Not deciding.
+
+**F3-H / F4-H: KV-head-level fold (secondary arm in F3 and F4; pre-registered 2026-11-24, before any F3 / F4 result).**
+- **Provenance:** a hypothesis from the small-regime *secondary* KV-head fallback runs (2026-11-24; exploratory, not deciding):
+  - `results/eval/Qwen3-0.6B-Base_gate_heads_fold_B5_M2_fp32_L8192.json` (37/48 heads folded): key-NLL 1.624 vs drop+257 1.596 (all-heads fold: 1.781); multiturn 0.963 vs 0.912;
+  - `..._gate_heads_fold_B5_bf16_L8192.json` (45/48): key-NLL 1.724 vs the all-heads 1.774.
+  Dropping the validation-negative heads closed most of the key-NLL gap.
+- **Arm:** fold only the KV heads with `r_own_kv > 0` on **validation** books (`scripts/gate_heads.py` logic); drop the rest of the selected layers' heads with the same extra window, so total bytes equal drop+extra. Compare with equal-byte drop.
+- **Variants:** B3 bf16 (vs drop+65) and B5_M2 bf16 (vs drop+129). Same statistics as Phase 0.
+- **Not deciding:** the F3 program rule is unchanged. The budget sweep reports KV-head granularity as a first-class result, as already planned.
+
+### F4: extreme long context, M4 Pro (48 GB), user request
+- **Model:** Qwen3-0.6B-Base with **YaRN ×4** (32K → 128K, Qwen's recommended extension; `AMTR_ROPE_YARN=4`); bf16 weights, fp32 statistics. Llama-3.2-1B (native 128K) as a second family if time allows.
+- **Regime:** W = 4096 (deployment). **N = 64K (N/W = 16) and N = 128K (N/W = 32).** Bank B3 bf16 = 65 tokens = 1.6% of W.
+- **Step 0a, regime validity (before any fold or drop eval; `scripts/f4_validity.py` → `f4_feasibility.json`):** the full-attention YaRN model at the target N must have **(a)** PG-19 NLL on positions > 32K no worse than on positions 16–32K by more than **+0.05 nats** (PG-19 validation books with ≥ N tokens), **and (b)** single-key NIAH EM ≥ 0.8 at that N (n = 20). If 128K fails, fall back to 64K. If both fail, F4 is reported as **"invalid regime: YaRN-extended 0.6B does not use long context"** and no fold conclusions are drawn from it.
+- **Step 0, ceilings:** full-attention and plain-drop runs at each N. The deciding tasks are re-derived per N by the ceiling/floor rule. If YaRN degrades full attention below the ceilings, that is reported and the rule simply leaves fewer deciding tasks.
+- **Layers:** top-6 type-B by **validation** headroom, from a Phase 1 profile on PG-19 validation books at N = 64K, W = 4096.
+- **Adapters:** **layer-local**, trained at N_train = 32K (W = 4096) on PG-19 train books, with the plateau check on validation. They are evaluated at 64K and 128K, which tests length extrapolation of the position-free bank. Joint calibration at ≥ 32K is not feasible on a Mac, so F4 uses layer-local adapters regardless of F1's recipe (stated limitation). **Limitation, stated:** adapters are trained at 32K (N/W = 8) and evaluated at N/W = 16–32 (64K / 128K).
+- **Deciding: B3 bf16 vs drop+65 at N = 128K** if the M4 Pro benchmark shows a 128K forward fits (feasibility recorded in `results/f4_feasibility.json` before any F4 eval), otherwise at N = 64K. n = 30 per synthetic task; PG-19 test books with ≥ N tokens (up to 40; the count is reported).
+- **Secondary:** B5 bf16 vs drop+193 (H2); B3mh2 vs drop+33; B3mh2w vs drop+65; the other N.
+- **B3w bf16 vs drop+193 (added 2026-11-24, before any F4 number; lowest priority, after the deciding B3 and every other F4 arm).** With B5 it forms the formal equal-byte H2 test at the regime where the long band receives the largest share of evicted tokens (N = 64–128K, W = 4096). Both are layer-local and labelled as such. No budget condition (the M4 Pro time is free).
+- **Interpretation:** F4 does **not** change the program rule tied to F3 (user-chosen). Its result is reported alongside. A pass means "the fold pays at extreme context"; a fail is reported as such.
+
+## Small-scale paper package (user directive, 2026-11-23): complete on THIS M1 Pro first
+
+Goal: paper-ready results at small scale, including reimplemented competitor baselines, before any M4 Pro or rented-GPU use. The final scaled run must be "change the model name and run". The paper itself (`paper/`, LaTeX) is owned by session amtr-9b. This session writes only `paper/figures/`, `docs/RESULTS_*.md` and the code / results. No number enters the paper without a JSON source.
+
+**Order:** gate (lc16k + end-to-end check) → eval harness + tasks → cheap baselines → our full method → learned baselines → second scale and second family → ablations → figures.
+
+### 0. Gate (unchanged; first)
+- [x] ~~lc16k (16K, W = 512)~~ killed: the capture reached a 36 GB footprint on 32 GB (MPS allocator caching), with 22 GB swapped
+- [~] **lc8k gate run** (8K PG-19, W = 256, N/W = 32; `--tag lc8k`). Gate variants B5 / B3 / B5_M2 plus B1m / B1 on layers 12 and 26, then 25 / 24 / 14 / 8, then B3w. 300 steps, 16 books, learning curves every 50 steps. Memory fixes:
+  - capture guard; RoPE-rotated q/k not stored;
+  - MPS high / low watermark 0.7 / 0.5 (OOM instead of swap);
+  - **exact KV-head-group gradient accumulation** (`--head_groups 2`; tested equal to joint gradients). Single-segment checkpointing did not lower the backward peak;
+  - ~6 s/step at 8K on the M1 Pro.
+- [~] End-to-end gate check (pre-registered kill rule). The harness is built (`scripts/eval_suite.py`, `amtr/tasks.py`, `amtr/policies.py`). CPU baselines are running: full attention, and drop at own-cost extras 0 / 65 / 129 / 193 / 257 / 385 on the six gate layers (`results/eval/Qwen3-0.6B-Base_gate_*.json`). Fold runs follow once the lc8k banks exist
+  - Task calibration fix: answers are now primed, and only value tokens are scored. The base model writes "**4031959" (markdown bold) and adds punctuation, which made teacher-forced EM measure formatting instead of recall. Full-attention EM at 4K: single / multi-key NIAH 1.00, multi-value 0.92, multi-turn 1.00, VT 0.42, CWE 0.00 (CWE and VT are scored by answer log-prob)
+- **Pre-registered gate tasks and decision procedure** (fixed 2026-11-24, before any lc8k fold result exists):
+  - **Ceilings and floors:** every task reports the full-attention ceiling (`results/eval/Qwen3-0.6B-Base_gate_full_L8192.json`) and the plain-drop floor (`..._gate_drop_x0_L8192.json`), so per-task headroom is visible.
+  - **Deciding tasks:** only tasks where full-attention EM ≥ 0.8 **and** plain drop is below full by more than the noise threshold below. Candidates: single, multi-key and multi-value NIAH, and multi-turn. PG-19 **LongPPL key-token NLL** always decides; the distance-based far-token NLL is appendix only. VT and CWE (full EM 0.42 / 0.00 at 4K) are **secondary**: reported by answer log-prob, never deciding.
+  - **Per-variant comparison:** each bank variant (B3, B5_M2, B5; fp32 and bf16 cost) vs drop with exactly its own extra tokens (`--extra` = own cost), on the same examples.
+  - **"Beats" (with a non-inferiority margin):**
+    - A primary metric must show a gain: the paired bootstrap lower 95% bound of (fold − equal-byte drop) > 0. Use 10k resamples, n = 20 examples per task, identical across methods. **The resampling unit is the example / document**, never individual tokens: key tokens cluster within documents, so token-level resampling would understate the interval.
+    - The other metric must be **non-inferior**: its point estimate of (fold − equal-byte drop) ≥ −δ, with δ = 0.05 EM on the deciding-task average, or δ = 0.01 nats on key-token NLL (sign oriented so that higher is better).
+    - Report the 95% interval for both metrics.
+    - With ≥ 3 seeds, the across-seed spread replaces the bootstrap as the noise estimate.
+    - **Power caveat:** with n = 20 binary EM near the ceiling, a null EM difference is **inconclusive, not "equal"**. Key-token NLL, with many tokens per document across 20 documents, carries most of the statistical power.
+  - **No selection on deciding data:**
+    - Every selection (which KV heads to fold in the fallback, i.e. r_own > 0; any threshold; the variant reported as "ours") uses only **validation** data: layer-local metrics on PG-19 validation books 0–49 (`pg19_books("validation")`), never the gate examples.
+    - The gate is evaluated on held-out data: PG-19 **test** books 50–99 (`pg19_books("test")`) for LongPPL key-token NLL, and the synthetic tasks with fixed seeds (indices 0–19, WikiText filler), on which nothing is tuned.
+    - Adapters are trained on the PG-19 train shard only.
+    - `gate_decision.json` records the split for every number it cites.
+  - **Granularity:** decided at layer granularity on the six gate layers first.
+  - **KV-head fallback: one decisive test (option a, against multiple comparisons; fixed 2026-11-24 before any head-level test number existed).** Exactly one (variant, precision, head mask) decides: the one with the highest median layer-level `r_own` over the six gate layers on PG-19 validation books, with its head mask `r_own_kv > 0` on the same validation books. Recorded in `results/eval/fallback_selection.json`: **B3, bf16 bank** (median val r_own 0.518). The other five combinations are run and reported as secondary but do not decide. If that fails, also at KV-head granularity (fold only KV heads with layer-local `r_own` > 0, drop the rest at equal total bytes) before declaring a kill.
+- [ ] **Gate decision file:** `results/gate_decision.json` with `{"decision": "pass" | "pass_kv_head_only" | "kill", "evidence": [JSON paths], "date"}`, written by this session and confirmed by amtr-9b. The RTX 3070 Ti manifest keys its GATE-BLOCKED jobs off it
+- [ ] **If the kill rule fires: stop and report to the user before building the rest**
+
+### 1. Models and regime
+- [ ] Qwen3-0.6B-Base (main) · Qwen3-1.7B-Base (second scale, fp32 ≈ 7 GB) · second family: Llama-3.2-1B (unsloth mirror, llama3.2 licence, ungated; verify the weights are complete), fallback SmolLM2-1.7B (Apache-2.0)
+- [ ] Contexts: N/W = 32. Main: 16K at W = 512 (and 32K for 0.6B where feasible). If compute forces it, the broad sweep uses 8K at W = 256 (same N/W) with 16K as confirmation; the choice is recorded in every JSON config
+
+### 2. Unified eval harness (`scripts/eval_suite.py`; config-driven, device-agnostic, one JSON per run with full config)
+- [ ] RULER-style synthetic suite, teacher-forced: single / multi-key / multi-value NIAH, variable tracking, common- and frequent-word extraction
+- [ ] PG-19 perplexity: overall, and restricted to tokens far from the window
+- [ ] Synthetic multi-turn shared context (SCBench-like): several queries over one long context in later turns, testing irreversibility and the per-turn re-allocation options O1 / O2
+- [ ] KV-byte budget grid shared by every method (5–6 budgets, ~3–50% of full KV). Accuracy vs bytes
+- [ ] ≥ 3 seeds for anything trained, with across-seed noise reported (the kill rule uses it)
+
+### 3. Competitors: "our reimplementation", pure PyTorch, MPS-friendly, equal-byte budgets (docstrings cite the implemented sections and list simplifications)
+- [x] a. StreamingLLM (sinks + window) = `--method drop`
+- [x] b. SnapKV (prompt-time observation-window selection): `amtr/competitors.py`, `--method snapkv`
+- [x] c. CAKE-style layer budget allocation on top of SnapKV: `--method cake`
+- [ ] d. DuoAttention (per-head gates optimised on synthetic passkey data, frozen model, binarised by sparsity quantile)
+- [x] e. RazorAttention (retrieval heads full; others sinks + window + compensation token): `--method razor`
+- [x] f. LightTransfer-Test (lazy-layer ratio at prefill → streaming): `--method lighttransfer`
+- [ ] g. Flux Attention (prompt-conditioned layer router, pooled prefix/suffix features, Gumbel-softmax + sparsity penalty; cheap layers drop)
+- [ ] h. AHN-style (one GDN state per KV head folding out-of-window KV in every layer, self-distilled)
+- [ ] i. Turnout-style at prompt time (one GDN state per head; switched layers chosen once at end of prefill by its per-layer-hybrid distillation-loss ranking; **RL router not reimplemented**, stated as a simplification; our own code and wording)
+- [x] j. MomentKV (B1m)
+
+**Competitor fairness and tuning rule (amtr-9b / user, 2026-11-25; pre-registered before any competitor number).**
+- **Budgets:** every method is evaluated at the grid's budget fractions of each example's own full prompt KV (`--frac`):
+  - SnapKV / CAKE: per-head budget = frac × P;
+  - RazorAttention: the window of unprotected heads is set so that the total meets frac;
+  - LightTransfer: W = 256 (the regime's window) and the smallest lazy-layer count that meets frac.
+  - Every JSON records the measured fraction, and the Pareto plots use measured fractions.
+  - A configuration that cannot meet a budget (RazorAttention when its protected heads alone exceed it) is **infeasible** there. It is skipped in tuning and reported as N/A at that grid point, never squeezed.
+- **Tuning:** every method with free hyperparameters gets a comparable budget on PG-19 **validation** books at **one** budget, the 15% grid point.
+  - Selection is by validation key-NLL; configurations within 0.005 nats of the best count as tied, and ties are broken by the mean EM of the deciding tasks on validation seeds (examples 1000–1019, disjoint from the test seeds), then by grid order (`scripts/tune_competitors.py`).
+  - The chosen configuration is then **fixed for the whole test sweep**.
+  - Grids:
+    - CAKE: τ1 ∈ {0.2, 1, 2} × τ2 ∈ {0.4, 1.5, 3} (9 configurations, within the paper's ranges);
+    - SnapKV: observation window {16, 32, 64} × pooling kernel {5, 7} (6);
+    - RazorAttention: protected query-head fraction {10, 15, 20}%, i.e. induction {9, 14, 19}% + 1% echo (3);
+    - LightTransfer: w_last ∈ {32, 64} (2); the lazy ratio is set by the budget.
+  - **Ours:** the knapsack has **no free hyperparameters** beyond those already pre-registered in §4 (grid, sampler, r_l re-estimation). Nothing is tuned on its test sweep.
+  - Every tried configuration and its validation score are recorded in `results/tuning/<method>.json`.
+- **RazorAttention (budget-adapted), our extension, reported in its own clearly labelled row (amtr-9b, 2026-11-25, before any competitor number).** RazorAttention as published stays N/A where infeasible. The adapted variant is reported **only at grid points where every published configuration is infeasible**:
+  - **Protected set:** the published protection set at the tuned protected fraction (paper default 15% if tuning found every configuration infeasible), as whole GQA groups, ranked by the group's maximum query-head induction score; echo-only groups follow, by echo score.
+  - **Fitting:** keep the longest prefix of that ranking such that every unprotected head still keeps at least the regime's window (n_sink + 256 + compensation token). Spend any leftover budget on a wider window for the unprotected heads.
+  - The window floor avoids a degenerate near-zero window that "largest protected fraction" alone would produce.
+  - Everything else is as published. No tuning: it has no free hyperparameter.
+- **Learned competitors not yet implemented** (d. DuoAttention gate training, g. Flux router, h. AHN-style, i. Turnout-style): same budget rule and the same tuning rule (the comparable grid is fixed in PLAN before their first number). They come after the knapsack validation check.
+
+### 4. Ours
+- [ ] Full method: three-mode knapsack (exact / bank-fold / drop) at layer and KV-head granularity; static allocation (main); per-conversation re-scoring (variant)
+- **Knapsack adapters: allocation-agnostic joint calibration (idea.md §5 Stage 1b; user / amtr-9b decision 2026-11-25; pre-registered before any knapsack number).**
+  - **Regime:** Qwen3-0.6B, 8K PG-19, W = 256, B3 bf16 bank (65), n_sink = 4.
+  - **Budget grid:** total retained prompt KV of {5, 10, 15, 25, 35, 50}% of full (bf16 token-equivalents, `Allocation.kv_tokens`).
+  - **Candidates for FOLD:** every layer typed B or B* by the Phase 1 taxonomy at L = 8192, W = 256 on PG-19 **validation** books (`phase1.py --L 8192 --Ws 256 --source pg19 --split validation --n_docs 8 --stages profile`, then `phase1_taxonomy.py`). Non-candidates may be EXACT or DROP only.
+  - **Scores:** per-layer headroom h (mean, same profile). Knapsack per idea.md §4.3: options EXACT (cost P, loss 0), FOLD (cost n_s + W + 65, loss h·(1 − r_l)), DROP (cost n_s + W, loss h). r_l = the layer's validation r_own from layer-local Stage 1, clipped to [0, 1]. Solved greedily by loss reduction per token at each budget.
+  - **Stage 1:** layer-local B3 adapters (lc8k recipe) for every candidate without one.
+  - **Mask sampler (c):** each step, draw a budget b uniformly from the grid; perturb the scores multiplicatively, h·exp(0.5 ε), ε ~ N(0, 1) per layer; solve the knapsack at b; train on the resulting EXACT / FOLD / DROP assignment. So the fold-set sizes and the DROP / EXACT proportions follow the grid's knapsack solutions, plus nearby sets. Otherwise as F1: KL to the full model on PG-19 train books, only fold adapters updated, plateau rule on validation KL. The step count is fixed by the plateau rule (200 steps, extended in blocks of 100 while validation KL improves by > 1%).
+  - **Validation check (c) vs (a), decided on VAL books before any test eval of the sweep:**
+    - Budgets: (i) the F1 point (the six gate layers FOLD, all others EXACT; (a) = the existing `lc8k_joint` adapters); (ii) the 15% grid budget ((a) = joint calibration on exactly that budget's unperturbed knapsack set, F1 recipe).
+    - **(c) is ADOPTED iff its validation key-NLL is within 0.03 nats of (a) at both budgets.** Otherwise the main budget points use (a), per-budget, and (c) is reported as a negative ablation.
+    - **Amendment (2026-11-25, 19:00 IST; made before any val-check number existed; prompted by the note that the sampler's allocations lie far from the F1 point; amtr-07 / this session):**
+      - The check asks whether one set of allocation-agnostic adapters matches per-budget adapters where the sweep actually uses them. The F1 point (6 FOLD / 22 EXACT) is never produced by the knapsack grid (minimum FOLD = 14), so it tests out-of-distribution generalization, not the sweep.
+      - **Deciding points are now the 15% and 35% grid points.** At each, (a) = joint calibration (F1 recipe) on that point's unperturbed knapsack set (`lc8k_a15`, `lc8k_a35`).
+      - **(c) is ADOPTED iff its validation key-NLL is within 0.03 nats of (a) at both deciding points.** Otherwise, as before, (a) per budget, with (c) as a negative ablation.
+      - The F1 point becomes a **secondary, reported generalization check** ((a) = `lc8k_joint`). It does not decide.
+  - **Re-estimating r_l for the test sweep (amtr-9b, 2026-11-25, before any knapsack number).** F1 showed that layer-local recovery does not predict end-to-end value, so the layer-local r_l is used **only by the mask sampler**. After the adopted adapters are trained, r_l is re-estimated **once on VAL books**, with those adapters inside the folded model:
+    - all candidate layers FOLD, the non-candidates as in the unperturbed 15% knapsack solution;
+    - per candidate layer l, r_l = 1 − E‖o_fold − o_full‖² / E‖o_drop+65 − o_full‖², from layer l's attention output in that forward (equal-byte drop: window W + 65), clipped to [0, 1].
+
+    The knapsack is re-solved with this r_l for the test sweep. One pass only; no iteration and nothing on test. Both allocations' val key-NLL are reported (layer-local r_l vs re-estimated r_l); the test sweep uses the re-estimated one.
+  - **Test sweep:** with the adopted adapters and the re-estimated r_l, one configuration per budget, vs the two-mode allocator (same knapsack without FOLD, h only) and the competitors at equal bytes.
+  - **Val-check outcome and amendment (2026-11-26, 14:30 IST; user decision asked directly in this session, amtr-07 concurring; made before any test number of ours):**
+    - **Outcome (mechanical; `results/eval/knapsack_valcheck.json`): (c) is NOT adopted.** Val key-NLL, (c) minus (a):
+      - **+0.313 at 15%** (3.112 vs 2.800);
+      - **+0.108 at 35%** (1.807 vs 1.699);
+      - +0.229 at the secondary F1 point (1.653 vs 1.424).
+
+      All runs plateaued at 200 steps. (c) is reported as a **negative ablation**: one set of allocation-agnostic adapters does not generalize across allocations at this scale. The main method uses **(a), per budget**.
+    - **Test configuration under (a):** each budget uses the layer-local-r knapsack allocation its adapters were trained on (`knapsack_modes_lc8k_llr_f<pct>.json`, `--params_tag lc8k_a<pct>`). The r_l re-estimation was conditional on adopting (c). Re-solving with re-estimated r_l would change each fold set away from what its adapters were calibrated on (the mismatch that sank (c)), so it is not applied. It may be reported as a VAL-only diagnostic.
+    - **Remaining budgets fixed now, with no discretionary choices left:**
+      - For 5 / 10 / 25 / 50%, the allocation is the layer-local-r knapsack solution already in the grid mode files.
+      - The recipe is joint calibration, F1 recipe, 200 steps plus the mechanical plateau rule (tags `lc8k_a5`, `lc8k_a10`, `lc8k_a25`, `lc8k_a50`), on the Mac after F1 seed 2, or on the rented 5090.
+      - The eval spec is the fixed sweep spec above, with `--extra 0` and `--bank_bytes 2`.
+      - So seeing the 15 / 35% competitor numbers cannot influence them.
+    - **Partial unblinding:**
+      - Our test evals at 15% and 35% run now (`sweep_ours_f15`, `sweep_ours_f35`) and are committed as soon as they finish.
+      - **Only then** are the competitor / baseline JSONs at 15% and 35% unblinded.
+      - The other budgets stay blind until ours finish.
+  - **Sweep eval spec, fixed for ALL methods including ours (2026-11-25, 21:45 IST, before any sweep number):**
+    - Qwen3-0.6B-Base, fp32 weights, CPU (`AMTR_DEVICE=cpu`), N = L = 8192, base window W = 256, n_sink = 4, key and far-repeat tokens at `--key_W 256`.
+    - Budget grid frac ∈ {0.05, 0.10, 0.15, 0.25, 0.35, 0.50}.
+    - Tasks: `niah_single, niah_multikey, niah_multivalue, vartrack, cwe, multiturn, pg19`, with n = 20 per task.
+      - Synthetic examples are the test seeds 0–19 (`--seed 0`).
+      - PG-19 uses test books 50–99, the first 20 with ≥ 8192 tokens.
+      - Every method runs on byte-identical examples.
+    - Methods and flags:
+      - **ours (three-mode):** `--method fold --variant B3 --heads knapsack_modes_lc8k_rl<adopted>_f<pct>.json --params_tag <adopted> --bank_bytes 2 --extra 0`;
+      - **two-mode knapsack (h only):** `--method drop --heads knapsack_modes_lc8k_twomode_f<pct>.json --extra 0`;
+      - StreamingLLM / SnapKV / CAKE / LightTransfer: `--frac <f>` with their tuned settings;
+      - RazorAttention: published (`razor_frac` 0.10, tuned) where feasible, else RazorAttention (budget-adapted).
+    - Run names `sweep_<method>_f<pct>`.
+    - The knapsack allocations are static (designed at the PG-19 prompt length P = 7168), so their measured fraction varies with each task's P. Every JSON records it, and the Pareto plots use measured fractions.
+  - **Competitor / baseline test evals before the val check (user decision 2026-11-25, 21:50 IST, asked directly in this session; conditions from amtr-07):**
+    - StreamingLLM, two-mode knapsack, SnapKV, CAKE, RazorAttention and LightTransfer may run their test sweep before the knapsack val check. Their configurations are frozen, the val check and the r_l re-estimation are mechanical on VAL, and nothing of ours is selected using them.
+    - **All test evals of our three-mode method stay after the val check and the r_l re-estimation.**
+    - **Auditable blinding:**
+      - Each competitor / baseline test JSON is committed as soon as it finishes (message prefix `sweep-blind:`), so the timestamps prove it existed before our sweep.
+      - The runner logs only completion and wall time.
+      - No summaries, plots or printed metrics until our three-mode sweep is complete.
+    - One CPU eval at a time, each with the last-resort watchdog. A crash or infeasibility gives an N/A JSON per the §3 rule; nothing is re-tuned.
+  - **Later (not now):** a richer mode family with window-size options per layer (F2 shows window + bank helps), as a future ablation.
+- [ ] Ablations: B3 / B3w / B5_M2 / B5 · bands vs free gates · surprise-gated vs uniform writes · mean vs window base · LSE vs query-only gate · M ∈ {1, 2, 3, 4}
+
+### 5. Figures and tables (from JSON only; `scripts/figures/` → `paper/figures/*.pdf`)
+- [ ] Main Pareto (accuracy vs KV bytes, all methods) · per-task table at 2–3 budgets · ablation tables
+- [ ] Analysis: A/B/C taxonomy maps (layer / head), headroom-vs-concentration scatter, router usage per state, learning curves, three-mode allocation maps
+
+### 5b. CUDA GPU hand-off (user directive; the machine is an RTX 3070 Ti on native Windows)
+- [x] `docs/SETUP_CUDA.md` (Linux / WSL2 recommended, native Windows on the pure-PyTorch path; 8 GB VRAM budget table), `requirements-cuda.txt`
+- [x] `docs/HANDOFF_RTX3070TI.md`: ordered jobs with commands, runtimes, outputs and done-checks; READY / GATE-BLOCKED / CODE-BLOCKED status; `rtx3070ti` branch protocol
+- [x] Parity: `scripts/parity_check.py` against `results/parity/ref_cpu.json` (CPU fp32 reference; an MPS reference can be added)
+- [x] Small-VRAM options: `--capture_store cpu`, `--offload_model`, `--head_groups`, `AMTR_PREFIX_STORE=cpu`; device-tagged results via `AMTR_RESULTS_DIR`
+- [ ] Append job sections as code lands (knapsack allocator, competitor policies)
+
+### 6. Process
+- Commit on `main` at checkpoints; session amtr-9b pushes (user-authorised path). Send amtr-9b result summaries (key numbers + JSON paths) as they land.
+- One MPS job at a time; CPU-side jobs only with the PID watchdog.
+
+## Exploration after the 15% validation loss (2026-11-26). VALIDATION only; the v1 pre-registration, test spec and blinding are untouched
+**Why.** At ~15% KV, VAL key-NLL on the same pg19_val 20 books: ours (a)@15 = 2.800 vs tuned CAKE 2.248, Razor 2.269, SnapKV 2.412. Diagnosis: v1's compressed layers keep only a 260-token recency window exactly. At 15% the knapsack spends ~76% of the bytes on three EXACT layers (11, 16, 24), while the selectors keep ~1,230 important tokens in every head.
+**Running / queued (exploratory):**
+- Step 0: residual headroom after CAKE / SnapKV selection at 15% / 35%; the pre-stated reading is in the JSON. Decides whether "selection + bank" can work.
+- Step 1: selector + training-free compensation at equal bytes, on CAKE and SnapKV at 15% then 35%. Variants: ResKV; mean token (E1); diagonal key-variance mass (E2); full key-covariance mass (E3); MomentKV.
+- D: query-shift benchmark. Per-turn EM on multiturn; mtq (4 facts, one per quarter, compression after Q1); mtq_agnostic (no question visible). All methods, incl. KVzip.
+- Step 2 (code prepared; GPU only if the v1 test confirms the loss AND the user OKs the GPU switch): selector + jointly calibrated bank on the evicted tokens vs the selector alone at equal bytes. Includes the diagnostic cos(ô_E, o_E) for the LSE-gated bank vs a post-softmax linear state, answering arXiv 2611.07605.
+
+**Approved (user, confirmed directly in this session on 2026-11-26; specs fixed here before any of their numbers). VALIDATION only, exploratory. GPU arms run only after the v1 decision AND the user's separate OK for the GPU switch:**
+- **G1, does joint calibration generalize?** CAKE at 15%, equal bytes, one training-free compensator: ResKV centroid slots (`amtr/competitors.py` `ResKV`). Three arms:
+  - (a) training-free, as published;
+  - (b) layer-local learned: per (layer, KV head) a learnable additive bias on the compensation logits plus a d×d linear map on the compensation values (init identity), trained on layer-local output MSE;
+  - (c) the same parameters trained JOINTLY (F1 recipe: KL to full logits with all layers compressed, 200 steps + plateau rule).
+
+  Metric: val key-NLL + val EM. The question is whether (c) >> (b) ≈ (a), as with our bank.
+- **G2, cross-layer transfer (the user's idea).** F1 setup at equal bytes, two donors only: layers 8 and 14 fold; their nearest EXACT recipients are 9 and 15. For each donor, its top-m evicted tokens by donor attention mass on the selector's observation queries (m = 64 per KV head):
+  - (i) keep-in-place: those m tokens stay exact in the donor layer (plus the donor's bank);
+  - (ii) transfer: the donor folds fully; the m tokens' donor (k, v) go through a learned per-head linear map (k and v separately) and are appended as m extra slots to the recipient's attention (one shared softmax with the recipient's own keys).
+
+  The maps are trained jointly (F1 recipe); the bank is trained as usual. Metric: val key-NLL. amtr-07's prior: (i) ≥ (ii). Either outcome is reported.
+- **G3, query-visibility diagnostic (CPU), a matched pair (instantiation revised on amtr-07's objection, before any G3 number).** SnapKV (tuned: obs 32, kernel 7) on PG-19 val key-NLL at 15%:
+  - Both arms protect the sinks + the last 512 prompt tokens (budget-neutral) and select the rest from the same candidates [0, P − 512) by causal pooled votes.
+  - Arm (i): votes from the last 32 prompt queries.
+  - Arm (ii): votes from the 32 queries ending 512 tokens before the end of the prompt.
+  - Plain tuned SnapKV (val 2.412) is the reference row.
+  - Reading: (i) − (ii) = the effect of query visibility at fixed recency protection (`SnapKVVoteSource`, `--method snapkv_g3i / snapkv_g3ii`).
+- **Priority:**
+  - CPU: Step 0 → Step 1 → D → G3.
+  - GPU (after the v1 decision and the user's separate OK): Step 2 → G1 (c) → G2. G1 (b) and the G2 map training run whenever the GPU is free under the same OK.
+
+**v1 test result and GPU switch (user decision 2026-11-26, 18:00 IST, asked directly in this session).**
+- Our v1 test at 15% (`sweep_ours_f15`, committed before unblinding) loses to the best tuned competitor:
+  - key-NLL: ours 3.196 vs RazorAttention 2.613 (gain −0.58, 95% CI −0.95 to −0.26); statistically tied with CAKE 3.102, SnapKV 3.242 and StreamingLLM 3.165;
+  - **EM 0.00 on every retrieval task** (single / multi-key / multi-value NIAH, VT, multi-turn) vs 0.8–1.0 single-NIAH for CAKE / SnapKV / Razor;
+  - at 35% (`sweep_ours_f35`), EM is still ≈ 0.
+- Reading: layer-level FOLD / DROP across most layers destroys token retrieval at low budgets. The bank still beats the same allocation without it (two-mode, key-NLL +1.31).
+- Summary: `results/eval/unblinded_15_35_summary.json`. The competitors at 15% / 35% are unblinded per the amendment; the other budgets stay blind.
+- **Decision:** v1's remaining per-budget joint runs (5 / 10 / 25 / 50%) are **paused** (resumable, specs unchanged). After F1 seed 2, the GPU runs Step 2 → G1 (c) → G2 (VALIDATION only).
+
+**Step 2b, RazorAttention + bank (user approval confirmed directly in this session, 2026-11-26 ~20:15 IST; amtr-07 spec; pre-registered before any number). VALIDATION only, exploratory.**
+- Rationale: at 15% (test), Razor dominated (key-NLL 2.61, retrieval ≈ 1.0) by keeping its retrieval heads exact, but its unprotected heads get only sinks + window + ONE mean compensation token. In F1 a jointly calibrated state beat a mean token by a wide margin.
+- **Configuration (equal bytes to tuned Razor at 15%):**
+  - Protected heads: exactly tuned Razor's (published rule, 10% query heads, whole GQA groups; 30 of 224 KV heads), full cache, unchanged.
+  - Unprotected KV heads: sinks + window + a jointly calibrated single B3 bf16 state (65 token-equivalents) on that head's evicted tokens, **replacing** Razor's compensation token (1 token-equivalent).
+  - The unprotected window shrinks by 64 tokens vs Razor's solved window: 128 → 64 at the PG-19 prompt length (P = 7168); 79–81 on the synthetic tasks.
+  - **Infeasible (reported, never squeezed) if the window would fall below 64 tokens.**
+- **Calibration:** F1 recipe (KL to full logits with the whole Razor + bank configuration active at 15%; banks only; 200 steps + plateau rule; fresh banks, mean base; PG-19 train books), under the prompt-compression protocol (`scripts/v2_step2_joint.py --selector razor`).
+- **Val comparison vs tuned Razor at 15%:**
+  - val key-NLL (pg19_val, tuning spec);
+  - val EM on the deciding tasks (validation seeds);
+  - per-task EM (retrieval must not regress);
+  - paired bootstrap as usual.
+- Secondary, only if cheap: the same at 35% (window ≈ 1,700). Also report cos(ô_E, o_E) for these banks.
+- **GPU order:** Step 2 (running) → Step 2b (15%) → G1 (c) → G2.
+
+**Step 2 result (VALIDATION, 2026-11-27).** CAKE (tuned) at 15% + a jointly calibrated B3 bank per layer on CAKE's evicted set (fresh init, F1 recipe under the prompt-compression protocol; val KL 0.0628 → 0.0555, plateaued), at equal bytes:
+- val key-NLL **2.025** vs tuned CAKE 2.248: gain **+0.223** (95% CI +0.141 to +0.310), n = 18 docs with key tokens, paired bootstrap;
+- vs CAKE + ResKV (2.182, the best training-free plug-in): **+0.157** (+0.058 to +0.253);
+- vs CAKE + mean token (2.206): +0.181 (+0.109 to +0.261);
+- multiturn val EM 0.550 vs 0.500 (CAKE) / 0.537 (ResKV).
+- Sources: `results/eval/Qwen3-0.6B-Base_v2s2_cake_bank_f15_*.json`, `results/v2/step2_val_bootstrap.json`.
+
+**User decisions (confirmed directly in this session, 2026-11-27):**
+1. **Compute:** keep using the Mac for everything it can do. Rent the RTX 5090 only when strictly necessary (memory or feasibility, not speed), and only after the user decides so. The GPU queue stays on the M1: Step 2 → Step 2b @ 15% → G1 (c) → G2.
+2. **Step 2b at 35%, pre-registered before any Step 2b number:** queue 2b @ 35% (same spec: tuned Razor's 15%-tuned settings with its window solved for 35%, plus the bank replacing the compensation token at equal bytes) **iff**, on validation at 15%:
+   - (a) Razor + bank val key-NLL is no worse than tuned Razor by more than 0.05 nats, AND
+   - (b) per-task val EM on multi-key NIAH, multi-value NIAH and multi-turn is no worse than tuned Razor by more than 0.05 each.
+
+   Evaluated mechanically and written to `results/v2/step2b_decision.json`. If met, 35% runs after 2b @ 15% and before G1 (c).
+
+**User decisions (confirmed directly in this session, 2026-11-27 ~10:30 IST), pre-registered before any number:**
+1. **Step 2 TEST evaluation (the first v2 test).**
+   - CAKE (tuned) + jointly calibrated bank (`v2s2_cake15`) at 15%, on the FIXED sweep spec: test books, n = 20 per task, all 7 tasks, key_W 256, seed 0; name `sweep_v2cakebank_f15`.
+   - It is the only configuration, so no selection is involved.
+   - **Deciding comparison: vs tuned CAKE** (`sweep_cake_f15`, already unblinded).
+   - **Rule (as before):** pass iff (key-NLL gain lower 95% bound > 0, paired document bootstrap, AND deciding-task EM non-inferior: point ≥ −0.05) OR (EM gain lower bound > 0 AND key-NLL point ≥ −0.01). The deciding tasks come from the ceiling / floor rule on the full / plain-drop test runs.
+   - Reported, not deciding: vs CAKE + ResKV and CAKE + mean token on test (run on the same spec), vs RazorAttention (`sweep_razor_f15`), and per-task EM.
+   - Output `results/v2/decision_v2_test_f15.json` (draft until the user confirms).
+2. **GPU order:** G1 (b) now (GPU idle) → Step 2 seed replicate (fresh banks, seed 2, same recipe; robustness) → Step 2b @ 35% iff its pre-registered rule is met → G1 (c) → G2.
+3. **D extension (VALIDATION):** CAKE + bank (15%) is added to the D query-shift runs (multiturn, mtq, mtq_agnostic, per-turn EM).
+
+**Step 2b audits and TEST evaluation (user decision confirmed directly in this session, 2026-11-27 ~15:35 IST; pre-registered before any 2b test number).**
+- Audits (amtr-07's list) ALL PASS (`results/v2/step2b_audit_summary.json`):
+  - causality exact;
+  - Razor + bank above full attention on every validation doc;
+  - identical key tokens;
+  - out-of-domain WikiText gain +0.99 (CI +0.78 to +1.27);
+  - the gain comes from the bank (window 64 without the compensation token 2.878, with it 2.411, with the bank 1.340; Razor 2.269).
+- **Step 2b TEST:**
+  - Configuration: Razor (tuned, 10% query heads) + jointly calibrated bank (`v2s2b_razor15`) at 15%, on the FIXED sweep spec; name `sweep_v2razorbank_f15`.
+  - It is the only configuration, so no selection is involved. **Deciding: vs tuned RazorAttention** (`sweep_razor_f15`, unblinded).
+  - Same rule as the v2a test: deciding tasks by ceiling / floor (full = `gate_full_L8192`, floor = StreamingLLM 15%); pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain ≥ −0.05) OR (EM gain lower bound > 0 AND key-NLL gain ≥ −0.01). Per-task EM reported.
+  - Output `results/v2/decision_v2b_test_f15.json` (draft until the user confirms).
+
+**No-state control for Razor + bank (user approval confirmed directly in this session, 2026-11-27 ~19:45 IST; amtr-07 spec; pre-registered before any number). VALIDATION only.**
+- Question: is Razor + bank's gain due to the recurrent STATE (memory of evicted content), or to jointly calibrating extra adapter capacity?
+- **Configuration (bytes ≤ Razor + bank's; the kv fraction is reported):**
+  - Protected heads: identical to tuned Razor.
+  - Unprotected heads: Razor's solved window (128 at P = 7168, which favours the control) + its compensation statistics (mean key / value over the evicted set, count n; ≈ 1 token-equivalent).
+  - A jointly calibrated, capacity-matched correction with NO state: ô_E = v̄_E + MLP([q̃; v̄_E; k̄_E]) per KV head, hidden size chosen so its trainable parameter count ≈ the bank adapter's (both counts reported).
+  - The same LSE-aware gate MLP f as the bank gives λ̂.
+  - Fresh init = Razor's compensation token at step 0 (MLP output zero, ζ = log n + s̄).
+- **Training:** identical recipe (F1 joint: KL to full logits with the whole configuration active, 200 steps + plateau rule, PG-19 train books).
+- **Evaluation (VALIDATION):** pg19_val key-NLL; val-seed EM per task; D (multiturn, mtq, mtq_agnostic, per-turn EM).
+- **Pre-stated reading:** let G = Razor + bank's val key-NLL gain over Razor (0.929). If the control recovers ≥ 50% of G (val key-NLL ≤ 1.80) OR comes within 0.10 of Razor + bank's mtq_agnostic overall EM (0.69), we report that a large part of the gain comes from joint calibration of compensation rather than the state, and the headline claim is reworded. Otherwise the state is credited.
+- **GPU order:** Step 2 seed replicate (running) → **no-state control** → Step 2b @ 35% → G1 (c) → G2.
+
+**No-state control result and re-plan (2026-11-28).**
+- **Result (VALIDATION, pre-registered reading applies):**
+  - The stateless, jointly calibrated correction of Razor's compensation reaches val key-NLL **1.354** vs Razor + bank 1.340 (bank − control +0.014, 95% CI −0.051 to +0.080) and Razor 2.269.
+  - It recovers 98% of G (threshold ≥ 50%), so **the pre-stated reading is met**: the gain comes from joint calibration of the compensation, not from the recurrent state. The headline is reworded accordingly.
+  - Retrieval is similar: val-seed multiturn 0.812 vs 0.863, mkey 0.95 vs 0.90.
+- **Re-plan (user decision, confirmed directly in this session, ~08:30 IST).** The bank arms stay as reported. Bank 2b @35% had already finished before the decision; its evals are kept. The bank seed replicate and the first G1 (c) start are stopped.
+- **GPU order:** no-state control @ 35% → control seed replicate @ 15% (seed 2) → CAKE no-state control @ 15% (the same capacity-matched stateless correction on CAKE's evicted set; budget charged at 1 token per head) → G1 (c).
+- **Pre-registered TEST evaluation of the no-state control at 15%** (before any control test number):
+  - name `sweep_v2razornostate_f15`, fixed sweep spec;
+  - **deciding vs tuned RazorAttention** (`sweep_razor_f15`), same rule as the v2a / v2b tests;
+  - reported: vs Razor + bank (`sweep_v2razorbank_f15`), per-task EM;
+  - output `results/v2/decision_v2ctl_test_f15.json` (draft until the user confirms).
+  - OOD WikiText (21 docs) for the control as a VALIDATION diagnostic.
+
+**Control TEST result and mechanism ablations (user decisions confirmed directly in this session, 2026-11-28 ~10:50 IST).**
+- **Control TEST (FINAL, user-confirmed):** the no-state control at 15% passes vs tuned RazorAttention (key-NLL +1.037, CI +0.833 to +1.241; deciding EM +0.056, CI +0.016 to +0.091). Reported: vs Razor + bank, key −0.041 (CI −0.098 to +0.009), EM +0.006. OOD WikiText: control 1.647 vs Razor + bank 1.683 vs Razor 2.673.
+- **Mechanism ablations (VALIDATION; pre-registered before any number; after the CAKE no-state control, before G1 (c)):** the same configuration, recipe and bytes as the Razor no-state control at 15%, with one part frozen at its init:
+  - (a) **gate only:** the value MLP is frozen at zero (ô_E = v̄_E); only the LSE gate f trains (the evicted-mass estimate);
+  - (b) **value only:** the gate f is frozen at zero (the mean-field ζ = log n + s̄); only the value MLP trains.
+  - Evaluation: pg19_val key-NLL + val-seed EM per task, vs the full control (1.354) and Razor (2.269).
+  - Reported descriptively: the share of the control's gain each arm recovers. It tests the "mass and value together" explanation (E1 underestimates LSE_E by ~3 nats).
+
+**Blinded competitor TEST sweep, additions (user decision confirmed directly in this session, 2026-11-28 ~11:00 IST; pre-registered before any number).**
+- CAKE + ResKV, SnapKV + ResKV and KVzip join the blinded test sweep at all 6 budgets {5, 10, 15, 25, 35, 50}%, on the fixed sweep spec.
+  - ResKV uses its own construction-time proxy; tuned CAKE / SnapKV settings; KVzip has no free settings. Nothing is tuned.
+  - Names `sweep_cakereskv_f<pct>`, `sweep_snapkvreskv_f<pct>`, `sweep_kvzip_f<pct>`; CAKE + ResKV at 15% reuses `sweep_v2cakereskv_f15`.
+- Blinding as before:
+  - metrics are not printed (stdout to /dev/null);
+  - each JSON is committed on completion ("sweep-blind:");
+  - budgets other than 15% / 35% stay unread until our method has runs at those budgets.
+- Lowest CPU priority on the scheduler.
+
+**Per-budget control calibrations, control seed 3, budget TESTs and G2 (user approval confirmed directly in this session, 2026-11-28 ~16:35 IST; pre-registered before any of their numbers).**
+- **Per-budget calibrations:** the Razor no-state control with the identical recipe (F1 joint, fresh init, 200 steps + plateau rule) at 25% and 50% (`v2nostate_razor25`, `v2nostate_razor50`).
+  - At 5% and 10%, tuned RazorAttention is infeasible: its protected heads alone (30 of 224 KV heads at full cache, ≈ 13.4%) exceed the budget. The Razor-based control is therefore infeasible there too: **reported as infeasible, never squeezed**.
+  - A CAKE-based control at 5 / 10% would need a separate decision, taken after the CAKE no-state control's VALIDATION result. The competitors at 5 / 10% stay blinded until that decision.
+- **Control seed 3:** Razor no-state control at 15%, seed 3 (`v2nostate_razor15_s3`), same recipe. Reported as the 3-seed mean ± sd.
+- **VALIDATION evals for each run:** pg19_val key-NLL + val-seed EM per task (same commands as the 35% control).
+- **TEST at 25 / 35 / 50%:** `sweep_v2razornostate_f<pct>`, the fixed sweep spec (the `sweep_v2razornostate_f15` command with the budget changed).
+  - Each JSON is committed on completion, before any competitor number at that budget is read.
+  - Per budget, a secondary decision with the same rule vs tuned RazorAttention at that budget (`sweep_razor_f<pct>`); floor = StreamingLLM at the same budget (`sweep_streaming_f<pct>`, `v2_test_decide.py --floor`). Output `results/v2/decision_v2ctl_test_f<pct>.json`, DRAFT until the user confirms. The headline decision stays at 15%.
+  - Reported (not deciding): every competitor of the sweep at that budget (the budget–quality figure). The competitors at 25 / 50% are unblinded once our TEST JSON at that budget is committed.
+- **Control TEST @35% (FINAL, user-confirmed 2026-11-28 ~19:00 IST):** pass vs tuned RazorAttention: key-NLL +0.169 (CI +0.089 to +0.260), deciding EM +0.016 (CI −0.016 to +0.041); test key-NLL 0.931 vs 1.100. Reported: vs CAKE +0.92, SnapKV +1.05, StreamingLLM +1.17, LightTransfer +2.34 key-NLL.
+- **Control TEST @25% (FINAL, user-confirmed 2026-11-29 ~15:25 IST):** pass vs tuned RazorAttention: key-NLL +0.354 (CI +0.244 to +0.477), deciding EM +0.019 (CI −0.022 to +0.053); test key-NLL 1.133 vs 1.487. Reported: vs CAKE +1.22, SnapKV +1.32, StreamingLLM +1.35, LightTransfer +3.24 key-NLL. The gain over Razor shrinks with budget: +1.04 (15%), +0.35 (25%), +0.17 (35%).
+- **G2:** as specified above (VALIDATION, key-NLL; donors 8 and 14, recipients 9 and 15, m = 64). Code is smoke-tested before it is queued. Implementation details, fixed before any G2 number (`amtr/g2.py`, `scripts/g2_train.py`, `eval_suite.py --method g2`):
+  - **Protocol:** the F1 training recipe under the prompt-compression protocol used by every v2 result (P = L − 1024, compression at P, KL at decode positions). The observation queries exist only there.
+  - **Donor layers 8 and 14:** sinks + the last W = 256 prompt tokens exact, plus a fresh B3 bf16 bank on the rest. All other layers are exact.
+  - **Top-m selection:** per donor KV head, the top m = 64 candidates in [n_sink, P − 256), ranked by the donor's softmax attention mass from the last 32 prompt queries (causal, summed over the GQA group). The same set is used in both arms.
+  - **Arm (ii) maps:** per-head d×d linear maps, zero-initialised. Keys are mapped pre-RoPE and re-rotated at the token's original position. The m slots join the recipient's decode-query softmax.
+  - **Bytes:** equal across the arms (m tokens per donor KV head in (i), m slots per recipient KV head in (ii)).
+  - **Amendment (amtr-07 proposal; user decision confirmed directly in this session, 2026-11-29 ~00:05 IST; before any G2 number):**
+    - Problem: with zero maps, the slots took 2–4% of the recipient's decode softmax mass at step 0, with zero values. KL(full‖·) at init on 2 VAL books was 0.0101, vs 0.0067 for "donors folded, recipients unchanged", so arm (ii) started handicapped.
+    - Fix: each recipient KV head gets a learnable slot logit bias inside the shared softmax, initialised at **−6**. amtr-07 proposed −20, but at −20 the gradients of the bias and maps (∝ slot mass ∝ e^b) fall below Adam's eps and arm (ii) would stay frozen.
+    - Smoke-tested (VAL): init KL 0.00666, identical to folded-only; slot mass 7e-5 (layer 9) and 2.7e-4 (layer 15). All map parameters get nonzero gradients (max |grad| 3e-6 to 4e-5, ≫ eps).
+    - Slot mass per recipient layer, averaged over the VAL books, is stored in the training curve at every eval step. It is reported to show whether arm (ii) learned to use the slots.
+  - **Evaluation:** pg19_val key-NLL (20 docs), one run per arm.
+- **GPU order:** control seed 2 @15% → CAKE no-state control → gate-only → value-only → G1 (c) → control @25% → control @50% → control seed 3 @15% → G2.
+
+**CAKE-based control at 5 / 10% (user decision confirmed directly in this session, 2026-11-29 ~00:20 IST; pre-registered before any of their numbers).**
+- **Rationale:** the Razor-based method is infeasible at 5 / 10%. The CAKE no-state control at 15% (VALIDATION) reaches key-NLL 1.966, vs CAKE 2.248 and CAKE + bank 2.025 / 2.037 (2 seeds); multiturn EM 0.55 for all three.
+- **Calibration:** `v2_step2_joint.py --arm nostate --selector cake --frac 0.05 / 0.10` (`v2nostate_cake5`, `v2nostate_cake10`), the identical recipe. Budget: CAKE at (frac − 1/P) + the stateless correction (1 token-equivalent per head), as at 15%.
+- **VALIDATION evals:** pg19_val key-NLL + val-seed EM per task.
+- **TEST:** `sweep_v2cakenostate_f5` / `_f10`, the fixed sweep spec, with tuned CAKE (τ1 2, τ2 1.5, obs 32, kernel 5).
+  - Each JSON is committed on completion, before any competitor number at that budget is read.
+  - Per budget, a secondary decision with the same rule vs tuned CAKE at that budget (`sweep_cake_f<pct>`); floor StreamingLLM at the same budget. Output `results/v2/decision_v2cakectl_test_f<pct>.json`, DRAFT until the user confirms.
+  - Reported (not deciding): SnapKV, StreamingLLM, LightTransfer and the blinded additions at that budget. RazorAttention is infeasible there (N/A).
+  - The competitors at 5 / 10% are unblinded once our TEST JSON at that budget is committed.
+- **GPU order:** … → control @50% → CAKE control @5% → CAKE control @10% → control seed 3 @15% → G2.
+
+**8B pilot on Modal (user decision confirmed directly in this session, 2026-11-29 ~19:50 IST; spec relayed by amtr-07; pre-registered before any 8B number).**
+- **Model:** Qwen3-8B-Base, bf16 weights, fp32 statistics. The masked attention, the compensation and the softmax statistics run in fp32.
+- **Protocol:** that of the 0.6B main result. N = 8192 (P = 7168), 4 sinks, W 256, key_W 256 (key tokens defined with the 8B full model), budget 15%. PG-19 test books (20); synthetic tasks n = 20 at the test seed (0). Fixed sweep spec.
+- **Methods:**
+  - full attention (ceiling, `8b_full`);
+  - StreamingLLM 15% (floor, `8b_streaming_f15`);
+  - RazorAttention 15% (`8b_razor_f15`): the published head identification is run on the 8B model, but the protected query-head fraction is **fixed at 0.6B's tuned 10%** (induction 9% + echo 1%), with no re-tuning. This is a stated deviation. The protected KV-head share is reported; the method is infeasible if it reaches 15%.
+  - RazorAttention + CalKV 15% (`8b_calkv_f15`): the no-state control arm with the F1 recipe (fresh init, 200 steps, plateau rule extending by 100 up to a **cap of 300** for budget; PG-19 train books; `v2_step2_joint.py --arm nostate --selector razor`).
+- **Deciding:** CalKV vs RazorAttention, same rule as the 0.6B tests (`v2_test_decide.py`; ceiling = `8b_full`, floor = `8b_streaming_f15`). Everything else is reported.
+- **Execution:** Modal, preemptible RTX PRO 6000, **hard cap 7.5 GPU-hours**. The user said to use all remaining credit, $23.88 on the dashboard (2026-11-29 ~20:00 IST); 7.5 h at ~$3.03/h leaves a margin for image builds, the CPU download and storage. This replaces the initial 6 GPU-h. Uploaded: `amtr/`, `scripts/`, `data/pg19` only. Stages:
+  1. model download (CPU);
+  2. GPU sanity: `cuda_sanity.py`; 1-doc VAL parity of the patched / masked-attention path vs the native forward; Razor heads + feasibility on 1 VAL doc; a 5-step training probe giving a projected GPU-h total, with a stop if the projection exceeds the cap;
+  3. calibration: checkpoints every 25 steps, resume on preemption;
+  4. TEST evals in one container.
+- **Blinding:** the competitor TEST JSONs are not read until CalKV's TEST JSON is committed locally.
+- **Device:** all four 8B methods run on the same device (CUDA). The 0.6B results are CPU fp32; hardware is not part of the spec.
+- **Amendment (user decision confirmed directly in this session, 2026-11-29 ~20:50 IST; before any 8B TEST number):**
+  - The sanity stage found that RazorAttention's fixed 10% protected query heads cover **59 of 288 KV heads (20.5%)** on Qwen3-8B, because whole GQA groups are protected. So RazorAttention, and hence Razor + CalKV, is **infeasible at 15%** (reported, never squeezed).
+  - The pilot moves to **25%**, the lowest budget where both are feasible (unprotected heads get ~400-token windows) and where the 0.6B has a FINAL pass (+0.354). All methods are at 25%: `8b_streaming_f25` (floor), `8b_razor_f25`, `8b_calkv_f25` (tag `8b_calkv25`), plus `8b_full`. The protected fraction stays fixed at 10% (no re-tuning). Everything else is unchanged.
+  - **Parity (accepted by the user):** RTX PRO 6000, torch 2.14.0+cu130, bf16. The patched path is identical to native (NLL 1.97904, max |Δlogit| 0). The masked-attention keep-all path gives NLL 1.97985 (Δ 0.0008), max |Δlogit| 1.6, argmax agreement 98.3%, below the 99% threshold I had set. This is read as the fp32 masked attention vs bf16 SDPA numerics. Razor and CalKV use the same masked path. `cuda_sanity`: passed.
+
+- **8B pilot TEST @25% (FINAL, user-confirmed 2026-11-29 ~23:00 IST):** pass. Razor + CalKV vs RazorAttention: key-NLL +0.256 (CI +0.198 to +0.315), deciding EM +0.000 (identical). Test key-NLL: full 0.684, CalKV 1.103, Razor 1.359, StreamingLLM 2.010. CalKV closes 38% of Razor's gap to full. Calibration plateaued at 200 steps (~35 GPU-min).
+
+**8B extra runs on the remaining Modal credit (user decision confirmed directly in this session, 2026-11-29 ~21:00 IST; pre-registered before any of their numbers).** Same model, protocol, recipe (F1, plateau cap 300), TEST spec, blinding and device as the 8B pilot. Fixed settings carried over from 0.6B, with no re-tuning: CAKE τ1 2, τ2 1.5, obs 32, kernel 5; Razor protected fraction 10%. Each is under the overall 7.5 GPU-h cap, with priority in the order listed; seed 2 is launched only if the measured usage leaves room.
+- **CAKE + CalKV vs CAKE at 15%:**
+  - calibration `--arm nostate --selector cake --frac 0.15` (`8b_cakecalkv15`);
+  - TEST `8b_cakecalkv_f15`, `8b_cake_f15`, floor `8b_streaming_f15`, ceiling `8b_full`;
+  - deciding: CAKE + CalKV vs CAKE, same rule.
+- **Razor + CalKV vs Razor at 35% and at 50%:**
+  - calibrations `8b_calkv35`, `8b_calkv50`;
+  - TEST `8b_calkv_f<pct>`, `8b_razor_f<pct>`, floor `8b_streaming_f<pct>`;
+  - deciding per budget: Razor + CalKV vs Razor, same rule.
+- **Seed 2 of the 8B 25% run:**
+  - calibration `8b_calkv25_s2` (`--seed 2`); TEST `8b_calkv_s2_f25`;
+  - reported, not re-deciding: the key-NLL / EM gain vs `8b_razor_f25` with its CI, and the 2-seed mean ± spread.
+- **Results (FINAL, user-confirmed 2026-11-29 ~23:10 IST), all pass:**
+  - CAKE + CalKV vs CAKE @15%: key-NLL +0.117 (CI +0.015 to +0.210); deciding EM +0.019 (CI +0.006 to +0.031), so both criteria hold. Key-NLL 1.969 vs 2.086.
+  - Razor + CalKV vs Razor @35%: +0.099 (CI +0.057 to +0.145); EM +0.006. Key-NLL 0.911 vs 1.010.
+  - Razor + CalKV vs Razor @50%: +0.039 (CI +0.005 to +0.077); EM +0.006. Key-NLL 0.809 vs 0.848.
+  - All calibrations plateaued at 200 steps.
+- **More 8B runs (user decision confirmed directly in this session, 2026-11-29 ~23:10 IST; pre-registered before any of their numbers):** CAKE + CalKV vs CAKE at **10%** and **5%** (`8b_cakecalkv10` / `8b_cakecalkv5`; TEST `8b_cakecalkv_f<pct>`, `8b_cake_f<pct>`, floor `8b_streaming_f<pct>`; deciding as at 15%), and **seed 3** of the 25% run (`8b_calkv25_s3`, TEST `8b_calkv_s3_f25`; reported with seeds 0 and 2, not re-deciding). Same recipe, spec, blinding and cap.
+- **More 8B results (FINAL, user-confirmed 2026-11-30 ~00:20 IST):**
+  - CAKE + CalKV vs CAKE @10%: pass, key-NLL +0.212 (CI +0.127 to +0.317), EM +0.025 (CI +0.006 to +0.047), so both criteria hold. Key-NLL 2.402 vs 2.614.
+  - CAKE + CalKV vs CAKE @5%: pass, +0.221 (CI +0.137 to +0.312), EM +0.013 (CI 0 to +0.028). Key-NLL 3.269 vs 3.490.
+  - Seeds @25% (reported): +0.256 / +0.288 / +0.295; 3-seed mean +0.279 (sd 0.021).
+  - All calibrations plateaued at 200 steps.
+  - Total Modal cost: $31.76 metered this month, $1.75 beyond the free credit (user-approved).
+- **Credit (user decision 2026-11-29 ~23:50 IST):** the month's metered Modal cost reached $27.21. My budget had counted GPU-hours only and missed the CPU / RAM charge (+$0.89/h per container). At 23:39 a Mac network drop stopped the CalKV 10% / 5% and seed-3 runs (checkpoints at steps 125 / 100 / 125). The user chose to finish all three, accepting ~$1.8 beyond the free credit. They resume from their checkpoints with 4 CPUs / 40 GiB per container, launched via a deployed app (`pipeline`, spawned).
+- **Synthetic-task filler:** the WikiText-2 parquet files are the identical local copies used on the Mac (public data, 7 MB). They are uploaded into the image because the HF hub is offline in the containers.
+
+**LC32: 8B long-context verification (amtr-07 proposal; user decision confirmed directly in this session, 2026-11-30 ~00:35 IST; pre-registered before any of its numbers).**
+- **Model and regime:** Qwen3-8B-Base at N = 32,768 (native, no YaRN), W = 2048 (N/W = 16), 4 sinks, key_W = W.
+  - Key tokens come from the 8B full model at 32K; the last 1024 positions are scored (P = N − 1024).
+  - Data: the first 20 PG-19 test books with ≥ 32K tokens, and the synthetic tasks regenerated at 32K by the same generators (n = 20, test seed 0).
+  - Deciding tasks are re-derived at 32K by the ceiling / floor rule. Same decision rule, recipe, blinding and device as the 8B runs; no re-tuning (Razor protected fraction 10%; CAKE τ1 2, τ2 1.5).
+- **Deciding tests:**
+  1. Razor + CalKV vs Razor @25%: calibration at the test length (200 steps + plateau rule, cap 300, PG-19 train books). Evals: ours first (committed), then Razor, StreamingLLM @25% and full (the shared ceiling).
+  2. CAKE + CalKV vs CAKE @10%: calibrated likewise. Evals: ours first, then CAKE and StreamingLLM @10%.
+  The two calibrations run in parallel containers.
+- **Reported, not deciding (only if budget remains):** the existing 8K calibrations (`8b_calkv25`, `8b_cakecalkv10`) evaluated unchanged at the test length (length transfer).
+- **Smoke test first:** s/step and peak memory of a calibration step at the test length, and 1-doc VAL feasibility + timing for Razor @25% and CAKE @10%.
+  - **Fixed fallback rule:** if 32K does not fit in memory, or priorities 1–2 project above ~7.5 GPU-h, switch to N = 16,384, W = 1024, with everything else unchanged.
+  - **Fallback triggered (32K smoke on VAL, 2026-11-30 ~01:00 IST):** Razor @25% and CAKE @10% are feasible at 32K (measured budgets 0.2500 / 0.1000), and the calibration fits (peak 49 GB). But a step takes ~116 s, so one calibration needs ~6.3 GPU-h and one TEST eval ~42 min. Priorities 1–2 project to **~17.5 GPU-h > 7.5**, so by the fixed rule **N = 16,384, W = 1024** (result prefix `lc16_`), everything else unchanged. A 16K smoke confirms the projection before launch.
+- **Execution:** a new Modal account (profile `kyouma3362`; the token stays in ~/.modal.toml, never in git). **Hard cap $30 total** (user), enforced in dollars with `modal billing summary` (GPU + CPU + RAM).
+  - A deployed app with spawned pipelines, preemptible RTX PRO 6000, 4 CPU / 40 GiB.
+  - Uploads: `amtr/`, `scripts/`, `data/pg19`, the WikiText-2 filler, and the two 8K param sets only for the transfer arms.
+
+**TEST decisions confirmed 2026-11-30 10:07 IST (FINAL, user):**
+- decision_lc16_f25.json: pass, key-NLL +0.344 (CI +0.254 to +0.447), deciding EM +0.013 (CI -0.003 to +0.034)
+- decision_lc16_cake_f10.json: pass, key-NLL +0.263 (CI +0.154 to +0.392), deciding EM +0.013 (CI +0.000 to +0.025)
+- decision_v2cakectl_test_f5.json: pass, key-NLL +0.261 (CI +0.178 to +0.348), deciding EM +0.166 (CI +0.084 to +0.244)
+- decision_v2cakectl_test_f10.json: pass, key-NLL +0.324 (CI +0.220 to +0.436), deciding EM +0.122 (CI +0.066 to +0.181)
+- decision_v2ctl_test_f50.json: pass, key-NLL +0.073 (CI +0.022 to +0.136), deciding EM +0.016 (CI +0.003 to +0.028)
+
+**KVzip + CalKV vs KVzip @15% (0.6B; amtr-07 proposal after the blinded sweep showed KVzip below CalKV's key-NLL at 5–35%; user decision confirmed directly in this session, 2026-11-30 ~10:30 IST; pre-registered before any of its numbers).**
+- **Method:** KVzip (our reimplementation, query-agnostic reconstruction scoring, global top-k, no settings) at (frac − 1/P) plus the same stateless jointly calibrated correction (CalKV, the no-state control arm; 1 token-equivalent per evicting head), exactly as the CAKE-based control.
+- **Calibration:** `v2_step2_joint.py --arm nostate --selector kvzip --frac 0.15` (`v2nostate_kvzip15`). Same recipe (F1 joint, fresh init, 200 steps + plateau rule, cap 600 as for the 0.6B runs), on the Mac GPU. KVzip's scoring runs on every training / validation book.
+- **VALIDATION:** pg19_val key-NLL + val-seed EM per task.
+- **TEST:** `sweep_v2kvzipnostate_f15`, fixed sweep spec.
+  - Committed on completion, before the decision is computed.
+  - Deciding vs KVzip @15% (`sweep_kvzip_f15`), same rule; floor StreamingLLM 15%; ceiling `gate_full_L8192`. Output `results/v2/decision_v2kvzipctl_test_f15.json`, DRAFT until the user confirms.
+  - Reported: the other 15% competitors (CAKE, SnapKV, RazorAttention, Razor + CalKV).
+- **Device:** evals on CPU fp32 (`AMTR_DEVICE=cpu`), as all canonical 0.6B results.
+- **GPU order:** after G1 (c), before G2 (G2 is VALIDATION-only and exploratory; this test bears on a paper claim).
+
+**December Modal plan (amtr-07 proposal). Items 1, 3 and 4 REGISTERED: user decision confirmed directly in this session, 2026-11-30 ~12:50 IST, before any of their numbers. Item 2 stays a DRAFT until its layout is built and parity-tested and the user confirms.** Credits reset Dec 1: ~$30 per account, hard cap $30 per account in dollars (GPU + CPU + RAM, `modal billing summary`). Deployed apps + spawned functions; per-stage deadlines; watchers that wake on the first error / stall / result.
+- **Real decode path (built, verified):** `amtr/decode.py` (exact prefill → one-shot prompt compression → decode over the compressed prompt + generated tokens; greedy generation).
+  - Parity vs the simulation: 0.6B CPU fp32 exact (ΔNLL ≤ 5e-7, argmax 100%); 8B at 16K on the RTX PRO 6000 in fp32 exact (ΔNLL ≤ 7e-6, argmax 100%).
+  - In bf16, prefill and decode run as separate forwards, so the GEMM shapes differ: ΔNLL ~1e-3 and argmax ~98%, the same size for full attention.
+- **1. RULER @16K (account A).**
+  - Setup: Qwen3-8B-Base; the official RULER v1 generators and metrics (NVIDIA/RULER @ 92663ff); 13 tasks; **n = 100 per task** (n = 50 as the fallback if the measured price is higher; seed 42, base template; max_seq_length 16,384 incl. generation).
+  - Inference: greedy decoding with RULER's tokens_to_generate, stop at EOS; RULER postprocessing; string_match_all (qa: string_match_part).
+  - Arms: full; Razor @25% ± CalKV (`lc16_calkv25`); CAKE @10% ± CalKV (`lc16_cakecalkv10`). No new calibration.
+  - Rule (confirmed by the user, 2026-11-30 ~12:50 IST): per pair, RULER-average difference (the mean of the 13 task scores; paired bootstrap over examples within tasks). Non-inferior if the lower 95% bound > −2 points; superior if > 0. Per-task results reported.
+  - Smoke (seed-7 data): all arms 100%, ~2–3 s per example. Cost ≈ 4.8 GPU-h ≈ $17 at n = 100 (≈ $8.5 at n = 50).
+- **2. Speed / memory (account A; reported):** a bucketed compressed-cache decode path (heads grouped by kept length), parity-tested before timing. Prefill / compression / per-token latency and peak memory at 16K and 32K, batch 1 (8 if cheap), for full / Razor 25% ± CalKV / CAKE 10% ± CalKV. Cost ≈ $2–4 (after the implementation + smoke).
+- **3. KVzip at 8B (account B).** KVzip baseline at 15% and 25% (8K protocol, reported, blinded); ≈ $2. If the 0.6B KVzip + CalKV test passes: KVzip + CalKV vs KVzip @15% at 8B (calibration + evals, same rule as the 8B tests); ≈ $4.
+- **Account split (user decision, confirmed directly in this session, 2026-11-30 ~13:05 IST):**
+  - Account A runs items 1, 3 (KVzip at 8B, incl. the conditional KVzip + CalKV) and 2 (when confirmed); ≈ $26–27 of $30.
+  - Account B runs only 32K: item 4 plus the two deciding 32K tests below. Overage beyond B's $30 is paid by the user, after A's and B's credits are used.
+- **Execution update (user decision, confirmed directly in this session, 2026-11-30 ~18:20 IST; a third account was not possible):** A's December credit is used first, then B's; overage on B is paid by the user. Scientific specs unchanged.
+  - **Account A:** the 4 remaining RULER arms; KVzip 8B; the conditional KVzip + CalKV 8B; the 32K competitor evals `lc32_full`, `lc32_razor_f25`, `lc32_streaming_f25` (blinded until our 32K TEST JSONs are committed); item 2 when confirmed. ≈ $30.
+  - **Account B:** both 32K calibrations, the 32K CalKV TEST evals, the CAKE 32K evals and the transfer arms. ≈ $56 (≈ $26 over B's credit; up to ≈ $78 if both calibrations extend). Stop and ask the user before B exceeds ~$75.
+- **5. 32K deciding tests (account B; user decision 2026-11-30 ~13:05 IST; REGISTERED AFTER the 16K results, which the paper states; before any 32K number).**
+  - Regime: N 32,768 (native), W 2048, 4 sinks, key_W 2048. Data: the first 20 PG-19 test books ≥ 32K; synthetic tasks at 32K (n 20, seed 0).
+  - (a) Razor + CalKV vs Razor @25%, calibrated at 32K (`lc32_calkv25`: 200 steps + plateau rule, cap 300). TEST `lc32_calkv_f25` vs `lc32_razor_f25`; floor `lc32_streaming_f25`; ceiling `lc32_full`.
+  - (b) CAKE + CalKV vs CAKE @10%, calibrated at 32K (`lc32_cakecalkv10`). TEST `lc32_cakecalkv_f10` vs `lc32_cake_f10`; floor `lc32_streaming_f10`.
+  - **(b) DEFERRED for budget (user decision confirmed directly in this session, 2026-11-30 ~23:15 IST; decided before any 32K result; not started).** Only (a) plus item 4 run.
+  - Same rule as all TEST decisions. Blinding: no 32K competitor number (Razor / CAKE / StreamingLLM / full, shared with item 4) is read until the corresponding CalKV TEST JSON is committed; item 4's transfer report waits too.
+  - Cost: calibrations ≈ 2 × 6.4 GPU-h, evals ≈ 9 × 0.7 GPU-h ≈ $66 expected; ≈ $90 if both calibrations extend to 300. Alert at $70; stop and ask the user before B exceeds ~$75.
+- **4. 32K length transfer (account B; reported; registered after the 16K results, as the paper states).** `lc16_calkv25` unchanged at N 32,768, W 2048 vs Razor @25%, with full at 32K (key tokens) and StreamingLLM 25% as the floor. If budget remains: `8b_calkv25` at 32K (8K → 16K → 32K). ≈ $10 (+ $2.5).
+
+**D on the TEST set (query shift; user decision confirmed directly in this session, 2026-11-30 ~16:10 IST; pre-registered before any of its numbers; reported, not deciding).**
+- Tasks: multiturn, mtq (4 facts, compression after Q1), mtq_agnostic (no question visible at compression); per-turn EM; n = 20 at the TEST seed (0); L 8192, budget 15%; CPU fp32.
+- Methods (each command = the VALIDATION D config with only seed and name changed): StreamingLLM, SnapKV, CAKE, CAKE + bank, Razor, Razor + bank, Razor + CalKV (`v2nostate_razor15`), KVzip, LightTransfer. Added: full attention (ceiling) and CAKE + CalKV (`v2nostate_cake15`). Names `testD_<method>_f15`.
+- Primary contrasts (reported with paired bootstrap CIs over examples, 10k): Razor + CalKV vs Razor, and Razor + CalKV vs KVzip (the query-agnostic selector), on mtq_agnostic and mtq overall EM. Per-turn EM is reported for all methods.
+- Runs on the idle main CPU lane; the KVzip + CalKV VAL evals keep priority when their calibration finishes.
+
+**Registration 2 (amtr-07 replan after the simulated reviews). ALL GROUPS CONFIRMED by the user directly in this session (2026-11-30 ~23:40 IST), incl. M4 = a fixed 600 steps; amtr-07 files them as OSF registration 2 BEFORE anything runs.** Naming: the paper's f = the SHARE net (the gate: 32-wide, per query head; `z_*` in the code); g = the CONTRIBUTION net (the value correction: 233-wide, per KV head; `w1`/`w2` in the code). Common to all: 0.6B VALIDATION on the Mac unless noted; same recipe (F1 joint, 200 + plateau rule); paired bootstraps (10k).
+- **Idea 1, mechanism controls (Razor + CalKV @15%; top priority).**
+  - M1 shuffled statistics (eval-only): each head's (n, k̄, v̄) from another VAL document (a cyclic-shift derangement within the task; same layer / head / budget). The own pass reproduces the existing VAL rows (parity).
+  - M2a constant statistics (eval-only): per-head means over 16 PG-19 train books.
+  - M2b learned constants: n, k̄, v̄ replaced by learned per-head vectors; the share net (gate) and the contribution net (value) trained jointly (no document information).
+  - M3a equal-parameter adapter: LoRA on q / k / v / o of all layers, rank 100 (≈ 1.02M / layer), same KL objective on the evicted model, no statistics.
+  - M3b stat-free CalKV: the same share / contribution architecture with query-only inputs; the share from a learned per-head constant.
+  - M4 training budget: Razor + bank and Razor + CalKV continued from their 200-step checkpoints to a FIXED 600 steps (user-confirmed; resuming restarts Adam, as for every resume).
+  - Reading (pre-stated): a variant keeping ≥ 75% of CalKV's VAL key-NLL gain over Razor → scenario B (distribution-shift repair); ≤ 25% → A (the discarded content matters); otherwise mixed. If B or mixed after M1: one calibration trained with shuffled statistics.
+  - Then 8B @25% on Modal: M1 eval-only (~$1.5) and M3a (LoRA rank 41; ~$5).
+  - Cost: Mac GPU ≈ 3.7 (M2b) + 4.5 (M3a) + 3.7 (M3b) + 16.4 (M4) h; CPU ≈ 12 h.
+- **Contribution-net width ablation** (moved up, right after M1–M3): the contribution net's (value) hidden width 233 → 32 (per-layer params 1,024,856 → 199,952 at 0.6B); Razor @15%, VAL. 3.7 GPU-h + 1.5 CPU-h.
+- **Idea 2, layer-local vs joint.**
+  - (i) LESS (Dong et al. 2024), OUR REIMPLEMENTATION from the paper (the public repo has no license and covers other models), as published (layer-local) vs jointly calibrated (our recipe), equal memory, on our selector; VAL, then the fresh holdout.
+  - (ii) A sequential layer-local arm in the six-layer setting (each layer fit on inputs from the already-compressed earlier layers).
+- **RULER @8K on Qwen3-8B (Modal):** full, Razor ± CalKV @25%, CAKE ± CalKV @10% (reusing `8b_calkv25`, `8b_cakecalkv10`); n = 100 per task (official generators, seed 42); same rule as RULER @16K. ≈ $8.
+- **Fresh holdout (headline tests).**
+  - Data: PG-19's official VALIDATION split (50 books, never downloaded; topped up from train shards ≥ 1 if fewer than 50 are ≥ 8K) and new synthetic seeds, n = 100 per task.
+  - 0.6B on Modal (≈ $5): Razor ± CalKV @15 / 25%, CAKE ± CalKV @5 / 10%, KVzip at those budgets, StreamingLLM floors, full; query-shift n = 100 (+$2).
+  - 8B (≈ $10): Razor ± CalKV @25%, CAKE ± CalKV @10%, floors, full.
+  - Same decision rule.
+- **Second family:** Llama-3.1-8B base, 8K (Razor heads re-identified with the fixed 10% fraction; Razor ± CalKV @25%, CAKE ± CalKV @10%, KVzip; ≈ $10), and Llama-3.2-1B on the Mac. Needs the user's HF access to the gated models.
+- **LongBench + competitors.**
+  - LongBench EN-QA (6 datasets × 100) on Qwen3-8B chat (non-thinking), with CalKV calibrated on that model (Razor @25%, CAKE @10%); ≈ $16–20.
+  - Attention Matching (official code) and SnapKV + VECTOR (ported) at 0.6B on VAL, then the fresh holdout. IndexMem and Residual-Mass Accounting: no public code / a different setting, so cited only.
+
+**Longer-term directions (not scheduled):** redundancy-aware bottom-up allocation (each layer's damage conditional on what lower layers keep); summary-aware selection (keep the tokens the bank cannot reconstruct; paper §3.2); learned per-head repair tokens; reversible compression (keep the full cache in host memory, fetch evicted blocks only when the gate's evicted-mass estimate is high; 8B phase); memory-bounded prefill (the bank absorbs tokens during chunked prefill; 8B phase); shared cross-layer bank (low priority); three-tier exact / quantized / bank memory (appendix at most).
+
+**Prior art to beat at equal bytes:** ResKV (2607.29591), Residual-Mass Accounting (2604.05438), VECTOR (2605.23258; 8B phase), KVzip (2505.23416), MomentKV (2606.01563), IndexMem (2605.25475).
+
+**Decision points:**
+- D decides the paper's thesis. If there's a clear win: A, "query-agnostic KV compression needs learned memory". Otherwise: B, "why KV compensation fails and how joint calibration fixes it" (analysis + honest negatives).
+- The RTX 5090 rental is held until D and Steps 0–1 are in.
+
+## Phase 3: Per-conversation refinement (H3, secondary) and multi-turn
+
+- [ ] End-to-end **regret** of the fixed allocation vs per-input re-scoring, at equal budget. Re-promote dynamic selection only on a clear gain (candidate: aggregation, ρ = 0.80)
+- [ ] Multi-turn synthetic tasks; options O1 (irreversible) and O2 (offload)
+
+## Phase 3.5: Rented-GPU phase (at the end, gated on Mac Phases 1–2 passing)
+
+- [ ] Final 8B adapters at 32K · Stage 1b end-to-end backprop · 64K–128K eval (RULER, LongBench v2, SCBench, HELMET) · CUDA-only baselines (DuoAttention, Flux, AHN, `fla`) · fused kernels and throughput. Lean ≈ 350–600 H100-h; full ≈ 1,200–1,800 H100-h
+
+## Phase 4: Scale-up (CUDA)
+
+- [ ] Qwen3-8B / Llama-3.1-8B-Instruct, streaming cache, RULER / BABILong / LongBench v2 / HELMET / SCBench; baselines incl. prompt-time Turnout, AHN, Flux, DuoAttention
+
+## Working conventions
+
+- fp32 for all measurements. Every script writes JSON / pt with its full config to `results/<phase>/`.
+- `S ∈ ℝ^{d_k×d_v}`, keys on the left, `o = Sᵀq`. Token j is evicted for query t iff `n_sink ≤ j ≤ t − W`.
+- Equal bytes: bf16 KV, fp32 bank. One 128×128 fp32 state = 128 KV tokens per KV head; the M = 3 bank ≈ 385 with the running key sum.
+- Docs are edited in place: no versioned copies or "v2" labels.

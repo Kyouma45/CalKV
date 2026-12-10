@@ -1,0 +1,236 @@
+{
+ "model": "Qwen/Qwen3-8B-Base",
+ "device": "cuda:0",
+ "dtype": "torch.bfloat16",
+ "L": 32768,
+ "P": 31744,
+ "layout": "packed",
+ "batch": 1,
+ "repeats": 3,
+ "gen": 136,
+ "warm": 8,
+ "weights_gb": 15.258404731750488,
+ "tags": {
+  "razor_calkv": "lc16_calkv25",
+  "cake_calkv": "lc16_cakecalkv10",
+  "lora": "8b_lora25",
+  "lora_rank": 41
+ },
+ "note": "timing does not depend on parameter values; the 16K CalKV calibrations and the 8K M3a LoRA are used at every length",
+ "methods": {
+  "full": {
+   "t_prefill_median": 2.5074195861816406,
+   "t_prefill_all": [
+    2.5019733905792236,
+    2.5074195861816406,
+    2.5102438926696777
+   ],
+   "t_prepare_median": 4.0531158447265625e-06,
+   "decode_ms_median": 63.797950744628906,
+   "decode_ms_mean": 63.83044458925724,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 4680843264,
+    "generated": 20054016,
+    "extra": 0,
+    "total": 4700897280
+   },
+   "kv": {
+    "kept": 9142272,
+    "extra": 0,
+    "full": 9142272,
+    "fraction": 1.0
+   },
+   "peak_above_weights_gb": 7.523439407348633,
+   "fused_mode": null,
+   "compression_overhead_s": 0.0,
+   "decode_speedup_vs_full": 1.0,
+   "cache_vs_full": 1.0
+  },
+  "razor": {
+   "t_prefill_median": 2.5611534118652344,
+   "t_prefill_all": [
+    2.5592925548553467,
+    2.5611534118652344,
+    2.5668904781341553
+   ],
+   "t_prepare_median": 4.2438507080078125e-05,
+   "decode_ms_median": 33.393144607543945,
+   "decode_ms_mean": 33.62773358821869,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 1170086400,
+    "generated": 20054016,
+    "extra": 296064,
+    "total": 1190436480
+   },
+   "kv": {
+    "kept": 2285325,
+    "extra": 229,
+    "full": 9142272,
+    "fraction": 0.24999846865199374
+   },
+   "peak_above_weights_gb": 8.620825290679932,
+   "fused_mode": null,
+   "compression_overhead_s": 0.05373382568359375,
+   "decode_speedup_vs_full": 1.9105104204596568,
+   "cache_vs_full": 0.25323601199811796
+  },
+  "razor_calkv": {
+   "t_prefill_median": 2.5555031299591064,
+   "t_prefill_all": [
+    2.5511081218719482,
+    2.5555031299591064,
+    2.559305191040039
+   ],
+   "t_prepare_median": 5.841255187988281e-05,
+   "decode_ms_median": 39.45434093475342,
+   "decode_ms_mean": 39.68494571745396,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 1169969152,
+    "generated": 20054016,
+    "extra": 297216,
+    "total": 1190320384
+   },
+   "kv": {
+    "kept": 2285096,
+    "extra": 229,
+    "full": 9142272,
+    "fraction": 0.24997342017389113
+   },
+   "peak_above_weights_gb": 8.61961030960083,
+   "fused_mode": "reduce-overhead",
+   "compression_overhead_s": 0.04808354377746582,
+   "decode_speedup_vs_full": 1.6170071336417227,
+   "cache_vs_full": 0.25321131543635855
+  },
+  "cake": {
+   "t_prefill_median": 5.156886100769043,
+   "t_prefill_all": [
+    5.145322799682617,
+    5.156886100769043,
+    5.162760972976685
+   ],
+   "t_prepare_median": 2.567265272140503,
+   "decode_ms_median": 25.222063064575195,
+   "decode_ms_mean": 25.59073641896248,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 468021248,
+    "generated": 20054016,
+    "extra": 0,
+    "total": 488075264
+   },
+   "kv": {
+    "kept": 914104,
+    "extra": 0,
+    "full": 9142272,
+    "fraction": 0.0999865241375448
+   },
+   "peak_above_weights_gb": 7.960973739624023,
+   "fused_mode": null,
+   "compression_overhead_s": 2.6494665145874023,
+   "decode_speedup_vs_full": 2.529450131866262,
+   "cache_vs_full": 0.10382597936707096
+  },
+  "cake_calkv": {
+   "t_prefill_median": 5.181501865386963,
+   "t_prefill_all": [
+    5.17369818687439,
+    5.181501865386963,
+    5.188262462615967
+   ],
+   "t_prepare_median": 2.574183702468872,
+   "decode_ms_median": 33.48267078399658,
+   "decode_ms_mean": 33.73859077692032,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 467886080,
+    "generated": 20054016,
+    "extra": 297216,
+    "total": 488237312
+   },
+   "kv": {
+    "kept": 913840,
+    "extra": 288,
+    "full": 9142272,
+    "fraction": 0.09998914930555555
+   },
+   "peak_above_weights_gb": 7.96160888671875,
+   "fused_mode": "reduce-overhead",
+   "compression_overhead_s": 2.6740822792053223,
+   "decode_speedup_vs_full": 1.9054020856401293,
+   "cache_vs_full": 0.10386045108392583
+  },
+  "razor_lora": {
+   "t_prefill_median": 2.544602155685425,
+   "t_prefill_all": [
+    2.53688383102417,
+    2.544602155685425,
+    2.5535471439361572
+   ],
+   "t_prepare_median": 5.412101745605469e-05,
+   "decode_ms_median": 37.66965866088867,
+   "decode_ms_mean": 38.1246916949749,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 1169969152,
+    "generated": 20054016,
+    "extra": 0,
+    "total": 1190023168
+   },
+   "kv": {
+    "kept": 2285096,
+    "extra": 0,
+    "full": 9142272,
+    "fraction": 0.24994837169578854
+   },
+   "peak_above_weights_gb": 8.618740558624268,
+   "fused_mode": null,
+   "compression_overhead_s": 0.03718256950378418,
+   "decode_speedup_vs_full": 1.6936163748908215,
+   "cache_vs_full": 0.25314809005994704
+  },
+  "razor_lora_merged": {
+   "t_prefill_median": 2.544231653213501,
+   "t_prefill_all": [
+    2.544231653213501,
+    2.54301118850708,
+    2.548779249191284
+   ],
+   "t_prepare_median": 4.9591064453125e-05,
+   "decode_ms_median": 32.03713893890381,
+   "decode_ms_mean": 32.28261135518551,
+   "n_decode": 128,
+   "cache_bytes": {
+    "prompt": 1169969152,
+    "generated": 20054016,
+    "extra": 0,
+    "total": 1190023168
+   },
+   "kv": {
+    "kept": 2285096,
+    "extra": 0,
+    "full": 9142272,
+    "fraction": 0.24994837169578854
+   },
+   "peak_above_weights_gb": 11.438568592071533,
+   "fused_mode": null,
+   "merged_extra_weight_gb": 2.8125,
+   "compression_overhead_s": 0.03681206703186035,
+   "decode_speedup_vs_full": 1.9913747874394876,
+   "cache_vs_full": 0.25314809005994704
+  }
+ },
+ "macs_per_token": {
+  "dense_model": 7568097280,
+  "calkv_readout": 142405632,
+  "calkv_vs_dense": 0.01881656996882577,
+  "lora_unmerged": 39297024,
+  "lora_vs_dense": 0.005192457568410114,
+  "lora_merged": 0,
+  "attention_per_kept_token": 294912,
+  "note": "attention MACs = attention_per_kept_token x kept tokens"
+ }
+}

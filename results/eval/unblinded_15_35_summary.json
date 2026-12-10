@@ -1,0 +1,134 @@
+{
+ "15": {
+  "ours": {
+   "frac": 0.14659939980020328,
+   "pg19": {
+    "nll": 2.878495770692825,
+    "nll_key": 3.195801019668579,
+    "nll_far": 2.3507867872715
+   },
+   "em": {
+    "niah_single": 0.0,
+    "niah_multikey": 0.0,
+    "niah_multivalue": 0.0,
+    "vartrack": 0.0,
+    "cwe": 0.016666666666666666,
+    "multiturn": 0.0
+   }
+  },
+  "twomode": {
+   "frac": 0.13952885841836735,
+   "pg19": {
+    "nll": 2.9110658526420594,
+    "nll_key": 4.507402300834656,
+    "nll_far": 2.4268597424030305
+   },
+   "em": {
+    "niah_single": 0.0,
+    "niah_multikey": 0.0,
+    "niah_multivalue": 0.0,
+    "vartrack": 0.0,
+    "cwe": 0.05,
+    "multiturn": 0.0
+   }
+  },
+  "streaming": {
+   "frac": 0.15000311753993759,
+   "pg19": {
+    "nll": 2.8743976593017577,
+    "nll_key": 3.165275701880455,
+    "nll_far": 2.4265992045402527
+   },
+   "em": {
+    "niah_single": 0.1,
+    "niah_multikey": 0.05,
+    "niah_multivalue": 0.025,
+    "vartrack": 0.0,
+    "cwe": 0.016666666666666666,
+    "multiturn": 0.0625
+   }
+  },
+  "snapkv": {
+   "frac": 0.15000311753993759,
+   "pg19": {
+    "nll": 2.8621089339256285,
+    "nll_key": 3.241934764385223,
+    "nll_far": 2.3523581802845
+   },
+   "em": {
+    "niah_single": 0.8,
+    "niah_multikey": 0.6,
+    "niah_multivalue": 0.3125,
+    "vartrack": 0.3,
+    "cwe": 0.03333333333333333,
+    "multiturn": 0.4125
+   }
+  },
+  "cake": {
+   "frac": 0.15000406732316648,
+   "pg19": {
+    "nll": 2.85402575135231,
+    "nll_key": 3.1020207166671754,
+    "nll_far": 2.3244475185871125
+   },
+   "em": {
+    "niah_single": 0.8,
+    "niah_multikey": 0.65,
+    "niah_multivalue": 0.2875,
+    "vartrack": 0.225,
+    "cwe": 0.05,
+    "multiturn": 0.4875
+   }
+  },
+  "razor": {
+   "frac": 0.14995498821985298,
+   "pg19": {
+    "nll": 2.880101132392883,
+    "nll_key": 2.6130315601825713,
+    "nll_far": 2.283100479841232
+   },
+   "em": {
+    "niah_single": 1.0,
+    "niah_multikey": 0.95,
+    "niah_multivalue": 0.6375,
+    "vartrack": 0.0875,
+    "cwe": 0.08333333333333333,
+    "multiturn": 0.7
+   }
+  },
+  "lighttransfer": {
+   "frac": 0.1362245468998576,
+   "pg19": {
+    "nll": 2.9357205867767333,
+    "nll_key": 4.995717918872833,
+    "nll_far": 2.4956300854682922
+   },
+   "em": {
+    "niah_single": 0.0,
+    "niah_multikey": 0.0,
+    "niah_multivalue": 0.0,
+    "vartrack": 0.0,
+    "cwe": 0.05,
+    "multiturn": 0.0
+   }
+  }
+ },
+ "35": {
+  "ours": {
+   "frac": 0.3177294633826431,
+   "pg19": {
+    "nll": 2.8393125176429748,
+    "nll_key": 2.1313821136951447,
+    "nll_far": 2.2639902114868162
+   },
+   "em": {
+    "niah_single": 0.0,
+    "niah_multikey": 0.0,
+    "niah_multivalue": 0.0125,
+    "vartrack": 0.125,
+    "cwe": 0.05,
+    "multiturn": 0.0
+   }
+  }
+ }
+}

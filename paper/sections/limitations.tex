@@ -1,0 +1,10 @@
+\section{Limitations}
+\label{sec:limitations}
+
+Most results use 8K-token contexts with a 256-token window; on \mbox{Qwen3-8B} we also test 16K and 32K tokens (32K only with RazorAttention) but nothing longer, and of standard long-context benchmarks only RULER and six LongBench datasets.
+The evidence that the repair depends little on the discarded content comes from two models and two eviction methods; that it is not a fixed shift, from a linear map on one model and method (not interpretable on \mbox{Qwen3-8B}); a fixed nonlinear correction is not ruled out.
+\method{}'s gains are large on RazorAttention and KVzip but small on CAKE, whose damage falls mostly on tokens whose evidence it evicted, where \method{} repairs little (exploratory, \cref{app:evidence}); on \mbox{Qwen3-8B} it adds only 0.07 nats to KVzip, already close to full attention.
+We run RazorAttention well below its designed regime (its own window rule keeps about half of an 8K-token cache), where our gains are largest, and KVzip without the chat template its reconstruction prompt was designed for (\cref{app:baselines}).
+Each eviction method needs its own calibration.
+\method{}'s readout adds 3--8\,ms per decoding step on \mbox{Qwen3-8B} at batch size 1, and at most 3.1\% of a step at batch size 32 (\cref{app:speed}).
+Most synthetic tasks use 20 examples (100 on the held-out set and RULER), so only large differences in exact match are detectable, and all baselines are our reimplementations (\cref{app:baselines}).

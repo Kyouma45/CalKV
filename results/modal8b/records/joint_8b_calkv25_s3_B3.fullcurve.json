@@ -1,0 +1,77 @@
+{
+ "source": "parsed from /logs/calibrate_s3.log; attempt 1 = steps 0-125 (stopped by a local network drop at 23:39 IST), attempt 2 = resumed from the step-125 checkpoint (next_step 126)",
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.0556,
+   "val_kl": 0.0533,
+   "peak_gb": 22.8,
+   "s_in_attempt": 31,
+   "attempt": 1
+  },
+  {
+   "step": 25,
+   "train_kl": 0.0322,
+   "val_kl": 0.0463,
+   "peak_gb": 23.1,
+   "s_in_attempt": 290,
+   "attempt": 1
+  },
+  {
+   "step": 50,
+   "train_kl": 0.0343,
+   "val_kl": 0.0419,
+   "peak_gb": 23.1,
+   "s_in_attempt": 549,
+   "attempt": 1
+  },
+  {
+   "step": 75,
+   "train_kl": 0.0335,
+   "val_kl": 0.04,
+   "peak_gb": 23.1,
+   "s_in_attempt": 807,
+   "attempt": 1
+  },
+  {
+   "step": 100,
+   "train_kl": 0.0436,
+   "val_kl": 0.0388,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1065,
+   "attempt": 1
+  },
+  {
+   "step": 125,
+   "train_kl": 0.0309,
+   "val_kl": 0.038,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1325,
+   "attempt": 1
+  },
+  {
+   "step": 150,
+   "train_kl": 0.0297,
+   "val_kl": 0.0369,
+   "peak_gb": 23.1,
+   "s_in_attempt": 277,
+   "attempt": 2
+  },
+  {
+   "step": 175,
+   "train_kl": 0.0377,
+   "val_kl": 0.0364,
+   "peak_gb": 23.1,
+   "s_in_attempt": 536,
+   "attempt": 2
+  },
+  {
+   "step": 199,
+   "train_kl": 0.0302,
+   "val_kl": 0.0368,
+   "peak_gb": 23.1,
+   "s_in_attempt": 784,
+   "attempt": 2
+  }
+ ]
+}

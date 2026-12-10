@@ -1,0 +1,15 @@
+{
+ "model": "Qwen/Qwen3-8B-Base",
+ "device": "cuda:0",
+ "dtype": "torch.bfloat16",
+ "torch": "2.14.0+cu130",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "nll_native": 1.9790421724319458,
+ "nll_patched": 1.9790421724319458,
+ "nll_masked_keepall": 1.979851484298706,
+ "max_abs_logit_diff_patched": 0.0,
+ "max_abs_logit_diff_masked": 1.611328125,
+ "argmax_agree_patched": 1.0,
+ "argmax_agree_masked": 0.9833984375,
+ "pass": false
+}

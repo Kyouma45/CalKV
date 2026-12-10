@@ -1,0 +1,1 @@
+{"stage": "calibrate-cake10", "start": 1795990389.075676, "elapsed_s": 972.496785402298, "done": true, "status": "failed: KeyError 175 at the plateau check (training to 200 had completed); relaunched 04:05"}

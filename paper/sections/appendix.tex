@@ -1,0 +1,988 @@
+\section{Keeping versus summarizing: bounds and proofs}
+\label{app:proofs}
+
+\paragraph{The contribution can absorb errors in the share.}
+By \cref{eq:err}, for any share estimate $\hat\lambda$, the output is exact if the compensation returns
+\begin{equation}
+\hatoE^{*}=\oE+\frac{\lambda-\hat\lambda}{1-\hat\lambda}\,\big(\oX-\oE\big).
+\label{eq:absorb}
+\end{equation}
+
+\paragraph{Keeping more tokens.}
+Suppose a subset $S\subseteq\Eset$ of the discarded tokens is kept as well.
+Applying \cref{prop:decomp} to the kept set $\Xset\cup S$ gives the exact error
+\begin{equation}
+\|o-\ofull\|=(1-\lambda)\,\tau_S\,\big\|o_{\Xset\cup S}-o_{\Eset\setminus S}\big\|,\qquad
+\tau_S=\textstyle\sum_{j\in\Eset\setminus S}p_j ,
+\label{eq:selection}
+\end{equation}
+where $p_j$ is the softmax over $\Eset$ alone.
+Keeping tokens therefore reduces the error in proportion to the share of the discarded attention they capture; if that attention is spread over about $n_{\text{eff}}$ tokens, keeping $k$ more captures roughly a fraction $k/n_{\text{eff}}$ of it.
+
+\paragraph{Summarizing.}
+Write $n=|\Eset|$, the discarded scores as $s_j=\bar s+\delta_j$ around their mean, and $B=\max_j|\delta_j|$.
+Let $\bar k,\bar v$ be the mean key and value of the discarded tokens, $C=\frac1n\sum_j(v_j-\bar v)(k_j-\bar k)^\top$ their cross-covariance, and $\Sigma_k$ the key covariance.
+Let $\LSE^{(2)}_\Eset=\log n+q^\top\bar k/\sqrt d+\frac{1}{2d}\,q^\top\Sigma_k\,q$.
+
+\begin{proposition}[Second-order summary]
+\label{prop:summary}
+If $B\le 1$, then
+\begin{align}
+\Big\|\oE-\big(\bar v+C\,q/\sqrt d\big)\Big\| &\le \tfrac{3e}{2}\,B^2\;\tfrac1n\textstyle\sum_j\|v_j-\bar v\| ,\label{eq:summary-out}\\
+\big|\LSE_\Eset-\LSE^{(2)}_\Eset\big| &\le 1.4\,B^3 .\label{eq:summary-mass}
+\end{align}
+\end{proposition}
+The proof is a Taylor expansion of the softmax weights around uniform weights.
+We use the bound to explain what a fixed summary can capture, not as a guarantee: real discarded attention lies outside its range (\cref{sec:keep-or-summarize}).
+Keeping tokens works when the discarded attention is concentrated, a summary when it is spread almost evenly.
+
+\paragraph{Proof of \cref{prop:decomp}.}
+Write $Z_{\mathcal S}=\sum_{j\in\mathcal S}e^{s_{tj}}=e^{\LSE_{\mathcal S}}$.
+Since $\Xset_t$ and $\Eset_t$ partition the visible keys,
+\[
+\ofull=\frac{\sum_{j\in\Xset}e^{s_{tj}}v_j+\sum_{j\in\Eset}e^{s_{tj}}v_j}{Z_\Xset+Z_\Eset}
+=\frac{Z_\Xset}{Z_\Xset+Z_\Eset}\,\oX+\frac{Z_\Eset}{Z_\Xset+Z_\Eset}\,\oE ,
+\]
+and $Z_\Xset/(Z_\Xset+Z_\Eset)=\sigma(\LSE_\Xset-\LSE_\Eset)$.
+For the error identity, subtract \cref{eq:decomp} from $\hat\lambda\oX+(1-\hat\lambda)\hatoE$:
+\[
+\hat\lambda\oX+(1-\hat\lambda)\hatoE-\lambda\oX-(1-\lambda)\oE
+=(\hat\lambda-\lambda)\oX+(1-\hat\lambda)\hatoE-(1-\lambda)\oE ,
+\]
+and adding and subtracting $(1-\hat\lambda)\oE$ gives $(\hat\lambda-\lambda)(\oX-\oE)+(1-\hat\lambda)(\hatoE-\oE)$. \hfill$\square$
+
+\paragraph{Proof of \cref{eq:selection}.}
+Apply \cref{prop:decomp} with retained set $\Xset\cup S$ and evicted set $\Eset\setminus S$, using the hybrid that keeps $\Xset\cup S$ exactly and discards the rest ($\hat\lambda=1$).
+The error is $(1-\lambda')\|o_{\Xset\cup S}-o_{\Eset\setminus S}\|$ with $1-\lambda'=Z_{\Eset\setminus S}/(Z_\Xset+Z_\Eset)$.
+Since $Z_{\Eset\setminus S}=\tau_S Z_\Eset$ and $Z_\Eset/(Z_\Xset+Z_\Eset)=1-\lambda$, we get $1-\lambda'=(1-\lambda)\tau_S$. \hfill$\square$
+
+\paragraph{Proof of \cref{prop:summary}.}
+Let $u_j=1/n$ and $r(\delta)=e^\delta-1-\delta\ge0$, so that $|r(\delta)|\le\tfrac{\delta^2}{2}e^{|\delta|}\le\tfrac e2B^2$ for $|\delta|\le B\le1$.
+Since $\sum_ju_j\delta_j=0$, the normalizer is $A=\sum_ju_je^{\delta_j}=1+\bar r\ge1$ with $\bar r=\sum_ju_jr(\delta_j)$, and $p_j=u_je^{\delta_j}/A$.
+Define $w_j=p_j/u_j-1-\delta_j=\big(r(\delta_j)-\bar r(1+\delta_j)\big)/A$.
+Then $|w_j|\le\tfrac e2B^2+\tfrac e2B^2(1+B)\le\tfrac{3e}{2}B^2$.
+Because $\sum_jp_j=\sum_ju_j=1$ and $\sum_ju_j\delta_j=0$, we have $\sum_ju_jw_j=0$, and therefore
+\[
+\oE-\bar v-\sum_ju_j\delta_j(v_j-\bar v)=\sum_ju_jw_j(v_j-\bar v).
+\]
+The left-hand sum equals $C\,q/\sqrt d$, because $\delta_j=(k_j-\bar k)^\top q/\sqrt d$.
+Taking norms gives \cref{eq:summary-out}.
+For the mass, $\LSE_\Eset=\log n+\bar s+\log A$ with $\bar s=q^\top\bar k/\sqrt d$.
+Write $\bar r=\tfrac12V+\rho$, where $V=\sum_ju_j\delta_j^2=q^\top\Sigma_kq/d$ and $|\rho|\le\tfrac e6B^3$, since $|e^\delta-1-\delta-\delta^2/2|\le\tfrac{|\delta|^3}{6}e^{|\delta|}$.
+Using $|\log(1+x)-x|\le x^2/2$ for $x\ge0$ and $\bar r\le\tfrac e2B^2$,
+\[
+\big|\log A-\tfrac12V\big|\le|\rho|+\tfrac{\bar r^2}{2}\le\tfrac e6B^3+\tfrac{e^2}{8}B^4\le\Big(\tfrac e6+\tfrac{e^2}{8}\Big)B^3<1.4\,B^3 .
+\]
+\hfill$\square$
+
+\paragraph{Effective support of Gaussian scores.}
+If the $\delta_j$ are i.i.d.\ $\mathcal N(0,\sigma^2)$ and $n$ is large, then $\sum_je^{\delta_j}\approx n e^{\sigma^2/2}$ and $\mathbb E_p[\delta]\approx\sigma^2$.
+The entropy is therefore $H(p)=\log\sum_je^{\delta_j}-\mathbb E_p[\delta]\approx\log n-\sigma^2/2$, and $n_{\text{eff}}=e^{H}\approx n\,e^{-\sigma^2/2}$.
+This approximation is used only for illustration in \cref{sec:keep-or-summarize}.
+
+\section{Experimental record}
+\label{app:record}
+
+Decision rules for each test below were written down before the test's results existed.
+For the tests listed here, that order is recorded in our version-controlled plan.
+On 30 November 2026 at 18:01 UTC we registered the state of this record on OSF (commit \texttt{fb33fa6}, which fixes the content of every earlier entry as of that date, though not when each was written; SHA-256 of the plan file \texttt{bf7574fb\ldots}).
+The same registration fixed the rules of four further tests before their deciding results existed: \method{} on KVzip on \mbox{Qwen3-0.6B} (whose KVzip baseline arm had already been run and seen, and prompted the test), RULER at 16K tokens, KVzip on \mbox{Qwen3-8B}, and RazorAttention at 32K tokens.
+A second registration, at 18:14 UTC the same day (commit \texttt{6238caa}), fixed the rules of the mechanism controls, the layer-local comparisons, the held-out test set, the second model family, RULER at 8K tokens, LongBench, and the competitor comparisons, before any of them ran (the equal-memory comparisons with Attention Matching and SnapKV + VECTOR have not been run, for budget and time reasons; LongBench was moved into the sixth registration); a third, at 18:23 UTC (commit \texttt{7efda40}), added the comparison with \citet{gatingevict}.
+A fourth, on 1 December 2026 at 07:03 UTC (commit \texttt{efc0a84}), added KVzip + \method{} on the query-shift tasks, reported without a pass/fail rule; a fifth, at 07:58 UTC (commit \texttt{799343b}), added the statistics controls on the \mbox{Qwen3-8B} test set, the kept-versus-evicted evidence analysis, \method{} combined with the adapter, and the larger-batch speed measurement; a sixth, on 2 December 2026 at 07:11 UTC (commit \texttt{11fc22f}), added a direct measurement of the shift, calibration transfer across budgets, a same-model comparison with \citet{gatingevict}, LongBench as registered in the second, and the statistics control on \mbox{Qwen3-14B}; a seventh, on 2 December 2026 at 20:30 UTC (commit \texttt{484984f}), amended the regression used to measure the shift, after a smoke run on validation books showed that the registered penalty grid did not regularize deep layers, and before any test book was used for it; an eighth, on 5 December 2026 at 05:45 UTC (commit \texttt{01b5029}), amended the training schedule of the jointly calibrated LESS arm after its first run did not train.
+\linksword:
+\url{https://osf.io/kexav/overview?view_only=afbdd4ecdd2b4a9baad3eb2b75380b6e} (first),
+\url{https://osf.io/b5ewd/overview?view_only=920e18117fef4c42af0bcd5750a66236} (second),
+\url{https://osf.io/f2v9e/overview?view_only=628f2d86c0e54d2f9042d81b63305f11} (third),
+\url{https://osf.io/xkef2/overview?view_only=05eb062ff329445db8d706c835c6c0e6} (fourth),
+\url{https://osf.io/zcb89/overview?view_only=3bd23771a7ee403d933ca5aa6b0a2c8d} (fifth),
+\url{https://osf.io/w6q72/overview?view_only=869998b4446a4415991c1722b8ef92d2} (sixth),
+\url{https://osf.io/3ukep/overview?view_only=487cdc4067134dd4a39a35be8ce546e5} (seventh),
+\url{https://osf.io/5hjav/overview?view_only=8cac66e56ccb442d9b5386e4a77b698b} (eighth).
+We list every test, including failed ones, and every amendment, in the order they were run.
+All use \mbox{Qwen3-0.6B-Base}, $N=8$K, $W=256$, 4 sinks, PG-19 test books (20) and 20 examples per synthetic task unless stated otherwise.
+
+\paragraph{1. Layer-by-layer adapters (failed).}
+Six layers (8, 12, 14, 24, 25, 26) were folded with adapters fitted layer by layer, and compared with equal-memory window extension.
+Six variants were tested: one, two or three states, each with an fp32 or bf16 state.
+All six failed the criterion: multi-turn gains were about +0.05 exact match, but key-token NLL was worse or tied (best: single bf16 state, \prelim{+0.006} [\prelim{$-0.10$}, \prelim{0.09}]).
+The pre-registered fallback, folding only the KV heads with positive validation recovery, selected all 48 heads and was therefore identical; it also failed.
+Two disclosures.
+First, for the bf16 rows of this test the state was read out in fp32 while being charged bf16 memory, which slightly favours the fold; all later tests round the state to bf16.
+Second, this test let any of the six variants pass without a multiplicity correction; since all six failed, the outcome is unaffected.
+% src: results/gate_decision.json, results/gate_decision_draft.json
+
+\paragraph{2. Joint calibration (passed).}
+Same configuration, with the six layers' adapters calibrated jointly.
+The recipe (joint vs.\ layer-local) was selected on validation books (key-token NLL \prelim{1.42} vs.\ \prelim{1.77}).
+Test: \prelim{+0.23} [\prelim{0.13}, \prelim{0.31}] nats over the equal-memory window; multi-turn non-inferior.
+Replications with two further seeds: \prelim{+0.19} [\prelim{0.09}, \prelim{0.28}] and \prelim{+0.24} [\prelim{0.16}, \prelim{0.32}].
+Out-of-domain check on WikiText-2: \prelim{+0.14} [\prelim{0.07}, \prelim{0.21}].
+Secondary: a jointly calibrated three-state bank did not beat its equal-memory window (\prelim{+0.06} [\prelim{$-0.07$}, \prelim{0.16}]).
+% src: results/decision_F1.json, results/eval/f1_seedrep_s1.json, results/eval/f1_seedrep_s2.json, results/decision_F1_ood_{joint,layerlocal}.json, results/decision_F1_B5joint.json
+
+\paragraph{3. Window extension plus state (passed).}
+With 385 extra token-equivalents: \prelim{+0.12} [\prelim{0.05}, \prelim{0.18}] over the pure window extension.
+Secondary, with 129: \prelim{+0.15} [\prelim{0.02}, \prelim{0.26}].
+Key tokens were defined at $W=256$ for both arms, so that both are scored on identical tokens.
+% src: results/decision_F2.json, results/decision_F2_E129.json
+
+\paragraph{4. One calibration for all allocations (not adopted).}
+The rule adopted a single calibration over randomly sampled allocations if its validation key-token NLL was within 0.03 nats of per-allocation calibration at two budgets.
+It was \prelim{0.31} and \prelim{0.11} nats worse at the 15\% and 35\% budgets.
+Amendment, made before any result of this check existed: the two deciding budgets were changed from \{the six-layer configuration, 15\%\} to \{15\%, 35\%\}.
+The six-layer configuration is never produced by the allocator, so it would have tested a case the method never uses; it became a secondary check (\prelim{0.23} nats worse).
+A second amendment followed from the outcome, also before any of our test results: with per-allocation calibration, each budget is evaluated with the allocation its adapters were calibrated for, instead of re-solving the allocation with recovery ratios re-estimated after calibration.
+% src: results/eval/knapsack_valcheck.json; docs/PLAN.md §4
+
+\paragraph{5. Test-set sweep of baselines.}
+Baselines were tuned on validation books at a 15\% budget with fixed grids (\cref{app:baselines}).
+Their test-set runs were executed before ours and kept unread (each result committed on completion, with timestamps) until our own runs at the same budgets were complete.
+At 15\%, our whole-layer allocation lost to RazorAttention and lost all retrieval (\cref{tab:test15}); this outcome led to pausing calibration at the remaining budgets and to the selection-plus-state experiments.
+KVzip, CAKE + ResKV and SnapKV + ResKV later joined the same blinded sweep at all six budgets, with no free settings tuned; their results were read only after all of our 0.6B test decisions were final (\cref{tab:budgets}).
+
+\paragraph{6. Selection with a jointly calibrated state (passed).}
+CAKE at 15\% with a jointly calibrated state over its evicted tokens, against tuned CAKE: \prelim{+0.31} [\prelim{0.18}, \prelim{0.45}] nats on test, deciding exact match non-inferior.
+A second seed reproduced the validation result (\prelim{2.04} vs.\ \prelim{2.03}).
+% src: results/v2/decision_v2_test_f15.json
+RazorAttention at 15\% with a jointly calibrated state replacing its compensation token, against tuned RazorAttention: \prelim{+1.08} [\prelim{0.86}, \prelim{1.30}] nats on test, deciding exact match \prelim{+0.05} [\prelim{0.01}, \prelim{0.09}].
+Before its test evaluation, it passed a pre-registered audit on validation data: no access to future tokens, above full attention on every document, identical scored tokens, and an out-of-domain gain of \prelim{+0.99}.
+% src: results/v2/decision_v2b_test_f15.json; results/v2/step2b_audit_summary.json
+
+\paragraph{7. Control without a state (criterion met: the gain is credited to calibration).}
+The rule, fixed before the result: if a jointly calibrated, capacity-matched correction from mean statistics, with no state and no more memory, recovers at least half of the state's validation gain over RazorAttention, or comes within 0.10 of its query-shift accuracy, the gain is credited to joint calibration rather than to the state.
+It recovered \prelim{98\%} of the gain (\prelim{1.354} vs.\ \prelim{1.340}) and came within \prelim{0.01} on query shift.
+This correction is the method we call \method{}.
+Its own pre-registered test evaluations against RazorAttention passed at 15\% (\prelim{+1.04} [\prelim{0.83}, \prelim{1.24}]), 25\% (\prelim{+0.35} [\prelim{0.24}, \prelim{0.48}]) and 35\% (\prelim{+0.17} [\prelim{0.09}, \prelim{0.26}]).
+It also passed at 50\% (\prelim{+0.073} [\prelim{0.022}, \prelim{0.136}], deciding exact match \prelim{+0.016} [\prelim{0.003}, \prelim{0.028}]).
+The evaluations at 25\%, 35\% and 50\% were first run on the wrong device (MPS instead of CPU, unlike every baseline) and re-run on CPU; the CPU runs are canonical, and they reproduced the decisions and the numbers to four decimals at all three budgets.
+The affected validation runs were re-run on CPU in the same way; no canonical 0.6B number changed by more than $10^{-4}$.
+Three independent calibrations at 15\% give validation key-token NLLs of \prelim{1.354}, \prelim{1.346} and \prelim{1.344} (reported, not deciding).
+% src: results/v2/decision_v2ctl_test_f{15,25,35,50}.json (FINAL; *_mps kept, not canonical); results/eval/Qwen3-0.6B-Base_v2nostate{,_s2,_s3}_razor_f15_pg19_val.json; docs/PLAN.md (control reading)
+
+\paragraph{8. 8B pilot (passed).}
+\method{} on RazorAttention against RazorAttention on \mbox{Qwen3-8B-Base}, with the 0.6B protocol, decision rule and calibration recipe, and no re-tuning (RazorAttention's protected fraction fixed at 0.6B's 10\% of query heads).
+The specification was registered at 15\%.
+One amendment, made before any 8B test result existed: a sanity run showed that the protected heads cover 59 of 288 KV heads (20.5\%), so RazorAttention cannot reach 15\%; all methods moved to 25\%, the lowest feasible budget.
+The 8B runs use bf16 weights on a GPU, with the compensation and the attention over kept tokens in fp32, unlike the fp32 CPU runs at 0.6B, and all 8B methods share the device.
+A parity check found a small numerical difference, which we accepted before any test result.
+Full attention runs the model's native attention.
+Every compressed method processes the prompt with the same native attention, then evaluates later positions with our masked attention over the kept tokens in fp32.
+With every token kept, this masked path changes the NLL by \prelim{0.0008} nats and agrees with the native path on \prelim{98.3\%} of argmax predictions.
+Our result was committed before the competitors' results were read.
+Test: \prelim{+0.26} [\prelim{0.20}, \prelim{0.32}] nats; deciding exact match identical on all four deciding tasks (single needle, multi-key, multi-value, multi-turn).
+Variable tracking and common-word extraction are not deciding, because full attention does not solve them (exact match \prelim{0.29} and \prelim{0.30}).
+% src: results/v2/decision_8b_pilot_f25.json (FINAL, user-confirmed); results/modal8b/records/parity_Qwen3-8B-Base.json; docs/PLAN.md (8B pilot and amendment); commits a2fb588, 958ffaf, 097f88c
+Two further calibration seeds, registered in advance and reported without a decision, gave \prelim{+0.288} [\prelim{0.216}, \prelim{0.362}] and \prelim{+0.295} [\prelim{0.222}, \prelim{0.367}], with deciding exact match unchanged or higher.
+Both calibrations were interrupted by infrastructure failures, at steps 150 and 125.
+Each resumed from its last checkpoint with the same data order and learning-rate schedule but a fresh optimizer state.
+Both validation curves are continuous across the resume.
+% src: results/v2/seedrep_8b_f25.json; results/modal8b/records/joint_8b_calkv25_s{2,3}_B3.fullcurve.json (attempt field), records/calibrate_s{2,3}.log
+
+\paragraph{9. Further 8B tests (all passed).}
+Registered after the pilot's specification and before any of their results, with the same protocol, recipe, blinding and device, and no re-tuning (CAKE keeps its 0.6B hyperparameters).
+\method{} on CAKE at 15\% against CAKE: \prelim{+0.117} [\prelim{0.015}, \prelim{0.210}] nats, deciding exact match \prelim{+0.019} [\prelim{0.006}, \prelim{0.031}]; both criteria hold.
+\method{} on RazorAttention against RazorAttention at 35\%: \prelim{+0.099} [\prelim{0.057}, \prelim{0.145}]; at 50\%: \prelim{+0.039} [\prelim{0.005}, \prelim{0.077}]; deciding exact match \prelim{+0.006} [\prelim{0.000}, \prelim{0.016}] at both.
+% src: results/v2/decision_8b_{cake_f15,f35,f50}.json (FINAL, user-confirmed 2026-11-29); docs/PLAN.md (8B extra runs); commit a16b581
+Two further budgets for \method{} on CAKE were registered the same way.
+At 10\%: \prelim{+0.212} [\prelim{0.127}, \prelim{0.317}] nats, deciding exact match \prelim{+0.025} [\prelim{0.006}, \prelim{0.047}].
+At 5\%: \prelim{+0.221} [\prelim{0.137}, \prelim{0.312}] nats, deciding exact match \prelim{+0.013} [\prelim{0.000}, \prelim{0.028}].
+Both calibrations were interrupted by the same infrastructure failure as seed 3, at steps 125 and 100, and resumed in the same way.
+% src: results/v2/decision_8b_cake_f{10,5}.json (FINAL, user-confirmed 2026-11-30); results/modal8b/records/joint_8b_cakecalkv{10,5}_B3.fullcurve.json, calibrate_cake{10,5}.log; commit 0a1bee4
+
+\paragraph{10. \method{} on CAKE at 5\% and 10\% on \mbox{Qwen3-0.6B} (passed).}
+Below RazorAttention's feasible range, \method{} was calibrated on CAKE with the same recipe and tested against CAKE.
+At 5\%: \prelim{+0.261} [\prelim{0.178}, \prelim{0.348}] nats, deciding exact match \prelim{+0.166} [\prelim{0.084}, \prelim{0.244}].
+At 10\%: \prelim{+0.324} [\prelim{0.220}, \prelim{0.436}] nats, deciding exact match \prelim{+0.122} [\prelim{0.066}, \prelim{0.181}].
+The baselines' test results had been committed days earlier and were read only after ours.
+% src: results/v2/decision_v2cakectl_test_f{5,10}.json (FINAL, user-confirmed 2026-11-30); commits a5c8d42, 98bb2e2 (ours); baselines 99061d1, 31f9795, 0b80500, 346420f (2026-11-26)
+
+\paragraph{11. \mbox{Qwen3-8B} at a longer context (registered at 32K, run at 16K; both passed).}
+The test was registered at $N=32{,}768$ with $W=2{,}048$: \method{} against RazorAttention at 25\% and against CAKE at 10\%, each calibrated at the test length, with the protocol of tests 8 and 9.
+A fallback was fixed at the same time: if 32K did not fit in memory, or the two tests were projected to need more than about 7.5 GPU-hours, both would run at $N=16{,}384$ with $W=1{,}024$, with nothing else changed.
+A smoke test on validation data found that 32K fits (49\,GB) but needs about 116\,s per calibration step, so the two tests would need about 17.5 GPU-hours; the fallback was applied before any test result existed.
+At 16K: RazorAttention + \method{} \prelim{+0.344} [\prelim{0.254}, \prelim{0.447}] nats, deciding exact match \prelim{+0.013} [\prelim{$-0.003$}, \prelim{0.034}]; CAKE + \method{} \prelim{+0.263} [\prelim{0.154}, \prelim{0.392}], deciding exact match \prelim{+0.013} [\prelim{0.000}, \prelim{0.025}].
+Both calibrations were preempted once by the cloud provider and resumed from their last checkpoint as in tests 8 and 9.
+Neither had plateaued at 200 steps (validation KL $-2.6\%$ and $-1.14\%$ over the last 25 steps), so both were extended.
+The CAKE run plateaued by 300 steps ($-0.46\%$).
+The RazorAttention run reached the 300-step cap ($-1.0\%$), and its final parameters were used as the rule requires, although its validation KL at 299 steps (\prelim{0.0306}) was slightly higher than at 199 (\prelim{0.0302}).
+Reported, not deciding: the 8K calibrations of tests 8 and 9, used unchanged at 16K, gain \prelim{+0.260} [\prelim{0.155}, \prelim{0.374}] and \prelim{+0.212} [\prelim{0.125}, \prelim{0.313}] over the eviction methods, \prelim{75\%} and \prelim{81\%} of the gains of the 16K calibrations.
+% src: results/v2/decision_lc16_{f25,cake_f10}.json (FINAL, user-confirmed 2026-11-30); results/v2/xfer_lc16_f{25,10}.json; results/lc32/records/ (smoke records, calib_lc16_{calkv25,cakecalkv10}.json with plateau_decisions and attempts_note); docs/PLAN.md (LC32 registration, fallback); commits 54f4b6b, 40e928a, ee82921 -> 73d06b7 -> fff1945, d5a3322 -> 6424ea1 -> 8307f2a
+
+\paragraph{12. Query shift on the test set (reported).}
+The rule was recorded on 30 November 2026 (before registration 1). The tasks and methods are those of the validation study, on the test seed, at 15\% of the cache, $n=20$, on CPU in fp32.
+With no question visible at compression, \method{} on RazorAttention reaches exact match \prelim{0.75}, against \prelim{0.51} for RazorAttention (\prelim{+0.24} [\prelim{0.16}, \prelim{0.31}]) and \prelim{0.24} for KVzip (\prelim{+0.51} [\prelim{0.41}, \prelim{0.61}]).
+With the first question visible: \prelim{+0.09} [\prelim{0.03}, \prelim{0.16}] over RazorAttention and \prelim{+0.29} [\prelim{0.21}, \prelim{0.36}] over KVzip.
+The recurrent-state variant is indistinguishable from \method{} (\prelim{0.00} [\prelim{$-0.08$}, \prelim{0.06}] with no question visible).
+% src: results/v2/testD_report.json (commit 2ab140e); results/eval/Qwen3-0.6B-Base_testD_*_f15.json
+
+\paragraph{13. \method{} on KVzip, \mbox{Qwen3-0.6B} (passed).}
+Registered on OSF (registration 1) before its deciding result existed; the KVzip baseline arm had already been run and seen, and prompted the test.
+\method{} was calibrated on KVzip's selection with the standard recipe, at equal memory (KVzip keeps one token per head less).
+Test: \prelim{+0.484} [\prelim{0.319}, \prelim{0.680}] nats, deciding exact match \prelim{+0.188} [\prelim{0.147}, \prelim{0.228}].
+% src: results/v2/decision_v2kvzipctl_test_f15.json (FINAL, user-confirmed 2026-12-01); our test arm committed 2026-12-01 03:07 IST (e9428dd)
+
+\paragraph{14. KVzip on \mbox{Qwen3-8B} (passed).}
+Registered on OSF (registration 1). KVzip at 15\% and 25\% reported; \method{} on KVzip vs KVzip at 15\%, conditional on test 13 passing, deciding.
+The calibration was extended to 300 steps under the plateau rule. Test: \prelim{+0.071} [\prelim{0.038}, \prelim{0.105}] nats; deciding exact match \prelim{+0.006} [\prelim{0.000}, \prelim{0.016}], at the ceiling for both.
+% src: results/v2/decision_8b_kvzipctl_f15.json (FINAL, user-confirmed 2026-12-01)
+
+\paragraph{15. RULER at 16K tokens (both pairs superior).}
+Registered on OSF (registration 1); rule: the RULER average, paired bootstrap over examples within tasks, non-inferior if the lower 95\% bound of the difference exceeds $-2$ points and superior if it exceeds 0.
+RazorAttention + \method{} vs RazorAttention at 25\%: \prelim{+1.21} [\prelim{0.77}, \prelim{1.65}]; CAKE + \method{} vs CAKE at 10\%: \prelim{+1.34} [\prelim{0.59}, \prelim{2.07}].
+Answers are generated with a real compressed cache (exact prefill, the prompt cache compressed once, decoding over the kept tokens and the generated ones).
+Before use, this decoding path was checked against the simulated evaluation used everywhere else: in fp32 it matches to $\le 5\times10^{-7}$ nats on \mbox{Qwen3-0.6B} and $\le 7\times10^{-6}$ on \mbox{Qwen3-8B}, with identical argmax predictions; in bf16, separate prefill and decoding passes change about 2\% of argmax predictions, equally for full attention.
+One CAKE + \method{} run hit its time limit after 11 of 13 tasks and was resumed for the remaining two with identical settings.
+Disclosure: while verifying the RazorAttention pair, the AI agent session that verifies results and drafts this paper, which is separate from the one that runs the experiments (see the AI disclosure statement), saw the CAKE arm's RULER average before the CAKE + \method{} arm was committed; no per-task numbers were seen, and the CAKE + \method{} calibration and evaluation settings were fixed and running before then.
+% src: results/v2/decision_ruler16k_{razor25,cake10}.json (FINAL, user-confirmed 2026-12-01); results/decode_parity_Qwen3-0.6B-Base_L8192.json; results/lc32/records/decsmoke/; docs/PLAN.md (December item 1, blinding note, commit 448e1b6)
+
+\paragraph{16. RULER at 8K tokens (registration 2).}
+Same rule as test 15. RazorAttention + \method{} vs RazorAttention at 25\%: \prelim{+1.21} [\prelim{0.85}, \prelim{1.60}] (\prelim{91.78} vs.\ \prelim{90.57}; full attention \prelim{94.01}), superior.
+CAKE + \method{} vs CAKE at 10\%: \prelim{+1.83} [\prelim{1.08}, \prelim{2.60}] (\prelim{68.88} vs.\ \prelim{67.05}), superior. One run was resumed for its last two tasks with identical settings.
+% src: results/v2/decision_ruler8k_{razor25,cake10}.json (both FINAL, user-confirmed 2026-12-01; commits 371426c, 820e6bb / bd0981e)
+
+\paragraph{17. Fresh held-out test set, \mbox{Qwen3-8B} (both passed).}
+Registered on OSF (registration 2) before it ran: PG-19's official validation split (50 books, never used before; 49 contain key tokens), new synthetic seed 9 with 100 examples per task, the common rule, and the existing calibrations unchanged.
+RazorAttention + \method{} vs RazorAttention at 25\%: \prelim{+0.260} [\prelim{0.192}, \prelim{0.333}] nats, deciding exact match \prelim{+0.004} [\prelim{$-0.001$}, \prelim{0.009}].
+CAKE + \method{} vs CAKE at 10\%: \prelim{+0.146} [\prelim{0.100}, \prelim{0.195}], deciding exact match \prelim{+0.004} [\prelim{$-0.001$}, \prelim{0.009}].
+Our arms were committed before the base arms were run.
+% src: results/v2/decision_holdout8b_{razor25,cake10}.json (FINAL, user-confirmed 2026-12-01; status commit 5c4128a); commits ca4b2d4 -> 1f7c766 -> dc6ee4f
+
+\paragraph{18. Second model family: \mbox{Llama-3.1-8B} (both passed).}
+Registered on OSF (registration 2) before it ran. Before the test arms, a preparation gate checked one beginning-of-sequence token per example (a tokenization bug that inserted one per text piece for Llama was fixed first; Qwen inputs were verified byte-identical), re-identified RazorAttention's protected heads at the fixed 10\% fraction, and required full-attention needle accuracy of at least 0.75 on validation (it reached 1.0).
+RazorAttention + \method{} vs RazorAttention at 25\%: \prelim{+0.277} [\prelim{0.195}, \prelim{0.363}] nats, deciding exact match \prelim{+0.016} [\prelim{0.006}, \prelim{0.028}].
+CAKE + \method{} vs CAKE at 10\%: \prelim{+0.178} [\prelim{0.104}, \prelim{0.257}], deciding exact match \prelim{+0.003} [\prelim{$-0.016$}, \prelim{0.019}].
+Reported: KVzip has a lower key-token NLL than both pairs (by \prelim{0.38} at 25\% and \prelim{0.92} at 10\%), but at 10\% CAKE + \method{} is \prelim{0.61} higher in deciding exact match.
+Our arms were committed before the base arms were read. While diagnosing a stalled job after all arms had finished, the session running the experiments saw log lines with the KVzip score at 10\% and ours before our files were committed; nothing could be changed.
+% src: results/v2/decision_llama8b_{razor25,cake10}.json (confirmed by the user 2026-12-01); docs/PLAN.md (Llama-3.1-8B spec 452f22d, blinding note); commits 5e8994e -> c397d17 -> 59f3eae
+
+\paragraph{19. RazorAttention at 32K tokens (passed).}
+Registered on OSF (registration 1) before its deciding result existed: \method{} against RazorAttention at 25\% on \mbox{Qwen3-8B} at $N=32{,}768$ with $W=2{,}048$, calibrated at that length.
+From step 100 the calibration continued on another machine with the same GPU model (RTX PRO 6000), after an 8K test of \mbox{Qwen3-8B} (RazorAttention at 25\%) reproduced its original key-token NLL exactly there.
+It plateaued at 200 steps.
+Because the GPU changed, the comparator was re-run on the same GPU as our arm; this amendment was fixed before our arm existed, the original comparator stayed unread until our result was committed, and both comparators gave identical results.
+RazorAttention + \method{} vs RazorAttention: \prelim{+0.321} [\prelim{0.203}, \prelim{0.445}] nats, deciding exact match \prelim{+0.016} [\prelim{$-0.006$}, \prelim{0.038}]; two of the 20 documents have no key token at this length, so key-token NLL uses 18.
+Reported: calibrations from 16K and 8K, used unchanged at 32K, gain \prelim{+0.338} [\prelim{0.240}, \prelim{0.440}] and \prelim{+0.296} [\prelim{0.214}, \prelim{0.382}] over RazorAttention (\prelim{105\%} and \prelim{92\%} of the 32K calibration's gain).
+% src: results/v2/decision_lc32_razor25.json (FINAL, user-confirmed 2026-12-01 ~20:35 IST); results/eval/Qwen3-8B-Base_lc32_{calkv_f25,razor_f25_vast,razor_f25,full,streaming_f25,xfer16k_calkv_f25,xfer8k_calkv_f25}.json; results/v2/xfer_lc32_from{16k,8k}_f25.json; commits ef7bdb5 (ours) -> 16871c6 (unblinding); docs/PLAN.md (Vast.ai amendment, environment parity gate b0bf517)
+
+\paragraph{20. Mechanism controls (registrations 2 and 5; reported with a pre-stated reading).}
+Rule, as registered: ``A variant that keeps at least 75\% of CalKV's gain means the correction mainly repairs the distribution shift caused by eviction, and the paper will be framed that way. A variant that keeps at most 25\% means the discarded content matters. Anything in between is reported as mixed.''
+It is a point-estimate rule; we report the intervals with it.
+Validation (registration 2), share of \method{}'s key-token NLL gain over RazorAttention kept, with 95\% intervals.
+\mbox{Qwen3-0.6B} at 15\%: another document's statistics \prelim{92\%} [\prelim{88}, \prelim{96}], average statistics of 16 training books \prelim{91\%} [\prelim{86}, \prelim{95}], learned per-head constants \prelim{94\%} [\prelim{89}, \prelim{98}].
+\mbox{Qwen3-8B} at 25\%: another document's statistics \prelim{82\%} [\prelim{71}, \prelim{95}], average statistics \prelim{84\%} [\prelim{75}, \prelim{99}], equal-size LoRA adapter without statistics \prelim{109\%} [\prelim{81}, \prelim{142}].
+Equal-size LoRA adapter on \mbox{Qwen3-0.6B} (rank 100): \prelim{110\%} [\prelim{97}, \prelim{124}].
+A calibration trained with another document's statistics (registration 2's follow-up, triggered by the reading above) keeps \prelim{100\%} [\prelim{96}, \prelim{104}] evaluated with each document's own statistics and \prelim{95\%} [\prelim{90}, \prelim{101}] with shuffled statistics; a contribution network of width 32 keeps \prelim{88\%} [\prelim{84}, \prelim{92}] (reported; the 75\% reading does not apply to it).
+Training budget (reported): continued to 600 steps, \method{}'s gain over RazorAttention grows from \prelim{0.92} to \prelim{1.04} nats and the recurrent state's from \prelim{0.93} to \prelim{1.07}; the state is not significantly better at either budget (\prelim{0.01} [\prelim{$-0.05$}, \prelim{0.08}] and \prelim{0.04} [\prelim{$-0.03$}, \prelim{0.10}]).
+\method{} without statistics on \mbox{Qwen3-0.6B} (registration 2) was run, but its share, a learned constant per head, did not train away from its initialization, so we do not interpret its result.
+% M3b details (not printed, per the user's decision): results/v2/reg2_m3b_report.json share 0.204 [-0.055, 0.449]; val KL 1.0823 -> 0.2005 (Razor 0.0888); c_h moved <= 0.03 (developer's checkpoint check)
+Test books on \mbox{Qwen3-8B} (registration 5), RazorAttention at 25\%: another document's statistics \prelim{82\%} [\prelim{73}, \prelim{93}], average statistics \prelim{77\%} [\prelim{68}, \prelim{87}]; CAKE at 10\%: \prelim{82\%} [\prelim{70}, \prelim{96}] and \prelim{87\%} [\prelim{79}, \prelim{98}].
+Before any share was computed on the test set, \method{} with its own statistics reproduced the original test results exactly.
+Every point estimate meets the 75\% reading; on \mbox{Qwen3-8B} several intervals reach into the range called mixed.
+Registration 2 called this reading a repair of ``the distribution shift caused by eviction''. Registration 6's direct measurement on \mbox{Qwen3-0.6B} contradicts a systematic shift (test 24), so we read these shares only as showing that the repair depends little on the discarded content.
+The document's own statistics account for \prelim{6}--\prelim{9\%} of the gain on \mbox{Qwen3-0.6B} and \prelim{13}--\prelim{23\%} on \mbox{Qwen3-8B}.
+% src: results/v2/reg2_m1m2a_report.json, reg2_m2b_report.json, reg2_m3a_report.json, reg2_m3b_report.json (+ results/phase2/joint_v2r2_m3b_razor15_B3.json curve; c_h drift from the developer's checkpoint check, layers 0/8/14/27), reg2_m1m2a_8b_report.json, reg2_m3a_8b_report.json, reg5_m1m2a_8b_test_{razor25,cake10}.json; content share = 1 - share kept (0.6B: 0.078 / 0.092 / 0.064; 8B val: 0.178 / 0.160; 8B test: 0.180 / 0.227 / 0.178 / 0.132)
+
+\paragraph{21. Kept versus evicted evidence (registration 5; reported).}
+Registered contrast and results in \cref{tab:evidence}: the gain concentrates where evidence was kept on \mbox{Qwen3-0.6B} (for CAKE only just) and does not concentrate on \mbox{Qwen3-8B}; the analysis of where the base methods' damage lies is exploratory (\cref{app:evidence}).
+
+\paragraph{22. \method{} combined with the adapter (registration 5; reported).}
+On \mbox{Qwen3-8B} with RazorAttention at 25\% (test books), the equal-size adapter gains \prelim{0.305} [\prelim{0.230}, \prelim{0.381}] nats over RazorAttention, \method{} \prelim{0.256} [\prelim{0.196}, \prelim{0.316}], and the two calibrated together \prelim{0.348} [\prelim{0.270}, \prelim{0.425}].
+The combination beats \method{} by \prelim{0.092} [\prelim{0.051}, \prelim{0.138}] and the adapter by \prelim{0.043} [\prelim{0.018}, \prelim{0.069}] (on validation books, by \prelim{0.025} [\prelim{$-0.022$}, \prelim{0.079}]); exact match on the deciding tasks is the same for all.
+The combined arm was committed before the others were read.
+% src: results/v2/reg5_stack_8b_report.json (commits 9157a0d, b6104dd)
+
+\paragraph{23. Closest end-to-end competitor: \citet{gatingevict} (registration 3; reported).}
+We ran their released \mbox{Qwen3-8B} gate (Hugging Face \texttt{marcusguhao/IndexMem-Qwen3-8B}, SHA-256 \texttt{03df666d\ldots}) and code (commit \texttt{dbcb3d3}, unmodified) in their RULER preset: their post-trained \mbox{Qwen3-8B} with its chat template and thinking off, greedy decoding, a budget of 2,048 entries at 8K tokens (25\%, including 64 compressed slots), 4 sinks and a 128-token window.
+Their RULER preset applies the policy by masking over a dense cache during prefill and generation; registration 3 described their protocol loosely as eviction continuing during decoding.
+The data were our RULER set at 8K tokens (official generators, seed 42, 13 tasks, 100 examples each), converted to their input format and checked row by row; scoring used the official RULER metric (their own scorer gives identical averages).
+Their full attention in their code, run first as a registered sanity check on an RTX PRO 6000, scored \prelim{93.80} (their published \prelim{93.86}); their method needed more shared memory per block than that GPU has and ran on an H100, where a host interruption after 1,148 of 1,300 examples was resumed by generating the remaining 152 with their code (each example is generated independently; the reused rows were reproduced exactly by a partial rerun).
+Each method is compared with its own model's full attention: their method scores \prelim{92.99}, a drop of \prelim{0.80} points; RazorAttention + \method{} drops \prelim{2.24} (\prelim{91.78} vs.\ \prelim{94.01}) and RazorAttention alone \prelim{3.45}.
+Their published result at 8K and 75\% compression is \prelim{90.14} against \prelim{93.86}, a drop of \prelim{3.72}; on our data their drop is much smaller.
+The comparison differs in model (post-trained vs.\ base), prompt format, protocol (their decode-time policy with compressed slots vs.\ our one-shot compression), memory accounting, and GPU (their reference and their method ran on different GPUs).
+% src: results/v2/reg3_gu_report.json; results/eval/gu_ruler8k_{full,indexmem}.json; commit 228bd24; PLAN 90f55c6 (comparison by drop from own full attention), 161947e (H100, method only); scripts/gu/resume_gu.py
+
+\paragraph{24. Registration 6 (reported).}
+All GPU runs used one RTX PRO 6000 after the environment check (\mbox{Qwen3-8B-Base}, RazorAttention at 25\%, 8K: key-token NLL \prelim{1.3593} reproduced exactly); our arms were committed before any comparator was read.
+\emph{Same-model comparison.} On the post-trained \mbox{Qwen3-8B} of test 23, with protected heads re-identified and \method{} calibrated on that model, on the same RULER data in the same token sequence, and in our protocol (the whole prompt, including the question, compressed once), full attention scores \prelim{93.71}; RazorAttention at 25\% \prelim{92.21} (drop \prelim{1.49}), RazorAttention + \method{} \prelim{92.61} (\prelim{1.09}), KVzip \prelim{93.53} (\prelim{0.18}) and KVzip + \method{} \prelim{93.52} (\prelim{0.19}); \citet{gatingevict} drop \prelim{0.80} in their protocol, which compresses only the context (test 23). The RULER result files of this run do not record the GPU, unlike the registration's requirement; the device is recorded with the run's environment check.
+\emph{Qwen3-14B.} RazorAttention at 25\%, test books (19 with key tokens): \method{} gains \prelim{0.235} nats [\prelim{0.128}, \prelim{0.358}]; another document's statistics keep \prelim{83\%} [\prelim{66}, \prelim{93}] of the gain (shift repair by the rule), average statistics \prelim{75\%} [\prelim{59}, \prelim{86}] (\prelim{74.8\%}: mixed by the rule); the content share, \prelim{17\%} [\prelim{7}, \prelim{34}], is at most the \mbox{Qwen3-8B} bound of \prelim{27\%}, so by the pre-stated reading it does not grow beyond 8B.
+\emph{One calibration at several budgets.} On \mbox{Qwen3-8B} the RazorAttention 25\% calibration, used unchanged, gains \prelim{0.113} [\prelim{0.078}, \prelim{0.150}] nats at 35\% and \prelim{0.050} [\prelim{0.028}, \prelim{0.076}] at 50\%, against \prelim{0.099} and \prelim{0.039} for the calibrations made for those budgets.
+On \mbox{Qwen3-0.6B} (test books, CPU), the RazorAttention 15\% calibration used unchanged gains \prelim{0.305} [\prelim{0.213}, \prelim{0.410}], \prelim{0.138} [\prelim{0.088}, \prelim{0.197}] and \prelim{0.060} [\prelim{0.030}, \prelim{0.098}] nats at 25\%, 35\% and 50\%, \prelim{86\%}, \prelim{82\%} and \prelim{82\%} of the gains of the calibrations made for those budgets, and raises deciding exact match by \prelim{0.01}--\prelim{0.04} (all intervals above 0).
+% src: results/v2/reg6_budget_Qwen3-0.6B-Base.json (ours 8ed03a8, 5628fc2, cbc9f82 committed before the contrasts); key NLL from results/eval/Qwen3-0.6B-Base_{sweep_razor,reg6_xfer15_calkv,sweep_v2razornostate}_f{25,35,50}.json
+\emph{LongBench} (registration 2, Section 7, run under registration 6). Post-trained \mbox{Qwen3-8B}, six English QA datasets (NarrativeQA, Qasper, MultiFieldQA-en, HotpotQA, 2WikiMultihopQA, MuSiQue), first 100 examples each, prompts truncated in the middle to 16,384 tokens, F1. RazorAttention + \method{} vs RazorAttention at 25\%: six-dataset average \prelim{42.14} vs \prelim{41.73} (full attention \prelim{42.55}), difference \prelim{+0.40} [\prelim{$-0.08$}, \prelim{0.95}], non-inferior but not superior. CAKE + \method{} vs CAKE at 10\%: \prelim{42.04} vs \prelim{41.61} (full \prelim{42.65}), \prelim{+0.43} [\prelim{0.15}, \prelim{0.75}], superior. One 2WikiMultihopQA prompt was too short for RazorAttention's minimum window at 25\% after \method{}'s slot; by our rule for infeasible settings it was excluded from both arms of that pair, decided before any comparator ran (all-row averages: \prelim{42.14} vs \prelim{41.84}). A run stopped on that prompt; while diagnosing it, the agent running the experiments saw log lines with our own arms' scores, before any comparator had run. Our completed arm was committed before the comparators were opened.
+\emph{Direct measurement of the shift, \mbox{Qwen3-0.6B}} (registration 7's definition; RazorAttention at 15\%, CPU, fp32; penalties chosen on 20 validation books, then 20 test books, each predicted by a map fitted on the other 19; last 1,024 positions; 28 layers). The penalty is interior and the regression beats predicting zero in all 56 layer-conditions. Summed over layers, positions and books, \method{} lowers $\lVert\delta\rVert^2$ from \prelim{$7.16\times10^8$} to \prelim{$5.03\times10^8$} (\prelim{$-30\%$}). The predictable reduction is $R_p=$ \prelim{$1.78\times10^7$} and the book-specific reduction $R_r=$ \prelim{$1.94\times10^8$} (cross term \prelim{$-7.9\times10^4$}), so $S=R_p/(R_p+R_r)=$ \prelim{8.4\%} [\prelim{6.5}, \prelim{11.1}]: by the pre-stated reading (at most 25\%), the measurement contradicts ``calibration mainly repairs a systematic shift''. Under RazorAttention alone, the linear map predicts \prelim{13\%} of $\lVert\delta\rVert^2$; the last layer contributes \prelim{29\%} of it.
+% src: results/v2/reg6_shift_Qwen3-0.6B-Base_razor15.json (total: E d2 7.155e8 p2 9.11e7 r2 6.451e8; C d2 5.035e8; R_p 1.785e7, R_r 1.943e8, cross -7.87e4; S 0.0841 [0.0649, 0.1111]; predictable_share_E 0.127; layer 27 E d2 2.08e8; diagnostics 56/56/56); commit 197397d
+\emph{Direct measurement of the shift, \mbox{Qwen3-8B}} (registration 7's definition). The measurement is not interpretable at this size: \method{} does not reduce the summed residual-stream difference from the full model but increases it by \prelim{18\%}, almost all of it in the layers from about the 16th on, where a few channels with very large activations dominate the difference; there the ridge regression also fails to beat predicting zero (it does so in \prelim{40} of 72 layer-conditions, with the penalty interior in all 72), and it predicts only \prelim{5\%} of the difference overall. \method{} is trained on the output distribution, not on hidden states, and lowers the difference only in layers 6--15 and the last two. The registered share is then a ratio of two negative reductions, so we do not read it.
+% src: results/v2/decision_lb_{razor25,cake10}.json (FINAL; commits 2ee6ed5 -> 699c4fc); results/v2/reg6_samemodel_report.json; results/ruler/Qwen3-8B_q8i_ruler8k_{full,razor,razor_calkv,kvzip,kvzip_calkv}.json; results/v2/reg6_statsctl_Qwen3-14B-Base_test_razor25.json; results/v2/reg6_budget_Qwen3-8B-Base.json; results/v2/reg6_shift_Qwen3-8B-Base_razor25.json (total d2 E 2.946e10, C 3.475e10; predictable_share_E 0.050; R_p -4.52e9, R_r -7.42e9; diagnostics 72 / 72 interior, 40 / 72 beat zero); commits 9b4ed9c (ours) -> 7167614 (comparators) -> a419b06 (reports)
+
+\paragraph{25. Sequential layer-local fitting (registration 2; reported).}
+In the six-layer setting of tests 1--3 (\mbox{Qwen3-0.6B}, a bf16 recurrent state, validation), each layer's state was fitted layer by layer as in test 1, but on inputs from the already-compressed earlier layers. Key-token NLL: layer by layer \prelim{1.771}, sequential \prelim{1.741}, joint \prelim{1.424}. Sequential fitting is better than plain layer-local fitting by \prelim{0.030} [\prelim{0.002}, \prelim{0.066}] nats but worse than joint calibration by \prelim{0.316} [\prelim{0.175}, \prelim{0.529}]: it recovers about \prelim{9\%} of the gap, so seeing the shifted inputs is not enough; matching the model's predictions is what matters.
+% src: results/v2/reg2_seq_report.json; results/eval/Qwen3-0.6B-Base_v2r2_six_{local,seq,joint}_B3bf16_{pg19_val,syn}.json
+
+\paragraph{26. Fresh held-out set, \mbox{Qwen3-0.6B} (all four passed).}
+Registered in registration 2 (Section 5) before it ran: PG-19's official validation split (books 0--49, 48 with key tokens) and synthetic seed 9 with 100 examples per task, with the existing calibrations unchanged. Deciding tasks by the ceiling and floor rule: single-needle and multi-key retrieval, multi-turn, and key-token NLL. RazorAttention + \method{} vs RazorAttention at 15\%: \prelim{+0.921} [\prelim{0.799}, \prelim{1.051}] nats, deciding exact match \prelim{+0.047} [\prelim{0.033}, \prelim{0.061}]; at 25\%: \prelim{+0.417} [\prelim{0.328}, \prelim{0.513}], \prelim{+0.030} [\prelim{0.019}, \prelim{0.041}]. CAKE + \method{} vs CAKE at 5\%: \prelim{+0.214} [\prelim{0.143}, \prelim{0.291}], \prelim{+0.140} [\prelim{0.103}, \prelim{0.180}]; at 10\%: \prelim{+0.254} [\prelim{0.175}, \prelim{0.341}], \prelim{+0.121} [\prelim{0.088}, \prelim{0.155}]. Our arms were committed before any baseline ran.
+% src: results/v2/decision_holdout06b_{razor15,razor25,cake5,cake10}.json
+
+\paragraph{27. Questions after compression: KVzip + \method{} and the fresh held-out set (reported).}
+Registration 4 added KVzip + \method{} at 15\% on the query-shift tasks. On the test set (20 examples per task), with no question visible at compression, it answers \prelim{0.90} against \prelim{0.24} for KVzip (gain \prelim{0.66} [\prelim{0.55}, \prelim{0.78}]) and \prelim{0.75} for RazorAttention + \method{} (\prelim{0.15} [\prelim{0.06}, \prelim{0.24}]); with the first question visible, \prelim{0.94} against \prelim{0.46} and \prelim{0.75}. On the fresh held-out set of test 26 (100 examples per task), RazorAttention + \method{} answers \prelim{0.80} with no question visible against \prelim{0.44} for RazorAttention (\prelim{0.36} [\prelim{0.31}, \prelim{0.41}]), and KVzip + \method{} \prelim{0.92} (\prelim{0.12} [\prelim{0.09}, \prelim{0.16}] above RazorAttention + \method{}), against \prelim{0.27} for KVzip (gain \prelim{0.65} [\prelim{0.60}, \prelim{0.70}]); with the first question visible, KVzip + \method{} answers \prelim{0.95} against \prelim{0.58} for KVzip (\prelim{0.38} [\prelim{0.33}, \prelim{0.42}]), and on multi-turn retrieval \prelim{0.94} against \prelim{0.60} (\prelim{0.34} [\prelim{0.30}, \prelim{0.39}]), almost all of it after the first turn. Our arms were committed before each contrast.
+% src: results/v2/reg4_report.json; results/v2/holdoutqs_report.json
+
+\paragraph{28. \mbox{Llama-3.2-1B} (both passed).}
+Registered in registration 2 (Section 6): RazorAttention + \method{} vs RazorAttention at 25\% and CAKE + \method{} vs CAKE at 10\%, with protected heads identified on the model and the standard recipe. The calibrations ran on a rented GPU because training on the Mac exhausted its memory; all seven evaluation arms ran on the same Mac GPU in fp32, ours committed first. RazorAttention: \prelim{+0.349} [\prelim{0.267}, \prelim{0.434}] nats, deciding exact match \prelim{+0.004} [\prelim{0.000}, \prelim{0.013}]. CAKE: \prelim{+0.176} [\prelim{0.095}, \prelim{0.250}], \prelim{+0.013} [\prelim{$-0.013$}, \prelim{0.050}].
+% src: results/v2/decision_llama1b_{razor25,cake10}.json (FINAL; commits 809e89b -> acb3b2b)
+
+\paragraph{29. LESS, layer by layer against joint (registrations 2 and 8; reported).}
+LESS~\citep{less}, reimplemented as in \cref{app:baselines}, on RazorAttention at 15\% (\mbox{Qwen3-0.6B}), fitted layer by layer as published or calibrated jointly with our KL objective.
+The first joint run did not train: its validation KL moved from \prelim{0.1054} to \prelim{0.1034}, above RazorAttention's \prelim{0.0888}, because LESS's small initialization and our short schedule left most parameters at their initial values.
+Registration 8 gave the joint arm the layer-local arm's schedule (learning rate $10^{-3}$ halved every 640 steps, 2,560 steps), before any result of the retrained arm existed; the retrained run passed its registered early stop at step 200 (\prelim{$-17\%$}) and ended at \prelim{0.0673} (\prelim{$-36\%$}).
+Key-token NLL gain over RazorAttention, with 95\% intervals: on validation (18 books), layer by layer \prelim{0.54}, joint \prelim{0.82} [\prelim{0.59}, \prelim{1.08}], \method{} \prelim{0.92}; joint minus layer by layer \prelim{$-0.28$} [\prelim{$-0.41$}, \prelim{$-0.16$}], joint minus \method{} \prelim{+0.09} [\prelim{0.01}, \prelim{0.19}].
+On the fresh held-out set of test 26 (48 books), layer by layer \prelim{0.53} [\prelim{0.43}, \prelim{0.64}], joint \prelim{0.87} [\prelim{0.76}, \prelim{1.00}], \method{} \prelim{0.92} [\prelim{0.80}, \prelim{1.06}]; joint minus layer by layer \prelim{$-0.34$} [\prelim{$-0.43$}, \prelim{$-0.26$}], joint minus \method{} \prelim{+0.05} [\prelim{$-0.01$}, \prelim{0.11}].
+Exact match on the held-out synthetic tasks (100 per task; RazorAttention / \method{} / layer by layer / joint): multi-value \prelim{0.55} / \prelim{0.62} / \prelim{0.63} / \prelim{0.61}, variable tracking \prelim{0.08} / \prelim{0.12} / \prelim{0.09} / \prelim{0.12}, multi-turn \prelim{0.68} / \prelim{0.81} / \prelim{0.83} / \prelim{0.78}; single-needle and multi-key retrieval are at \prelim{0.93}--\prelim{1.00} for all.
+In exploratory contrasts, the layer-by-layer fit is ahead of the joint one on multi-turn (\prelim{0.06}, CI [\prelim{0.03}, \prelim{0.09}]) and behind it on variable tracking (\prelim{0.03} [\prelim{0.01}, \prelim{0.06}]).
+% src: results/v2/reg8_less_report.json (commit d123c7f; key NLL VAL: Razor 2.2693, CalKV 1.3543, local 1.7296, joint2 1.4477; holdout: Razor 2.5161, CalKV 1.5950, local 1.9832, joint2 1.6421); results/phase2/joint_v2r2_lessjoint2_razor15_B3.json (val KL 0.10539 -> 0.08733 @200 -> 0.06727 final); old joint run results/phase2/joint_v2r2_lessjoint_razor15_B3.json; results/eval/Qwen3-0.6B-Base_{v2r2_lesslocal,v2r2_lessjoint2,v2nostate}_razor_f15_{pg19_val,syn}.json, Qwen3-0.6B-Base_holdout_{razor,razornostate,lesslocal,lessjoint2}_f15_{pg19,syn}.json; EM contrasts recomputed by the paper session (paired bootstrap over examples, 10k, seed 0)
+
+\paragraph{30. KVzip on the fresh held-out set (registration 2; reported, means only).}
+Registration 2 (Section 5) also ran KVzip at each budget of test 26, reported without a contrast. The method \method{} is added to is CAKE at 5\% and 10\% and RazorAttention at 15\% and 25\%, as in test 26.
+Key-token NLL (48 books), KVzip / \method{} on the base method / the base method / StreamingLLM: 5\%: \prelim{3.18} / \prelim{3.65} / \prelim{3.86} / \prelim{4.80}; 10\%: \prelim{1.63} / \prelim{3.04} / \prelim{3.30} / \prelim{3.95}; 15\%: \prelim{1.28} / \prelim{1.60} / \prelim{2.52} / \prelim{3.47}; 25\%: \prelim{1.03} / \prelim{1.27} / \prelim{1.68} / \prelim{2.78}; full attention \prelim{0.70}.
+Mean exact match over the six synthetic tasks (100 per task), in the same order: 5\%: \prelim{0.04} / \prelim{0.19} / \prelim{0.11} / \prelim{0.00}; 10\%: \prelim{0.41} / \prelim{0.35} / \prelim{0.26} / \prelim{0.03}; 15\%: \prelim{0.54} / \prelim{0.59} / \prelim{0.55} / \prelim{0.06}; 25\%: \prelim{0.63} / \prelim{0.61} / \prelim{0.57} / \prelim{0.14}; full attention \prelim{0.70}.
+As on the test set (\cref{tab:budgets}), KVzip has the lowest key-token NLL of all compressed methods at every budget.
+At 5\%, its retrieval collapses: single-needle and multi-key exact match are \prelim{0.06}, against \prelim{0.99} and \prelim{0.94} at 15\% (on the test set, \prelim{0.05} at 5\%).
+KVzip allocates one top-$k$ over all heads and protects no initial or recent tokens (\cref{app:baselines}); we take this as the likely cause, without having tested it.
+% src: results/v2/holdout_kvzip_report.json (commit 2f927c7; recomputed from results/eval/Qwen3-0.6B-Base_holdout_{kvzip,cakenostate,cake,razornostate,razor,streaming}_f{5,10,15,25}_{pg19,syn}.json and holdout_full_{pg19,syn}.json by the paper session; test-set 5%: results/eval/Qwen3-0.6B-Base_sweep_kvzip_f5.json)
+
+\paragraph{Registered tests.}
+All registered tests are reported above, with their results.
+
+\paragraph{Exploratory analysis (pre-registered on validation, not deciding).}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \emph{Joint calibration of ResKV (pre-registered validation exploration).} On CAKE at 15\%, a learned correction of ResKV's centroids (a per-head logit bias and value map) gives key-token NLL \prelim{2.182} when fitted layer by layer, the same as training-free ResKV (\prelim{2.182}), and \prelim{2.012} when trained jointly; \method{} on CAKE reaches \prelim{1.966}. Multi-turn exact match is \prelim{0.54} for all three. The joint run crashed once (a near-tie in CAKE's selection was recomputed differently on MPS; fixed by caching the selection) and resumed from step 25.
+  % src: results/eval/Qwen3-0.6B-Base_{v2s1_cake_reskv,g1b_cake_reskv_local,g1c_cake_reskv_joint,v2nostate_cake}_f15_pg19_val.json, ..._g1c_cake_reskv_joint_f15_multiturn.json; curve results/phase2/g1_g1_joint.json (resumed attempt) + results/sched/g1c{,2,3}_train.log
+\end{itemize}
+
+\section{Additional results}
+\label{app:results}
+
+\paragraph{Robustness of the \mbox{Qwen3-0.6B} result.}
+On CAKE at 15\% (validation books), \method{} does at least as well as the jointly calibrated state (\prelim{1.97} vs.\ \prelim{2.03}; CAKE alone \prelim{2.25}).
+The evaluation passed an audit before any test run (\cref{app:record}, test 6); the gain holds on WikiText-2 (\prelim{1.03} nats, CI [\prelim{0.85}, \prelim{1.26}]) and across three calibration seeds (validation \prelim{1.354}, \prelim{1.346}, \prelim{1.344}; RazorAttention \prelim{2.27}).
+% src: results/v2/step2b_audit_summary.json; results/eval/Qwen3-0.6B-Base_v2audit_razornostate_ood_wiki.json; ..._v2nostate{,_s2,_s3}_razor_f15_pg19_val.json (CPU)
+Standard evaluations also flatter query-aware methods: moving SnapKV's scoring queries 512 tokens earlier, away from the question, costs it \prelim{0.36} nats of key-token NLL on validation books.
+% src: results/eval/Qwen3-0.6B-Base_v2G3_snapkv_g3i_f15.json (2.558) vs ..._v2G3_snapkv_g3ii_f15.json (2.922); matched pair, both protect sinks + last 512 tokens
+
+\paragraph{Kept versus evicted evidence.}
+\label{app:evidence}
+This analysis was registered before it ran (OSF registration 5, Section 3) and is reported, not deciding.
+For each key token $t$, $m_t$ is the share of the full model's attention, at the position that predicts $t$ and summed over all layers and query heads, that falls on prompt positions kept by the corresponding KV head (the 4 sinks excluded; positions a method always keeps count as kept).
+It depends only on the full model and the keep mask.
+Key tokens are split into terciles of $m_t$ (ties go to the upper tercile), and the gain of \method{} is averaged in each (\cref{tab:evidence}).
+By the rule fixed in advance, the gain concentrates where evidence was kept on \mbox{Qwen3-0.6B} (for CAKE only just: the interval's lower bound is \prelim{0.001}), and does not concentrate on \mbox{Qwen3-8B}; it never concentrates where evidence was evicted, as restoring lost content would predict.
+On average, CAKE keeps a larger share of the full model's attention than RazorAttention on \mbox{Qwen3-8B} (\prelim{0.51} vs.\ \prelim{0.39}), despite its smaller budget.
+
+\emph{Exploratory, not registered:} the base method's loss by tercile shows where the damage lies.
+CAKE's key-token NLL is much higher on tokens whose evidence it evicted (bottom vs.\ top tercile: \prelim{3.80} vs.\ \prelim{1.63} on \mbox{Qwen3-8B}, \prelim{4.20} vs.\ \prelim{2.60} on \mbox{Qwen3-0.6B}), and \method{} recovers only \prelim{5\%} and \prelim{4\%} of that loss there, against \prelim{15\%} and \prelim{18\%} in the top tercile.
+RazorAttention's loss varies much less across terciles (\prelim{1.50} vs.\ \prelim{1.13} on \mbox{Qwen3-8B}), and \method{} recovers \prelim{17}--\prelim{26\%} of it in every tercile on \mbox{Qwen3-8B}.
+This is consistent with the small gains on CAKE: its damage falls mostly on tokens whose evidence it evicted, which a correction of the remaining computation cannot restore.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Gain of \method{} in key-token NLL by tercile of the kept evidence share $m_t$ (test books; 95\% document-bootstrap intervals). Bottom: evidence mostly evicted; top: mostly kept.}
+\label{tab:evidence}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Setting & Key tokens & Mean $m_t$ & Bottom & Middle & Top & Top $-$ bottom \\
+\midrule
+\mbox{Qwen3-8B}, RazorAttention 25\% & 221 & \prelim{0.39} & \prelim{0.33} & \prelim{0.30} & \prelim{0.19} & \prelim{$-0.13$} [\prelim{$-0.25$}, \prelim{0.03}] \\
+\mbox{Qwen3-8B}, CAKE 10\% & 221 & \prelim{0.51} & \prelim{0.18} & \prelim{0.25} & \prelim{0.24} & \prelim{0.06} [\prelim{$-0.18$}, \prelim{0.26}] \\
+\mbox{Qwen3-0.6B}, RazorAttention 15\% & 289 & \prelim{0.31} & \prelim{0.92} & \prelim{1.45} & \prelim{1.36} & \prelim{0.44} [\prelim{0.03}, \prelim{0.81}] \\
+\mbox{Qwen3-0.6B}, CAKE 10\% & 289 & \prelim{0.30} & \prelim{0.16} & \prelim{0.34} & \prelim{0.46} & \prelim{0.30} [\prelim{0.001}, \prelim{0.60}] \\
+\bottomrule
+\end{tabular}
+% src: results/v2/reg5_evidence_{Qwen3-8B-Base_razor25,Qwen3-8B-Base_cake10,Qwen3-0.6B-Base_razor15,Qwen3-0.6B-Base_cake10}.json (commits da4dcd4, afa625c, 7c236eb, 803263c); terciles, Spearman (-0.171, 0.029, 0.097, 0.160) and the exploratory base-NLL / relative-gain breakdown recomputed from the rows by amtr-07 (np.digitize, right=False)
+\end{table}
+
+\Cref{tab:worth-full} gives the six-layer study of \cref{sec:exp-joint}, including window extensions combined with a state: at equal memory, a slightly longer window plus a state also beats a longer window alone (last two rows).
+\begin{table}[t]
+\centering
+\small
+\caption{RULER at 16K tokens on \mbox{Qwen3-8B-Base}, per task (100 examples each); \cref{tab:ruler8k-full} gives 8K. The cache budget is 25\% for RazorAttention and 10\% for CAKE; the kept cache never exceeded the budget. Bold: the better of each pair (with or without \method{}).}
+\label{tab:ruler-full}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Task & Full & Razor + \method{} & Razor & CAKE + \method{} & CAKE \\
+\midrule
+NIAH single 1 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{100} \\
+NIAH single 2 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{99} & \best{\prelim{100}} \\
+NIAH single 3 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{10} & \best{\prelim{12}} \\
+NIAH multi-key 1 & \prelim{98} & \prelim{98} & \prelim{98} & \prelim{98} & \prelim{98} \\
+NIAH multi-key 2 & \prelim{97} & \prelim{96} & \prelim{96} & \best{\prelim{52}} & \prelim{49} \\
+NIAH multi-key 3 & \prelim{100} & \prelim{100} & \prelim{100} & \best{\prelim{14}} & \prelim{12} \\
+NIAH multi-value & \prelim{99.3} & \best{\prelim{80.5}} & \prelim{74.3} & \best{\prelim{84.8}} & \prelim{84.3} \\
+NIAH multi-query & \prelim{97} & \best{\prelim{96}} & \prelim{95.3} & \best{\prelim{95}} & \prelim{93.5} \\
+Variable tracking & \prelim{100} & \best{\prelim{92.4}} & \prelim{85} & \prelim{100} & \prelim{100} \\
+Common words & \prelim{90} & \best{\prelim{78.3}} & \prelim{75.7} & \best{\prelim{67.4}} & \prelim{56.3} \\
+Frequent words & \prelim{94.7} & \prelim{91.3} & \best{\prelim{92.7}} & \best{\prelim{68}} & \prelim{67.7} \\
+QA 1 (SQuAD) & \prelim{72} & \prelim{71} & \prelim{71} & \best{\prelim{70}} & \prelim{68} \\
+QA 2 (HotpotQA) & \prelim{52} & \prelim{51} & \prelim{51} & \prelim{51} & \prelim{51} \\
+\midrule
+Average & \prelim{92.3} & \best{\prelim{88.8}} & \prelim{87.6} & \best{\prelim{69.9}} & \prelim{68.6} \\
+\bottomrule
+\end{tabular}
+% src: results/ruler/Qwen3-8B-Base_ruler16k_n100_{full,razor_calkv,razor,cake_calkv,cake}.json (scores x100; kv_fraction max 0.2500 / 0.1000)
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{RULER at 8K tokens on \mbox{Qwen3-8B-Base}, per task (100 examples each); budgets and bold as in \cref{tab:ruler-full}.}
+\label{tab:ruler8k-full}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Task & Full & Razor + \method{} & Razor & CAKE + \method{} & CAKE \\
+\midrule
+NIAH single 1 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{100} \\
+NIAH single 2 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{100} \\
+NIAH single 3 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{6} & \best{\prelim{8}} \\
+NIAH multi-key 1 & \prelim{99} & \prelim{99} & \prelim{99} & \prelim{99} & \prelim{99} \\
+NIAH multi-key 2 & \prelim{99} & \prelim{99} & \prelim{99} & \best{\prelim{46}} & \prelim{42} \\
+NIAH multi-key 3 & \prelim{100} & \prelim{100} & \prelim{100} & \prelim{8} & \prelim{8} \\
+NIAH multi-value & \prelim{98.8} & \best{\prelim{80.3}} & \prelim{74.8} & \best{\prelim{69.3}} & \prelim{62.8} \\
+NIAH multi-query & \prelim{99.5} & \best{\prelim{98.8}} & \prelim{97.5} & \best{\prelim{95.8}} & \prelim{93} \\
+Variable tracking & \prelim{100} & \best{\prelim{96}} & \prelim{90} & \prelim{100} & \prelim{100} \\
+Common words & \prelim{98.6} & \best{\prelim{93.1}} & \prelim{89.8} & \best{\prelim{54.1}} & \prelim{49.6} \\
+Frequent words & \prelim{89.3} & \prelim{88} & \best{\prelim{89.3}} & \best{\prelim{84.3}} & \prelim{77.3} \\
+QA 1 (SQuAD) & \prelim{81} & \best{\prelim{82}} & \prelim{81} & \prelim{77} & \prelim{77} \\
+QA 2 (HotpotQA) & \prelim{57} & \prelim{57} & \prelim{57} & \best{\prelim{56}} & \prelim{55} \\
+\midrule
+Average & \prelim{94.0} & \best{\prelim{91.8}} & \prelim{90.6} & \best{\prelim{68.9}} & \prelim{67.1} \\
+\bottomrule
+\end{tabular}
+% src: results/ruler/Qwen3-8B-Base_ruler8k_n100_{full,razor_calkv,razor,cake_calkv,cake}.json
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Compress once, ask four questions (\mbox{Qwen3-0.6B}, test set, 15\% of the cache, $n=20$). Exact match when the first question (Q1) is visible at compression time, and when none is. Best compressed result per column in bold.}
+\label{tab:shift}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& \multicolumn{2}{c}{Q1 visible} & None visible \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}
+Method & Q1 & Q2--Q4 & all \\
+\midrule
+Full attention & \prelim{1.00} & \prelim{0.93} & \prelim{0.95} \\
+\midrule
+RazorAttention + \method{} & \prelim{0.95} & \prelim{0.68} & \prelim{0.75} \\
+RazorAttention + state & \prelim{0.95} & \prelim{0.70} & \prelim{0.75} \\
+RazorAttention & \prelim{0.95} & \prelim{0.57} & \prelim{0.51} \\
+KVzip + \method{} & \best{\prelim{1.00}} & \best{\prelim{0.92}} & \best{\prelim{0.90}} \\
+KVzip & \prelim{0.95} & \prelim{0.30} & \prelim{0.24} \\
+CAKE + \method{} & \prelim{0.70} & \prelim{0.45} & \prelim{0.00} \\
+CAKE + state & \prelim{0.70} & \prelim{0.43} & \prelim{0.00} \\
+CAKE & \prelim{0.60} & \prelim{0.33} & \prelim{0.00} \\
+SnapKV & \prelim{0.65} & \prelim{0.38} & \prelim{0.00} \\
+StreamingLLM & \prelim{0.20} & \prelim{0.10} & \prelim{0.13} \\
+\bottomrule
+\end{tabular}
+% src: results/v2/testD_report.json (methods.<m>.mtq.em_turn1, mean of mtq.em_turn2..4, mtq_agnostic.em); results/eval/Qwen3-0.6B-Base_testD_<m>_f15.json; test seed 0, CPU fp32; rule recorded 2026-11-30 (commit a4f1968), reported, not deciding
+\end{table}
+
+\Cref{tab:budgets,tab:main35} give every baseline at 15\%, 25\% and 35\% of the cache on \mbox{Qwen3-0.6B}, and \cref{tab:scale8b-full} gives the per-task results on \mbox{Qwen3-8B}.
+
+\Cref{tab:forms} compares several summaries fitted layer by layer.
+A single state is more memory-efficient than banks of states with different memory horizons: at equal memory, a three-state bank beats a single wider state by only \prelim{0.02}--\prelim{0.04} in recovery ratio, and, jointly calibrated, the three-state bank does not beat a window extension of its own size (\prelim{+0.06} nats, CI [\prelim{$-0.07$}, \prelim{0.16}]).
+% src: results/phase2/layer_local_lc8k.json; results/decision_F1_B5joint.json
+
+\begin{table}[t]
+\centering
+\small
+\caption{Six compressed layers of \mbox{Qwen3-0.6B} ($N=8$K, test books). ``Window + $E$'' keeps $E$ more exact tokens per KV head; ``state'' is a bf16 recurrent state (65 token-equivalents). Gains are relative to the window extension with the same memory, with 95\% intervals. Best compressed result per column in bold.}
+\label{tab:worth-full}
+\setlength{\tabcolsep}{5pt}
+\resizebox{0.9\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Configuration of the six layers & Window & Extra memory & Key-token NLL & Gain vs.\ equal memory & Multi-turn EM \\
+\midrule
+No compression (full attention) & -- & -- & \prelim{0.70} & -- & \prelim{0.99} \\
+\midrule
+Window only & 256 & 0 & \prelim{1.85} & -- & \prelim{0.91} \\
+Window + 65 & 321 & 65 & \prelim{1.79} & -- & \prelim{0.91} \\
+Window + 193 & 449 & 193 & \prelim{1.61} & -- & \prelim{0.90} \\
+Window + 385 & 641 & 385 & \prelim{1.47} & -- & \prelim{0.91} \\
+\midrule
+State, fitted layer by layer & 256 & 65 & \prelim{1.79} & \prelim{+0.01} [\prelim{$-0.10$}, \prelim{0.09}] & \best{\prelim{0.96}} \\
+State, jointly calibrated (seed 1) & 256 & 65 & \prelim{1.57} & \prelim{+0.23} [\prelim{0.13}, \prelim{0.31}] & \prelim{0.94} \\
+State, jointly calibrated (seed 2) & 256 & 65 & \prelim{1.60} & \prelim{+0.19} [\prelim{0.09}, \prelim{0.28}] & \prelim{0.95} \\
+State, jointly calibrated (seed 3) & 256 & 65 & \prelim{1.55} & \best{\prelim{+0.24}} [\prelim{0.16}, \prelim{0.32}] & \prelim{0.95} \\
+\midrule
+Window + 64, plus state & 320 & 129 & \prelim{1.54} & \prelim{+0.15} [\prelim{0.02}, \prelim{0.26}] & \best{\prelim{0.96}} \\
+Window + 320, plus state & 576 & 385 & \best{\prelim{1.35}} & \prelim{+0.12} [\prelim{0.05}, \prelim{0.18}] & \prelim{0.95} \\
+\bottomrule
+\end{tabular}}
+% src: results/eval/Qwen3-0.6B-Base_gate_{full,drop_x0,drop_x65,drop_x193,drop_x385,fold_B3}_L8192.json;
+%      gains/CIs: results/gate_decision_draft.json (B3 bf16), decision_F1.json, f1_seedrep_s{1,2}.json, decision_F2_E129.json, decision_F2.json
+\end{table}
+
+\begin{table*}[h]
+\centering
+\small
+\caption{\mbox{Qwen3-0.6B}, test books, 15\% of the full cache, equal memory. Key-token NLL (lower is better) and exact match. ``+ \method{}'': learned correction of two means (about 1 token-equivalent per KV head). ``+ state'': jointly calibrated recurrent state (65 token-equivalents). Best per column in bold.}
+\label{tab:main15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Key-token NLL & Single needle & Multi-key & Multi-value & Var.\ tracking & Multi-turn \\
+\midrule
+RazorAttention + \method{} & \prelim{1.58} & \best{\prelim{1.00}} & \prelim{0.90} & \prelim{0.70} & \prelim{0.11} & \prelim{0.91} \\
+RazorAttention + state & \prelim{1.54} & \best{\prelim{1.00}} & \prelim{0.90} & \prelim{0.69} & \prelim{0.10} & \prelim{0.90} \\
+RazorAttention & \prelim{2.61} & \best{\prelim{1.00}} & \prelim{0.95} & \prelim{0.64} & \prelim{0.09} & \prelim{0.70} \\
+\midrule
+CAKE + state & \prelim{2.79} & \prelim{0.85} & \prelim{0.55} & \prelim{0.35} & \prelim{0.24} & \prelim{0.55} \\
+CAKE + ResKV & \prelim{2.99} & \prelim{0.80} & \prelim{0.60} & \prelim{0.36} & \prelim{0.24} & \prelim{0.44} \\
+CAKE & \prelim{3.10} & \prelim{0.80} & \prelim{0.65} & \prelim{0.29} & \prelim{0.23} & \prelim{0.49} \\
+\midrule
+KVzip + \method{} & \best{\prelim{0.81}} & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.81}} & \best{\prelim{0.35}} & \best{\prelim{0.96}} \\
+KVzip & \prelim{1.29} & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.41} & \prelim{0.31} & \prelim{0.61} \\
+SnapKV & \prelim{3.24} & \prelim{0.80} & \prelim{0.60} & \prelim{0.31} & \prelim{0.30} & \prelim{0.41} \\
+StreamingLLM & \prelim{3.17} & \prelim{0.10} & \prelim{0.05} & \prelim{0.03} & \prelim{0.00} & \prelim{0.06} \\
+\bottomrule
+\end{tabular}
+% src: results/eval/Qwen3-0.6B-Base_sweep_{v2razornostate,v2razorbank,razor,v2cakebank,v2cakereskv,cake,v2kvzipnostate,kvzip,snapkv,streaming}_f15.json (CAKE + mean token 3.03 and LightTransfer 5.00 are in the appendix budgets table) (KVzip: blinded sweep, read after all our 0.6B test results were FINAL)
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Key-token NLL of \mbox{Qwen3-0.6B} on test books across budgets (lower is better). \method{} is added to CAKE at 5\% and 10\%, where RazorAttention is infeasible, and to RazorAttention from 15\% on; the gain row is its improvement over the method it is added to, with 95\% intervals. LightTransfer uses only 3.3\% of the cache at the 5\% budget. Best per budget in bold.}
+\label{tab:budgets}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & 5\% & 10\% & 15\% & 25\% & 35\% & 50\% \\
+\midrule
+\method{} & \prelim{3.78} & \prelim{3.19} & \prelim{1.58} & \prelim{1.13} & \prelim{0.93} & \prelim{0.81} \\
+\quad gain [95\% CI] & \prelim{0.26} [\prelim{0.18}, \prelim{0.35}] & \prelim{0.32} [\prelim{0.22}, \prelim{0.44}] & \prelim{1.04} [\prelim{0.83}, \prelim{1.24}] & \prelim{0.35} [\prelim{0.24}, \prelim{0.48}] & \prelim{0.17} [\prelim{0.09}, \prelim{0.26}] & \prelim{0.07} [\prelim{0.02}, \prelim{0.14}] \\
+\midrule
+RazorAttention & -- & -- & \prelim{2.61} & \prelim{1.49} & \prelim{1.10} & \prelim{0.89} \\
+KVzip & \best{\prelim{2.94}} & \best{\prelim{1.60}} & \best{\prelim{1.29}} & \best{\prelim{1.06}} & \best{\prelim{0.81}} & \best{\prelim{0.72}} \\
+CAKE + ResKV & \prelim{3.94} & \prelim{3.43} & \prelim{2.99} & \prelim{2.33} & \prelim{1.85} & \prelim{1.46} \\
+CAKE & \prelim{4.04} & \prelim{3.51} & \prelim{3.10} & \prelim{2.35} & \prelim{1.85} & \prelim{1.47} \\
+SnapKV + ResKV & \prelim{4.13} & \prelim{3.56} & \prelim{3.17} & \prelim{2.43} & \prelim{2.00} & \prelim{1.59} \\
+SnapKV & \prelim{4.18} & \prelim{3.62} & \prelim{3.24} & \prelim{2.45} & \prelim{1.98} & \prelim{1.58} \\
+StreamingLLM & \prelim{4.54} & \prelim{3.65} & \prelim{3.17} & \prelim{2.48} & \prelim{2.10} & \prelim{1.67} \\
+LightTransfer & \prelim{5.10} & \prelim{5.08} & \prelim{5.00} & \prelim{4.38} & \prelim{3.27} & \prelim{1.92} \\
+\bottomrule
+\end{tabular}}
+% src: results/eval/Qwen3-0.6B-Base_sweep_{v2cakenostate (5,10), v2razornostate (15-50), razor, kvzip, cakereskv (15: v2cakereskv), cake, snapkvreskv, snapkv, streaming, lighttransfer}_f{5,10,15,25,35,50}.json (CPU fp32)
+% gains: results/v2/decision_v2cakectl_test_f{5,10}.json, decision_v2ctl_test_f{15,25,35,50}.json (all FINAL; 25/35/50 from canonical CPU re-runs)
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Test books, $N=8$K, 35\% of the full cache. Best per column in bold.}
+\label{tab:main35}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Key-token NLL & Single & Multi-key & Multi-value & Var.\ track. & Multi-turn \\
+\midrule
+RazorAttention + \method{} & \best{\prelim{0.93}} & \best{\prelim{1.00}} & \prelim{0.90} & \best{\prelim{0.74}} & \prelim{0.19} & \best{\prelim{0.86}} \\ %
+RazorAttention & \prelim{1.10} & \best{\prelim{1.00}} & \prelim{0.95} & \prelim{0.65} & \prelim{0.16} & \prelim{0.84} \\
+CAKE & \prelim{1.85} & \prelim{0.95} & \best{\prelim{1.00}} & \best{\prelim{0.74}} & \prelim{0.39} & \prelim{0.84} \\
+SnapKV & \prelim{1.99} & \prelim{0.95} & \prelim{0.95} & \prelim{0.71} & \best{\prelim{0.40}} & \best{\prelim{0.86}} \\
+StreamingLLM & \prelim{2.10} & \prelim{0.35} & \prelim{0.20} & \prelim{0.17} & \prelim{0.11} & \prelim{0.31} \\
+LightTransfer & \prelim{3.27} & \prelim{0.05} & \prelim{0.00} & \prelim{0.16} & \prelim{0.00} & \prelim{0.17} \\
+\bottomrule
+\end{tabular}
+% src: results/eval/Qwen3-0.6B-Base_sweep_{v2razornostate,razor,cake,snapkv,streaming,lighttransfer}_f35.json
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Layer-local recovery ratio $r$ of different summaries on the six compressed layers of \cref{sec:exp-joint} (validation, median over layers): the fraction of the error remaining after an equal-memory window extension that the summary removes. Memory is in token-equivalents for an fp32 / bf16 state. Best per column in bold.}
+\label{tab:forms}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Summary & Trained & Memory & $r$ (fp32) & $r$ (bf16) & Layers with $r\ge0.25$ \\
+\midrule
+Mean-value token & no & 2 / 1 & \prelim{0.09} & \prelim{0.09} & \prelim{0/6} \\
+Moments (MomentKV-style) & no & 130 / 65 & \prelim{$-0.05$} & \prelim{0.04} & \prelim{0/6} \\
+Single state & yes & 129 / 65 & \best{\prelim{0.47}} & \best{\prelim{0.52}} & \best{\prelim{5/6}} \\
+Single state, $3\times$ key width & yes & 385 / 193 & \prelim{0.26} & \prelim{0.42} & \prelim{3/6} \\
+Two-state bank & yes & 257 / 129 & \prelim{0.38} & \prelim{0.48} & \prelim{4/6} \\
+Three-state bank & yes & 385 / 193 & \prelim{0.29} & \prelim{0.44} & \prelim{3/6} \\
+\bottomrule
+\end{tabular}
+% src: results/phase2/layer_local_lc8k.json (r_own_fp32 / r_own_bf16; layers 12,26,25,24,14,8)
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\mbox{Qwen3-8B-Base}, test books: key-token NLL, the gain of \method{} over the same eviction method with its 95\% interval, and exact match per task (summarized in \cref{fig:budgets}); the upper part uses $N=8$K and $W=256$. Key-token NLL is lower-is-better; StreamingLLM at the same budget defines which tasks are deciding. RazorAttention is infeasible below about 20\%. Each \method{} result was committed before its competitors' results were read. Bold: best per column within each budget.}
+\label{tab:scale8b-full}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Cache & Method & Key-token NLL & Gain & Single needle & Multi-key & Multi-value & Var.\ tracking & Multi-turn \\
+\midrule
+100\% & Full attention & \prelim{0.68} & -- & \prelim{1.00} & \prelim{1.00} & \prelim{0.98} & \prelim{0.29} & \prelim{1.00} \\
+\midrule
+5\% & CAKE + \method{} & \best{\prelim{3.27}} & \prelim{0.221} [\prelim{0.137}, \prelim{0.312}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.41}} & \best{\prelim{0.04}} & \best{\prelim{0.66}} \\
+     & CAKE & \prelim{3.49} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.36} & \prelim{0.00} & \best{\prelim{0.66}} \\
+     & StreamingLLM & \prelim{3.97} & -- & \prelim{0.00} & \prelim{0.00} & \prelim{0.00} & \prelim{0.00} & \prelim{0.00} \\
+\midrule
+10\% & CAKE + \method{} & \best{\prelim{2.40}} & \prelim{0.212} [\prelim{0.127}, \prelim{0.317}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.88}} & \best{\prelim{0.15}} & \prelim{0.93} \\
+     & CAKE & \prelim{2.61} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.76} & \prelim{0.09} & \best{\prelim{0.94}} \\
+     & StreamingLLM & \prelim{3.21} & -- & \prelim{0.05} & \prelim{0.00} & \prelim{0.01} & \prelim{0.00} & \prelim{0.00} \\
+\midrule
+15\% & CAKE + \method{} & \prelim{1.97} & \prelim{0.117} [\prelim{0.015}, \prelim{0.210}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.93} & \prelim{0.20} & \prelim{0.99} \\
+     & CAKE & \prelim{2.09} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.85} & \prelim{0.15} & \prelim{0.99} \\
+     & StreamingLLM & \prelim{2.68} & -- & \prelim{0.10} & \prelim{0.05} & \prelim{0.03} & \prelim{0.00} & \prelim{0.06} \\
+      & KVzip + \method{} & \best{\prelim{0.83}} & \prelim{0.071} [\prelim{0.038}, \prelim{0.105}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.98}} & \prelim{0.34} & \best{\prelim{1.00}} \\
+      & KVzip & \prelim{0.90} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.95} & \best{\prelim{0.36}} & \best{\prelim{1.00}} \\
+\midrule
+25\% & RazorAttention + \method{} & \prelim{1.10} & \prelim{0.256} [\prelim{0.198}, \prelim{0.315}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.89} & \prelim{0.09} & \best{\prelim{1.00}} \\
+     & RazorAttention & \prelim{1.36} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.89} & \prelim{0.06} & \best{\prelim{1.00}} \\
+     & StreamingLLM & \prelim{2.01} & -- & \prelim{0.25} & \prelim{0.10} & \prelim{0.08} & \prelim{0.01} & \prelim{0.18} \\
+      & KVzip & \best{\prelim{0.79}} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.99}} & \best{\prelim{0.34}} & \best{\prelim{1.00}} \\
+\midrule
+35\% & RazorAttention + \method{} & \best{\prelim{0.91}} & \prelim{0.099} [\prelim{0.057}, \prelim{0.145}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.91}} & \best{\prelim{0.10}} & \best{\prelim{1.00}} \\
+     & RazorAttention & \prelim{1.01} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.89} & \prelim{0.09} & \best{\prelim{1.00}} \\
+     & StreamingLLM & \prelim{1.54} & -- & \prelim{0.35} & \prelim{0.20} & \prelim{0.23} & \best{\prelim{0.10}} & \prelim{0.33} \\
+\midrule
+50\% & RazorAttention + \method{} & \best{\prelim{0.81}} & \prelim{0.039} [\prelim{0.005}, \prelim{0.077}] & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \best{\prelim{0.96}} & \prelim{0.25} & \best{\prelim{1.00}} \\
+     & RazorAttention & \prelim{0.85} & -- & \best{\prelim{1.00}} & \best{\prelim{1.00}} & \prelim{0.95} & \best{\prelim{0.28}} & \prelim{0.99} \\
+     & StreamingLLM & \prelim{1.16} & -- & \prelim{0.50} & \prelim{0.60} & \prelim{0.33} & \prelim{0.25} & \prelim{0.50} \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{16K tokens, 1,024-token window}} \\
+100\% & Full attention & \prelim{0.71} & -- & \prelim{1.00} & \prelim{0.95} & \prelim{0.96} & \prelim{0.34} & \prelim{1.00} \\
+\midrule
+10\% & CAKE + \method{} & \best{\prelim{2.93}} & \prelim{0.263} [\prelim{0.154}, \prelim{0.392}] & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \best{\prelim{0.86}} & \best{\prelim{0.10}} & \best{\prelim{1.00}} \\
+     & CAKE + \method{} (8K calibration) & \prelim{2.98} & \prelim{0.212} [\prelim{0.125}, \prelim{0.313}] & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \prelim{0.84} & \best{\prelim{0.10}} & \best{\prelim{1.00}} \\
+     & CAKE & \prelim{3.19} & -- & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \prelim{0.81} & \prelim{0.08} & \best{\prelim{1.00}} \\
+     & StreamingLLM & \prelim{4.46} & -- & \prelim{0.05} & \prelim{0.00} & \prelim{0.04} & \prelim{0.00} & \prelim{0.00} \\
+\midrule
+25\% & RazorAttention + \method{} & \best{\prelim{1.20}} & \prelim{0.344} [\prelim{0.254}, \prelim{0.447}] & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \best{\prelim{0.90}} & \best{\prelim{0.14}} & \best{\prelim{1.00}} \\
+     & RazorAttention + \method{} (8K calibration) & \prelim{1.28} & \prelim{0.260} [\prelim{0.155}, \prelim{0.374}] & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \prelim{0.88} & \prelim{0.11} & \prelim{0.99} \\
+     & RazorAttention & \prelim{1.54} & -- & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \prelim{0.88} & \prelim{0.10} & \prelim{0.98} \\
+     & StreamingLLM & \prelim{2.66} & -- & \prelim{0.25} & \prelim{0.10} & \prelim{0.10} & \prelim{0.01} & \prelim{0.18} \\
+% src (16K): results/eval/Qwen3-8B-Base_lc16_{full,cakecalkv_f10,xfer8k_cakecalkv_f10,cake_f10,streaming_f10,calkv_f25,xfer8k_calkv_f25,razor_f25,streaming_f25}.json; gains: results/v2/decision_lc16_{cake_f10,f25}.json (FINAL), xfer_lc16_f{10,25}.json (REPORTED)
+\midrule
+\multicolumn{9}{@{}l}{\emph{32K tokens, 2,048-token window (key-token NLL on 18 of 20 documents)}} \\
+100\% & Full attention & \prelim{0.79} & -- & \prelim{1.00} & \prelim{0.90} & \prelim{0.88} & \prelim{0.45} & \prelim{1.00} \\
+\midrule
+25\% & RazorAttention + \method{} & \best{\prelim{1.25}} & \prelim{0.321} [\prelim{0.203}, \prelim{0.445}] & \best{\prelim{1.00}} & \best{\prelim{0.90}} & \best{\prelim{0.84}} & \best{\prelim{0.19}} & \prelim{0.98} \\
+     & RazorAttention & \prelim{1.57} & -- & \best{\prelim{1.00}} & \best{\prelim{0.90}} & \prelim{0.76} & \best{\prelim{0.19}} & \best{\prelim{0.99}} \\
+     & StreamingLLM & \prelim{3.16} & -- & \prelim{0.25} & \prelim{0.10} & \prelim{0.11} & \prelim{0.08} & \prelim{0.16} \\
+\bottomrule
+\end{tabular}}
+% src: results/eval/Qwen3-8B-Base_8b_{full,cakecalkv_f5,cake_f5,streaming_f5,cakecalkv_f10,cake_f10,streaming_f10,cakecalkv_f15,cake_f15,streaming_f15,calkv_f25,razor_f25,streaming_f25,calkv_f35,razor_f35,streaming_f35,calkv_f50,razor_f50,streaming_f50}.json
+\end{table}
+
+\section{Recurrent-state variant}
+\label{app:state}
+
+Each compressed head can fold its discarded tokens into a recurrent state instead of using \method{}'s contribution correction.
+The state is computed from the cached keys and values alone, so that a head can be compressed after the prompt has been processed.
+The rotary position encoding is an orthogonal rotation per position, so it is undone exactly: $k^{\text{pre}}_j=R(-j)\,k_j$ (in Qwen3, this is the key after its normalization, which precedes the rotation).
+Keys and values pass through per-head linear maps initialized to the identity, $\kt_j=\mathrm{L2norm}(\phi_k(k^{\text{pre}}_j))$ and $\vt_j=\phi_v(v_j)$.
+A state $S\in\R^{d_k\times d_v}$ is then updated with the Gated DeltaNet-2 rule~\citep{gdn2}:
+\begin{equation}
+S_j=\big(I-\kt_j\,(b_j\odot\kt_j)^\top\big)\,\mathrm{Diag}(\alpha_j)\,S_{j-1}+\kt_j\,(w_j\odot\vt_j)^\top ,
+\label{eq:gdn2}
+\end{equation}
+where $\alpha_j$ (per-channel decay), $b_j$ (erase) and $w_j$ (write) are produced by a small network from $[k^{\text{pre}}_j;v_j]$.
+The state stores key--value associations: the erase term removes what is already stored under $\kt_j$ before the new value is written.
+Its output replaces the correction $g$: $\hatoE=\bar v_\Eset+W_o'\,\mathrm{RMSNorm}(S^\top\qt)$, where $\qt$ is the un-rotated, mapped query and $W_o'$ starts at zero.
+The share correction $f$ is the same as in \method{}.
+One bf16 state of size $128\times128$ costs 64 token-equivalents; with the statistics, 65.
+A further variant splits the state into a bank of states with different decay bands (\cref{tab:forms}).
+
+\subsection*{Implementation details}
+\label{app:impl}
+
+\paragraph{Gates.}
+Per state, a two-layer MLP on $[k^{\text{pre}}_j;v_j]$ outputs the band logit for each decay channel, the erase gate and the write gate.
+The MLP has hidden width 32 and SiLU activations, and its output layer starts at zero, so each gate starts at its bias.
+Decay logits are initialized at the geometric midpoint of each band (the reported variant has one band, 1 to $10^6$ tokens, so 1,000 tokens); erase and write biases start at 0, a gate value of 0.5.
+The untrained state therefore equals the mean-token compensation.
+
+\paragraph{Erase guard.}
+Following the reference GDN-2 implementation, the channel-wise erase vector $e=b\odot\kt$ is shrunk toward its component along $\kt$.
+This keeps the transition $(I-\kt e^\top)\mathrm{Diag}(\alpha)$ at spectral norm at most one.
+With $\|\kt\|=1$, write $e=a\kt+\rho u$ with $u\perp\kt$.
+The top singular value of $I-\kt e^\top$ is at most $c=1/\max_c\alpha_c$ if and only if $\rho^2\le(c^2-1)\big(1-(1-a)^2/c^2\big)$.
+We scale the orthogonal part to satisfy this with a small margin and use a straight-through gradient.
+
+\paragraph{Surprise gating (bank variant only).}
+In the three-state bank (\cref{tab:forms}), the long-range state's write gate is multiplied by $\sigma(\gamma(s_j-\theta))$ with $s_j=\|\vt_j-S^{\top}\kt_j\|/\|\vt_j\|$.
+For chunkwise parallelism, $s_j$ is computed against the state at the start of the current chunk (lagged by at most one chunk).
+$\gamma$ and $\theta$ are learned per KV head, starting at 4 and 0.5. The reported single-state variant does not use surprise gating.
+% src: docs/paper_appendix_inputs.md section 3 (amtr/bank.py BankConfig, _REGIME_BIAS; scripts/phase2_layer.py variants()['B3']); l1 term never used in a reported run
+
+\paragraph{Calibration recipe (\method{} and the state).}
+Adam with learning rate $3\times10^{-4}$ and default momentum terms, cosine decay over the run, no weight decay or gradient clipping.
+Each step uses one 8K-token PG-19 training book (128 books in total); the KL divergence to the full model is computed at 512 positions sampled among the last 1,024.
+Validation KL is measured on two validation books every 25 steps.
+Training runs 200 steps and is extended by 100 steps while the validation KL improves by more than 1\% (cap 300 on \mbox{Qwen3-8B}, 600 on \mbox{Qwen3-0.6B}).
+Statistics and attention are computed in fp32; weights are fp32 on \mbox{Qwen3-0.6B} and bf16 on \mbox{Qwen3-8B}. Resumed runs restore the data order and learning-rate schedule but restart the optimizer state.
+The recipe is not trained to convergence: on \mbox{Qwen3-0.6B} (RazorAttention at 15\%, validation), 600 steps instead of 200 lower \method{}'s key-token NLL by a further \prelim{0.12} nats (CI [\prelim{0.09}, \prelim{0.16}]), so the gains we report are conservative (registration 2).
+% src: results/v2/reg2_m4_report.json (CalKV 1.3543 -> 1.2347; 600 - 200 = -0.120 [-0.155, -0.086]; bank 1.3402 -> 1.1973, -0.143 [-0.183, -0.102]; bank - CalKV -0.014 [-0.080, 0.051] at 200, -0.037 [-0.105, 0.028] at 600)
+On \mbox{Qwen3-8B}, each calibration took 35--37 minutes on one RTX PRO 6000 GPU; calibrating at 16K instead of reusing the 8K calibration adds \prelim{0.085} nats on RazorAttention at 25\% (CI [\prelim{0.05}, \prelim{0.12}]).
+% src: scripts/v2_step2_joint.py (Adam lr 3e-4, CosineAnnealingLR(steps), kl_positions 512, n_train_books 128); results/phase2/joint_*_B3.json configs
+
+\section{Whole-layer allocation}
+\label{app:alloc}
+\label{sec:method-alloc}
+\label{sec:exp-layers}
+
+Before \method{}, we evaluated a different design: each layer is kept exact, reduced to sinks and a window, or reduced to sinks, a window and a jointly calibrated recurrent state, with the modes chosen under a memory budget by a greedy knapsack on each layer's measured loss.
+\paragraph{Results.}
+This design fails at low budgets (\cref{tab:test15}).
+At 15\% the allocator keeps three layers exact and compresses 22, whose window holds only the 260 most recent tokens.
+Key-token NLL (\prelim{3.20}) is no better than StreamingLLM's, and every retrieval task fails (\prelim{0.00}).
+At 35\% retrieval stays near zero.
+Needle answers depend on specific distant tokens, which survive only in the few exact layers.
+Without the \textsc{fold} option the allocator is far worse still (\prelim{4.51}), so the state carries real information; the design simply keeps too few exact tokens per head.
+Two further findings: calibrating one set of modules over randomly sampled allocations is \prelim{0.11}--\prelim{0.31} nats worse on validation than calibrating each allocation, and layer roles are stable enough across inputs that a fixed allocation is within about \prelim{1\%} of a per-input one.
+% src: results/eval/unblinded_15_35_summary.json; results/eval/knapsack_valcheck.json; results/phase1/h3_stability_relhead_mean.json
+
+\begin{table}[t]
+\centering
+\small
+\caption{Whole-layer allocation vs.\ selection at 15\% of the cache (test books). Best per column in bold.}
+\label{tab:test15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Key-token NLL & Single needle & Multi-key & Multi-turn \\
+\midrule
+Whole-layer allocation (window + state) & \prelim{3.20} & \prelim{0.00} & \prelim{0.00} & \prelim{0.00} \\
+Whole-layer keep-or-drop (no state) & \prelim{4.51} & \prelim{0.00} & \prelim{0.00} & \prelim{0.00} \\
+StreamingLLM & \prelim{3.17} & \prelim{0.10} & \prelim{0.05} & \prelim{0.06} \\
+CAKE & \prelim{3.10} & \prelim{0.80} & \prelim{0.65} & \prelim{0.49} \\
+RazorAttention & \best{\prelim{2.61}} & \best{\prelim{1.00}} & \best{\prelim{0.95}} & \best{\prelim{0.70}} \\
+\bottomrule
+\end{tabular}
+% src: results/eval/unblinded_15_35_summary.json
+\end{table}
+
+\section{Extended related work}
+\label{app:related}
+
+\paragraph{Learned memories of discarded tokens.}
+LESS~\citep{less} pairs eviction with a constant-size low-rank state.
+Infini-attention~\citep{infiniattention} adds a compressive memory to segment attention.
+IndexMem~\citep{indexmem} writes evicted tokens into a decayed fast-weight memory.
+AHN~\citep{ahn} folds tokens that leave a sliding window into one recurrent state per head in every layer of a frozen model.
+LoLA~\citep{lola} keeps hard-to-memorize key--value pairs in a sparse exact cache next to a linear state.
+
+\paragraph{Linearized and hybrid models.}
+Distillation and linearization convert attention layers of pretrained models into recurrent ones~\citep{mambainllama,lolcats,keytolinear}.
+Jet-Nemotron~\citep{jetnemotron} and Morphing~\citep{flashmorph,onpolicymorph} search for which layers keep full attention.
+These produce fixed hybrids that are fine-tuned or searched once.
+\method{} leaves every pretrained layer intact and only adds a compensation to heads whose tokens an eviction method discards.
+Concurrently with our work, Turnout~\citep{turnout} adds a distilled linear-attention path to each layer of a frozen reasoning model, and a reinforcement-learned policy switches layers from full to linear attention during generation, rebuilding the linear state from cached keys, values and gates.
+Our recurrent-state variant (\cref{app:state}) shares the idea of building a state from the cache.
+\method{} differs in what it compensates (tokens discarded within each head by an eviction method, rather than whole layers), in using two means instead of a state, and in its target workload (long inputs and multi-turn use rather than long generation).
+
+\paragraph{What survives eviction.}
+\citet{recalllocality} find that factual recall from the cache is local: once every entry of an association is evicted, recall nearly vanishes, and a later mention of the entity restores sentiment in part but facts barely.
+This agrees with our finding on \mbox{Qwen3-0.6B} that \method{}'s gain concentrates where the evidence was kept, though not on \mbox{Qwen3-8B} (\cref{app:evidence}).
+\citet{divergencetiming} decompose the token disagreement caused by eviction into when generation first diverges from the full model and how long it then stays diverged.
+
+\paragraph{Error compounding and content checks.}
+KVSculpt~\citep{kvsculpt} fits compact KV pairs layer by layer and observes that hidden-state errors grow by orders of magnitude from the first to the last layer, while per-layer errors correlate only weakly with the end-to-end loss.
+PatchKV~\citep{patchkv} swaps its weight patches between two halves of one document's cache and finds the swapped patch much worse than the matching one.
+Our shuffled-statistics control (\cref{sec:exp-mech}) applies a similar test across documents.
+
+\paragraph{Learned corrections for quantized caches and pruned weights.}
+Recovery adapters trained after compression are common for pruned weights~\citep{llmpruner} and quantized caches: \citet{kvlora} train LoRA adapters on the attention projections by self-distillation to recover quality under KV quantization.
+Our equal-size adapter control (\cref{sec:exp-mech}) has the same form, applied only while decoding; that it matches a compensation of the discarded tokens questions the premise of storing more of them.
+SmallKV~\citep{smallkv} instead compensates a compressed cache with the attention of a small companion model.
+GuidedQuant~\citep{guidedquant} weights layer-wise quantization error by the gradient of the end loss.
+
+\paragraph{Multi-state and multi-timescale linear memory.}
+RetNet~\citep{retnet} assigns fixed decays per head.
+Kimi Delta Attention~\citep{kimilinear} and GDN-2~\citep{gdn2} use channel-wise decay.
+Log-Linear Attention~\citep{loglinear} keeps a logarithmic hierarchy of states.
+MoM~\citep{mom}, MERLIN~\citep{merlin} and Dynamic Linear Attention~\citep{dla} route among several memory states.
+Muir~\citep{muir} reports that slowly decaying state components dominate unweighted readouts, which motivates normalizing each state separately in our bank variant.
+All of these architectures are trained from scratch.
+We test whether banks of states with different decay bands help when summarizing a pretrained model's discarded tokens; at the context lengths we study they do not pay for their memory (\cref{tab:forms}).
+
+\section{Baseline reimplementations}
+\label{app:baselines}
+
+All baselines are our reimplementations, from the papers and the official code where it exists, run under one protocol: exact prefill, then each KV head keeps a subset of the prompt cache, optionally with a compensation token or state; generated tokens are always kept and not charged to the budget.
+
+\paragraph{Budget accounting.}
+The budget is a fraction of each example's prompt cache, counted in bf16 token-equivalents (one cached token is its key and value); every result file records the measured fraction.
+Compensation is charged to each KV head that discards anything: \method{}'s statistics and RazorAttention's compensation token cost one token-equivalent each, MomentKV-style moments $1+d/2$, and the recurrent state 65.
+Selectors (SnapKV, CAKE, KVzip) pay by keeping correspondingly fewer tokens; under RazorAttention the window of the unprotected heads shrinks instead (by one token for \method{}).
+A configuration that cannot meet the budget, such as RazorAttention when its protected heads alone exceed it, is reported as infeasible rather than squeezed.
+
+\paragraph{Tuning.}
+The tuning rule was fixed on 25 November 2026, before any competitor result existed.
+Each method with free hyperparameters is tuned once, at 15\% on validation books, by key-token NLL (ties within 0.005 nats broken by exact match on validation seeds of the deciding tasks), and the chosen setting is used for every budget, model and context length (\cref{tab:tuning}).
+StreamingLLM, KVzip, ResKV and the training-free compensations have no free hyperparameters or use the papers' fixed values.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Hyperparameter grids and selections (15\% budget, \mbox{Qwen3-0.6B-Base}, validation books).}
+\label{tab:tuning}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Method & Grid & Selected \\
+\midrule
+CAKE & $\tau_1\in\{0.2,1,2\}\times\tau_2\in\{0.4,1.5,3\}$ & $\tau_1=2$, $\tau_2=1.5$ \\
+SnapKV & observation window $\{16,32,64\}\times$ pooling kernel $\{5,7\}$ & 32, 7 \\
+RazorAttention & protected query heads $\{10,15,20\}\%$ & 10\% \\
+LightTransfer & scoring queries $\{32,64\}$ & 32 \\
+\bottomrule
+\end{tabular}
+% src: results/tuning/{cake,snapkv,razor,lighttransfer}.json; scripts/tune_competitors.py; docs/PLAN.md "Competitor fairness and tuning rule"; docs/paper_appendix_inputs.md
+\end{table}
+
+\paragraph{StreamingLLM.}
+Each head keeps the 4 initial tokens and the most recent ones.
+
+\paragraph{SnapKV.}
+As in the official code, the last 32 prompt queries vote for earlier tokens (fp32 softmax), the votes are average-pooled (kernel 7; the paper's default is 5), and each head keeps its top-voted tokens plus the observation window.
+With grouped-query attention, votes are summed over each KV head's query group.
+The budget is the same for every layer and head.
+
+\paragraph{CAKE.}
+The attention of the last 32 prompt queries sets each layer's budget in proportion to $H_l^{1/\tau_1}V_l^{1/\tau_2}$, where $H_l$ is its entropy (spatial dispersion) and $V_l$ its variance over queries (temporal shift); tokens are ranked by the mean plus 200 times the variance of the attention they receive, pooled with kernel 5.
+We compute the final allocation of CAKE's cascading schedule (its Theorem 1) from one extra exact pass over the prompt; with exact prefill this gives the same decisions as the online algorithm.
+
+\paragraph{RazorAttention.}
+Retrieval heads are identified as in the paper, on 2,500 random tokens repeated four times: the 9\% of query heads with the highest induction score and the 1\% with the highest echo score are protected (10\% in total, tuned; the paper's default is 15\%).
+A KV head is protected if any of its query heads is, the paper's rule for Llama-3; heads are re-identified for each model (on \mbox{Qwen3-0.6B}, 30 of 224 KV heads).
+Protected heads keep the whole prompt cache.
+The other heads keep 4 initial tokens, a recent window and one compensation token: the mean post-RoPE key and mean value of their discarded tokens, with logit bias $\log n$.
+The window is solved per example to meet the budget, where the paper uses $\max(4000, N/5)$ tokens.
+
+\paragraph{LightTransfer.}
+A layer's laziness is the attention mass that the last 32 prompt queries put on the 4 initial and 256 most recent tokens; the laziest layers, as few as meet the budget, keep only these tokens, and the others stay exact.
+We use the training-free variant, and choose the lazy layers from one exact pass over the prompt rather than a priority queue during prefill; with exact prefill the scores and ranking are the same.
+
+\paragraph{KVzip.}
+Tokens are scored by teacher-forced passes in which the model repeats the context, in chunks of 2,048 tokens; a token's score is the highest attention it receives from any query head in its group.
+One top-$k$ over all layers and heads allocates the budget, the paper's default, with no protected initial or recent tokens.
+The base models are used without a chat template.
+
+\paragraph{ResKV.}
+On top of SnapKV or CAKE, each head's budget is split between kept tokens and centroids of the discarded keys (k-means, 4 iterations).
+Each centroid stores a mean key, a mean value and a count, and shares the softmax with the kept tokens through the paper's gated logit ($\tau=0.25$, $\alpha=12$).
+The share of centroids per head (0--20\% of its budget) is chosen by the paper's validation proxy, using the 32 prompt positions just before the observation window.
+
+\paragraph{Training-free compensations.}
+The mean token is one compensation token over the discarded tokens (mean key, mean value, logit bias $\log n$), as in RazorAttention.
+The MomentKV-style variant also stores $M=\frac1n\sum_j k_j v_j^\top$ and corrects the mean value by a first-order expansion of the softmax around the mean score, $\hat o_\Eset=\bar v+\frac{1}{\sqrt d}\,(M-\bar k\,\bar v^\top)^\top q$, merged with the kept tokens by the first-order share.
+It is a moment summary in the spirit of MomentKV~\citep{momentkv}, not a full reimplementation of that method.
+
+\paragraph{LESS.}
+For the layer-local versus joint comparison we reimplement LESS~\citep{less} with its published kernels (rank 8, hidden size 512) on post-RoPE queries and keys, one query kernel per query head and one key kernel per KV head; its state costs 4 token-equivalents per head.
+The layer-local arm is fitted as published (squared error to each layer's attention output, Adam, 40 epochs); the joint arm uses our KL objective with the training schedule of the eighth registration (the same steps and learning-rate schedule as the layer-local arm), after its first run did not train.
+Results are in \cref{app:record}, test 29.
+
+Learned eviction policies (DuoAttention, Flux Attention) and layer-level recurrent memories (AHN, Turnout) are discussed in \cref{sec:related,app:related} but not compared.
+% src: docs/paper_appendix_inputs.md sections 0-2 (amtr/competitors.py, amtr/less.py); four baselines formerly listed here (DuoAttention, Flux Attention, AHN-style, Turnout-style) were never implemented
+
+\section{Speed and memory}
+\label{app:speed}
+
+We decode with a real compressed cache on \mbox{Qwen3-8B} in bf16 on one RTX PRO 6000 GPU, as registered before the measurement (OSF registration 5, Section 5).
+A batch is $B$ different validation books of the same length; each prompt is prefilled exactly and compressed on its own, its full cache is released right after compression, and the $B$ sequences then decode together.
+CAKE keeps different numbers of tokens per head and sequence, so its batched cache is padded to the largest count per head (12--22\% padding at $B\ge8$, counted in the cache column of our files).
+\method{}'s readout is compiled with \texttt{torch.compile} and CUDA graphs and skips heads that discard nothing, such as RazorAttention's protected heads; we wrote no custom kernel.
+Before any timing, every changed decoding path matched the simulated evaluation in fp32 on this GPU ($|\Delta\mathrm{NLL}|\le8\times10^{-6}$).
+\Cref{tab:speed} reports the median time per decoding step over 128 steps (after 8 warm-up steps), as the median of three separate runs, which agreed to within \prelim{0.6}\,ms; \cref{tab:speedmem} reports peak memory above the weights.
+For comparison, both include the equal-parameter LoRA adapter of \cref{sec:exp-mech}, applied only while decoding.
+
+\method{}'s cost per step falls with the batch size: it adds \prelim{2.6}--\prelim{3.2}\,ms to RazorAttention and \prelim{7.0}--\prelim{8.0}\,ms to CAKE at $B=1$, and \prelim{1.5}--\prelim{1.7}\,ms and \prelim{3.9}\,ms at $B=32$, under \prelim{1\%} and at most \prelim{3.1\%} of a step; the unmerged adapter costs about the same.
+At $B=1$ and 16K tokens, RazorAttention + \method{} is about as fast as full attention (\prelim{39.3} vs.\ \prelim{41.4}\,ms); at 32K it is \prelim{1.7}$\times$ faster.
+The larger gain is in throughput: full attention runs out of memory at $B=32$, so its best is at $B=8$ (\prelim{38} and \prelim{20} tokens/s at 16K and 32K), while RazorAttention + \method{} at $B=32$ generates \prelim{145} and \prelim{75} tokens/s, and CAKE + \method{} \prelim{251} and \prelim{137}.
+\method{}'s arithmetic is small: at most \prelim{142} million multiply--adds per token (\prelim{1.9\%} of the model's \prelim{7.6} billion), and a fifth less under RazorAttention, whose protected heads it skips.
+At 32K tokens, attention over the full cache alone costs \prelim{9.7} billion multiply--adds per token, and keeping a quarter of it saves about 50 times what \method{} adds; the remaining time at $B=1$ goes to many small operations per layer.
+Merging the adapter into the weights removes its decoding cost, but the prefill still needs the original weights, so the merged copy adds \prelim{2.8}\,GiB.
+With the full prompt cache released after compression, peak memory falls with the cache (\cref{tab:speedmem}); CAKE's allocation pass (an extra pass over the prompt in our implementation, \cref{app:baselines}) adds about \prelim{1.0} / \prelim{2.5}\,s of prefill at 16K / 32K tokens.
+An earlier single-run measurement at $B=1$ on the same GPU model at another provider, with an engine that kept the full prompt cache until the first decoding step, gave the same picture with somewhat larger overheads (\method{} \prelim{4}--\prelim{10}\,ms) and full attention \prelim{3.8}\,ms faster at 16K; an earlier unfused implementation added 10--17\,ms.
+
+\begin{table}[h]
+\centering
+\small
+\caption{\mbox{Qwen3-8B}: decoding time per step (ms; median of three runs) with $B$ sequences decoded together; throughput is $B$ divided by the step time. OOM: out of memory. The adapter is the equal-parameter LoRA control (rank 41), applied only while decoding.}
+\label{tab:speed}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{16K tokens} & \multicolumn{3}{c}{32K tokens} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & $B=1$ & $B=8$ & $B=32$ & $B=1$ & $B=8$ & $B=32$ \\
+\midrule
+Full attention & \prelim{41.4} & \prelim{212.0} & OOM & \prelim{67.8} & \prelim{409.8} & OOM \\
+\midrule
+RazorAttention (25\%) & \prelim{36.6} & \prelim{71.7} & \prelim{219.7} & \prelim{37.6} & \prelim{122.1} & \prelim{422.9} \\
+\quad + \method{} & \prelim{39.3} & \prelim{73.4} & \prelim{221.4} & \prelim{40.8} & \prelim{123.7} & \prelim{424.5} \\
+\quad + adapter & \prelim{38.3} & \prelim{73.9} & \prelim{221.6} & \prelim{40.2} & \prelim{124.2} & \prelim{424.7} \\
+\quad + adapter, merged & \prelim{31.9} & \prelim{69.9} & \prelim{217.7} & \prelim{35.2} & \prelim{120.3} & \prelim{421.2} \\
+\midrule
+CAKE (10\%) & \prelim{25.2} & \prelim{43.1} & \prelim{123.8} & \prelim{26.0} & \prelim{68.6} & \prelim{229.9} \\
+\quad + \method{} & \prelim{33.2} & \prelim{46.6} & \prelim{127.7} & \prelim{33.0} & \prelim{72.1} & \prelim{233.8} \\
+\bottomrule
+\end{tabular}
+% src: results/speed/speed_batch_Qwen3-8B-Base_L{16384,32768}.json (OSF registration 5 Section 5; commit a0c0fb8; Vast.ai RTX PRO 6000 Blackwell Server Edition, driver 580.196.07, CUDA 13.0, torch 2.14.0+cu130; medians of 3 runs recomputed from runs[]); parity: results/speed/batch_parity_Qwen3-8B-Base_L16384.json (parity_ok, worst |dNLL| 7.5e-6); full OOM at prefill for B=32
+% MACs (macs_per_token in results/speed/speed_mem2_*.json): dense 7.568e9; CalKV readout 1.424e8 over all 288 KV heads (Razor: 229 of 288); attention 294,912 per kept token -> 9.66e9 at 32,768 tokens; 25% kept saves 7.25e9 = 51x CalKV
+% Earlier measurements (superseded): results/speed/speed_mem2_Qwen3-8B-Base_L{16384,32768}.json (Modal, single run, B=1), results/speed/speed_mem_Qwen3-8B-Base_L{16384,32768}_packed.json (unfused)
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\caption{\mbox{Qwen3-8B}: peak memory above the weights (GiB) during prefill, compression and decoding.}
+\label{tab:speedmem}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{16K tokens} & \multicolumn{2}{c}{32K tokens} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & $B=1$ & $B=32$ & $B=1$ & $B=32$ \\
+\midrule
+Full attention & \prelim{3.6} & OOM & \prelim{7.5} & OOM \\
+\midrule
+RazorAttention (25\%) & \prelim{2.1} & \prelim{24.7} & \prelim{4.3} & \prelim{50.3} \\
+\quad + \method{} & \prelim{2.1} & \prelim{24.7} & \prelim{4.3} & \prelim{50.3} \\
+\quad + adapter, merged & \prelim{4.9} & \prelim{27.5} & \prelim{7.1} & \prelim{53.1} \\
+\midrule
+CAKE (10\%) & \prelim{1.7} & \prelim{11.6} & \prelim{3.6} & \prelim{24.2} \\
+\quad + \method{} & \prelim{1.7} & \prelim{11.6} & \prelim{3.6} & \prelim{24.2} \\
+\bottomrule
+\end{tabular}
+% src: as Table speed (peak_above_weights_gb, GiB, median over runs); the unmerged adapter equals RazorAttention + CalKV to 0.01 GiB
+\end{table}
+
+\section{Memory accounting}
+\label{app:memory}
+
+\paragraph{Per request.}
+\mbox{Qwen3-0.6B} and \mbox{Qwen3-8B} both have 8 KV heads of dimension 128 per layer, so one token's keys and values take 4\,KiB per layer in bf16.
+A compressed KV head stores its kept tokens plus, for \method{}, the count, mean key and mean value of its discarded tokens: about one token-equivalent.
+The recurrent-state variant stores a bf16 $128\times128$ state as well, 64 token-equivalents, or 65 with the statistics.
+Budgets in the paper include these costs.
+
+\paragraph{Fixed weights.}
+The networks $f$ and $g$ have 1,024,856 (\mbox{Qwen3-0.6B}) and 1,092,456 (\mbox{Qwen3-8B}) parameters per layer (2.0--2.2\,MB in bf16), shared by all requests; $g$ accounts for 957,256 of them.
+For one 7,168-token prompt, a layer's full cache is 28\,MiB; at 15\% of it, the cache shrinks to 4.2\,MiB, saving 23.8\,MiB.
+At batch size 1, the weights are therefore about 9\% of the memory saved, or about half the size of the compressed cache itself.
+The share falls with the number of requests served together and with context length: at 128K tokens, one layer's full cache is 512\,MiB, and the weights are below 0.5\% of the savings.
+% src: parameter files results/phase2/params/v2nostate_razor15_L*_B3.pt (4.10 MB fp32, 0.6B) and results/modal8b/vol/params/8b_calkv25_L*_B3.pt (4.37 MB fp32, 8B); KV per token per layer = 2 x 8 x 128 x 2 bytes = 4 KiB
+A contribution network of width 32 instead of 233 (\prelim{199{,}952} instead of \prelim{1{,}024{,}856} parameters per layer on \mbox{Qwen3-0.6B}) keeps \prelim{88\%} of \method{}'s gain (CI [\prelim{84}, \prelim{92}]; RazorAttention at 15\%, validation, registration 2), so most of the benefit survives at a fifth of the size.
+% src: results/v2/reg2_w32_report.json (key NLL 1.4637, share 0.880 [0.835, 0.921]; variant - CalKV +0.109 [0.067, 0.164]); commit 409651a

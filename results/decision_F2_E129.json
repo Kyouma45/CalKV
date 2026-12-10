@@ -1,0 +1,103 @@
+{
+ "config": {
+  "model": "Qwen3-0.6B-Base",
+  "L": 8192,
+  "single": "f2_fold_B3joint_W320_L8192:129",
+  "out": "results/decision_F2_E129.json",
+  "full": "",
+  "drop_prefix": "gate_drop_x",
+  "key_task": "pg19",
+  "drop_name": ""
+ },
+ "sources": {
+  "full": "results/eval/Qwen3-0.6B-Base_gate_full_L8192.json",
+  "drop_x0": "results/eval/Qwen3-0.6B-Base_gate_drop_x0_L8192.json",
+  "drop": "results/eval/Qwen3-0.6B-Base_gate_drop_x129_L8192.json",
+  "fold": "results/eval/Qwen3-0.6B-Base_f2_fold_B3joint_W320_L8192.json"
+ },
+ "tasks": {
+  "niah_single": {
+   "full_em": 1.0,
+   "drop_x0_em": 1.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "deciding": false
+  },
+  "niah_multikey": {
+   "full_em": 1.0,
+   "drop_x0_em": 1.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "deciding": false
+  },
+  "niah_multivalue": {
+   "full_em": 0.8,
+   "drop_x0_em": 0.75,
+   "ci95": [
+    -0.0125,
+    0.1125
+   ],
+   "deciding": false
+  },
+  "vartrack": {
+   "full_em": 0.4,
+   "drop_x0_em": 0.1125,
+   "ci95": [
+    0.175,
+    0.4
+   ],
+   "deciding": false
+  },
+  "cwe": {
+   "full_em": 0.08333333333333333,
+   "drop_x0_em": 0.06666666666666667,
+   "ci95": [
+    -0.05,
+    0.08333333333333333
+   ],
+   "deciding": false
+  },
+  "multiturn": {
+   "full_em": 0.9875,
+   "drop_x0_em": 0.9125,
+   "ci95": [
+    0.025,
+    0.1375
+   ],
+   "deciding": true
+  }
+ },
+ "deciding_tasks": [
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "em_gain": 0.050000000000000044,
+ "em_ci95": [
+  -0.0125,
+  0.125
+ ],
+ "key_nll_gain": 0.14880608916282653,
+ "key_ci95": [
+  0.018281859531998637,
+  0.254721948429942
+ ],
+ "decision": "pass",
+ "procedure": "docs/PLAN.md Phase 0 rules, applied per Phase 2b (single val-selected deciding configuration)",
+ "role": "secondary (not deciding; PLAN.md Phase 2b F2)",
+ "learning_curve_plateau": {
+  "val_kl_175": 0.03586724307388067,
+  "val_kl_last": 0.035853111650794744,
+  "last_step": 199,
+  "rel_change": -0.0003939924531366834,
+  "plateaued": true
+ },
+ "budget_check_kv_tokens": {
+  "gate_drop_x129_L8192": 1280240.0,
+  "f2_fold_B3joint_W320_L8192": 1280216.1875
+ },
+ "key_tokens": "defined at W = 256 for both arms (--key_W 256; per-doc n_key asserted equal)"
+}

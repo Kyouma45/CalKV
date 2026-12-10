@@ -1,0 +1,17 @@
+{
+ "what": "CAKE 15% evicted sets, pg19_val docs 0-1, first 64 decode queries, all layers/heads: |estimate - true LSE_E|",
+ "definitions": {
+  "true": "log-sum-exp of the scores over the evicted set E (exact)",
+  "E1": "log|E| + mean score s\u0304",
+  "E2": "E1 + \u00bd\u00b7scale\u00b2\u00b7q\u1d40 diag(\u03a3_k) q (diagonal key variance)",
+  "E3": "E1 + \u00bd\u00b7Var(\u03b4) with the exact per-query variance of the scores over E (= full key covariance)"
+ },
+ "E1_abs_err": 3.125434398651123,
+ "E1_signed_err": -3.125434398651123,
+ "E2_abs_err": 2.212385892868042,
+ "E3_abs_err": 1.0956354141235352,
+ "E3_signed_err": 1.0294575691223145,
+ "var_delta_mean": 8.309782981872559,
+ "var_delta_median": 6.233051300048828,
+ "note": "E2 signed error was not recorded. The earlier key 'e2_signed' held E3's signed error (labelling bug, fixed 2026-11-26)."
+}

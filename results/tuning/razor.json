@@ -1,0 +1,37 @@
+{
+ "configs": [
+  {
+   "config": {
+    "razor_frac": 0.1
+   },
+   "val_key_nll": 2.269256158007516,
+   "val_nll": 2.897529649734497,
+   "val_em": 0.675,
+   "measured_frac": 0.14999825613839285
+  },
+  {
+   "config": {
+    "razor_frac": 0.15
+   },
+   "infeasible": "razor: protected heads (46/224) alone exceed budget 0.150"
+  },
+  {
+   "config": {
+    "razor_frac": 0.2
+   },
+   "infeasible": "razor: protected heads (58/224) alone exceed budget 0.150"
+  }
+ ],
+ "rule": "PLAN.md \u00a73: VAL only, budget 15%; min val key-NLL, ties (< 0.005 nats) by deciding EM, then grid order",
+ "budget_frac": 0.15,
+ "deciding_tasks": [
+  "multiturn"
+ ],
+ "val_data": {
+  "key_nll": "pg19_val, 20 books, seed 0",
+  "em": "validation seeds 1000-1019"
+ },
+ "selected": {
+  "razor_frac": 0.1
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "status": "FINAL",
+ "rule": "Pre-registered (PLAN, user decision 2026-11-27): Step 2b TEST. Razor (tuned, 10% query heads) + jointly calibrated bank (v2s2b_razor15) at 15% (sweep_v2razorbank_f15) vs tuned RazorAttention (sweep_razor_f15), fixed sweep spec. Deciding tasks by the ceiling / floor rule: full-attention test EM >= 0.8 (gate_full_L8192, same examples) and the plain-drop floor at this budget (StreamingLLM 15%, sweep_streaming_f15) below full with a bootstrap lower bound > 0; PG-19 key-NLL always decides. Pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain point >= -0.05) OR (EM gain lower bound > 0 AND key-NLL gain point >= -0.01). Paired bootstrap over documents / examples, 10k resamples.",
+ "ours": "sweep_v2razorbank_f15",
+ "ref": "sweep_razor_f15",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding": {
+  "key_nll_gain": 1.0779378548264504,
+  "key_ci95": [
+   0.8638384459167718,
+   1.3013876423612236
+  ],
+  "n_docs": 20,
+  "em_gain": 0.05,
+  "em_ci95": [
+   0.009375,
+   0.0875
+  ],
+  "pass": true,
+  "per_task_em": {
+   "niah_single": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multikey": {
+    "ours": 0.9,
+    "ref": 0.95
+   },
+   "niah_multivalue": {
+    "ours": 0.6875,
+    "ref": 0.6375
+   },
+   "vartrack": {
+    "ours": 0.1,
+    "ref": 0.0875
+   },
+   "cwe": {
+    "ours": 0.08333333333333333,
+    "ref": 0.08333333333333333
+   },
+   "multiturn": {
+    "ours": 0.9,
+    "ref": 0.7
+   }
+  }
+ },
+ "decision": "pass",
+ "reported_not_deciding": {
+  "cake_bank": {
+   "key_nll_gain": 1.2585052207112313,
+   "key_ci95": [
+    0.5646321357041597,
+    1.997247798033058
+   ],
+   "n_docs": 20,
+   "em_gain": 0.296875,
+   "em_ci95": [
+    0.225,
+    0.3719531249999989
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.85
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.55
+    },
+    "niah_multivalue": {
+     "ours": 0.6875,
+     "ref": 0.35
+    },
+    "vartrack": {
+     "ours": 0.1,
+     "ref": 0.2375
+    },
+    "cwe": {
+     "ours": 0.08333333333333333,
+     "ref": 0.05
+    },
+    "multiturn": {
+     "ours": 0.9,
+     "ref": 0.55
+    }
+   }
+  },
+  "cake": {
+   "key_nll_gain": 1.5669270113110543,
+   "key_ci95": [
+    0.8920744532719255,
+    2.2595947923511264
+   ],
+   "n_docs": 20,
+   "em_gain": 0.315625,
+   "em_ci95": [
+    0.25,
+    0.384375
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.8
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.65
+    },
+    "niah_multivalue": {
+     "ours": 0.6875,
+     "ref": 0.2875
+    },
+    "vartrack": {
+     "ours": 0.1,
+     "ref": 0.225
+    },
+    "cwe": {
+     "ours": 0.08333333333333333,
+     "ref": 0.05
+    },
+    "multiturn": {
+     "ours": 0.9,
+     "ref": 0.4875
+    }
+   }
+  }
+ },
+ "key_nll_gain": 1.0779378548264504,
+ "key_ci95": [
+  0.8638384459167718,
+  1.3013876423612236
+ ],
+ "em_gain": 0.05,
+ "em_ci95": [
+  0.009375,
+  0.0875
+ ],
+ "confirmed_by": {
+  "user": "direct confirmation in this session, 2026-11-28 (\"Confirm\")"
+ }
+}

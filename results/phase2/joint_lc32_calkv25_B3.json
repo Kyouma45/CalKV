@@ -1,0 +1,59 @@
+{
+ "config": {
+  "selector": "razor",
+  "arm": "nostate",
+  "hidden": 233,
+  "lora_rank": 100,
+  "const_books": 16,
+  "razor_heads": "results/eval/razor_heads_Qwen3-8B-Base_ind9.json",
+  "frac": 0.25,
+  "tag": "lc32_calkv25",
+  "L": 32768,
+  "cont": 1024,
+  "n_sink": 4,
+  "n_train_books": 128,
+  "n_val_books": 2,
+  "steps": 200,
+  "lr": 0.0003,
+  "kl_positions": 512,
+  "lm_chunk": 256,
+  "eval_every": 25,
+  "seed": 0,
+  "resume": true,
+  "max_steps_probe": 0,
+  "model": "Qwen/Qwen3-8B-Base",
+  "device": "cuda:0",
+  "torch": "2.14.0+cu130",
+  "P": 31744,
+  "bank_tokens": 1.0,
+  "selector_frac": 0.25
+ },
+ "curve": [
+  {
+   "step": 125,
+   "train_kl": 0.036465730518102646,
+   "val_kl": 0.034888011403381824,
+   "s": 2796.9
+  },
+  {
+   "step": 150,
+   "train_kl": 0.029086222872138023,
+   "val_kl": 0.03473415318876505,
+   "s": 5595.2
+  },
+  {
+   "step": 175,
+   "train_kl": 0.04553505405783653,
+   "val_kl": 0.034761833027005196,
+   "s": 8397.3
+  },
+  {
+   "step": 199,
+   "train_kl": 0.04415103793144226,
+   "val_kl": 0.03470957186073065,
+   "s": 11087.6
+  }
+ ],
+ "peak_device_gb": 49.41749286651611,
+ "seconds": 11087.6
+}

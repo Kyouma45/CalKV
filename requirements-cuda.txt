@@ -1,0 +1,18 @@
+# CUDA setup for AMTR-KV (Linux / WSL2 recommended; native Windows works on the pure-PyTorch path).
+# 1) Install PyTorch 2.14.0 built for CUDA 12.x from the PyTorch index first, e.g.:
+#      pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cu128
+#    (check https://pytorch.org/get-started/locally/ for the CUDA tags available for 2.14.0; any CUDA 12.x build
+#     supports the RTX 4060 / sm_89)
+# 2) Then:  pip install -r requirements-cuda.txt
+transformers==5.17.0
+tokenizers==0.23.2
+safetensors==0.8.0
+huggingface_hub==1.31.0
+datasets==5.0.1
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+pytest==9.1.1
+# Optional (Linux / WSL2 only; NOT required by AMTR-KV code, which is pure PyTorch):
+#   flash-linear-attention (fla)  — only for official AHN code / fused GDN kernels
+#   flash-attn                    — only for some official competitor code

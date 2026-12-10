@@ -1,0 +1,40 @@
+\section{Introduction}
+\label{sec:intro}
+
+With long inputs, the key--value (KV) cache becomes the main memory cost of serving a Transformer.
+\mbox{Qwen3-8B}~\citep{qwen3} stores 144\,KiB of keys and values per token, so a single 128K-token context needs about 18\,GiB: more than the model's weights, and every generated token must read all of it.
+Many methods therefore shrink the cache of a pretrained model without retraining it.
+
+Most of them keep some past tokens and discard the rest.
+StreamingLLM keeps the first few tokens and a recent window~\citep{streamingllm}.
+SnapKV and CAKE keep the tokens that the most recent queries attend to~\citep{snapkv,cake}.
+RazorAttention keeps the full cache only in a few ``retrieval heads''~\citep{razorattention}.
+Because discarded tokens can still matter, many methods also add a \emph{compensation} for them.
+RazorAttention adds one token that holds the mean key and value of the discarded tokens, ResKV adds centroids~\citep{reskv}, MomentKV adds moment statistics~\citep{momentkv}, and other methods learn a memory of the discarded tokens on a frozen model~\citep{less,indexmem,residualmass}.
+The gains are modest, and \citet{gatingevict} find that enlarging a learned memory of the discarded tokens barely helps.
+This paper asks what a compensation actually has to repair.
+
+\paragraph{Training-free statistics are wrong, and fitting their corrections layer by layer does not help.}
+Exact attention is a weighted average of attention over the kept and the discarded tokens (\cref{prop:decomp}); on \mbox{Qwen3-0.6B}, the usual estimates of the discarded tokens' \emph{share} of the attention and of their output, their \emph{contribution}, are far off (\cref{sec:analysis}).
+Learned corrections of these statistics, trained to reproduce each layer's attention output, look accurate layer by layer but give no gain for the model as a whole.
+Trained jointly, with all compressed layers updated together to match the full model's next-token predictions, they work.
+
+\paragraph{Joint calibration barely uses the discarded content.}
+With controls registered in advance, we then ask what the jointly calibrated correction uses. Given another document's statistics, it keeps 92\% of its gain on \mbox{Qwen3-0.6B} and 82\% on \mbox{Qwen3-8B}; given fixed average statistics, 91\% and 84\%; and a LoRA adapter of the same size that sees no statistics at all matches it on both models.
+The document's own statistics add a small but significant part (0.05--0.07 nats).
+Most of what calibration repairs thus does not come from the discarded content.
+Nor is it a fixed shift: a registered direct measurement finds its effect on the hidden states mostly specific to each document.
+This explains why a recurrent state that stores 65 times more does no better.
+
+\paragraph{A cheap repair that applies broadly.}
+\method{} corrects the discarded tokens' mean key and value with two small networks; per request it stores about one cached token per KV head, and at initialization it is exactly RazorAttention's compensation token.
+On \mbox{Qwen3-8B}, without re-tuning, it lowers RazorAttention's loss on tokens that depend on long context by 0.26 nats at 25\% of the cache, by the same amount on a fresh held-out set registered before it ran and by 0.32 nats at 32K tokens, and adds 1.2--1.8 points on RULER for RazorAttention and CAKE; it also improves KVzip, the strongest selector we tested, and transfers to \mbox{Llama-3.1-8B} (\cref{sec:exp-scale}).
+On \mbox{Qwen3-0.6B}, our development model, the gains are larger (\cref{sec:exp-main}).
+All decision rules were fixed before the corresponding results existed, and failed tests are reported (\cref{app:record}).
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item Evidence that our learned compensations work only when calibrated jointly: layer-by-layer fitting fails for two different compensations, and joint calibration makes both work, across seeds and out of domain, and also improves a published one, LESS (\cref{sec:analysis,sec:exp-joint}).
+  \item Controls, registered in advance, showing that what joint calibration repairs depends little on the discarded content, which explains why larger memories of the discarded tokens do not help, though it is not a fixed shift (\cref{sec:exp-mech}).
+  \item \method{}, a cheap compensation that can be added to existing eviction methods, tested under pre-registered decision rules on three eviction methods and two model families, at budgets from 5\% to 50\% of the cache, at 8K to 32K tokens, and on RULER and LongBench (\cref{sec:method,sec:exp-main,sec:exp-shift,sec:exp-scale}).
+\end{itemize}

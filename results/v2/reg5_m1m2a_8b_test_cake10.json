@@ -1,0 +1,95 @@
+{
+ "status": "REPORTED (registration 5 \u00a72, filed zcb89; cake10_8b, TEST)",
+ "base": "8b_cake_f10",
+ "calkv": "8b_cakecalkv_f10",
+ "parity_own_vs_original": {
+  "max_abs_dkey": 0.0,
+  "n_key_identical": true,
+  "em_rows_identical": {
+   "niah_single": true,
+   "niah_multikey": true,
+   "niah_multivalue": true,
+   "vartrack": true,
+   "cwe": true,
+   "multiturn": true
+  }
+ },
+ "n_docs": 20,
+ "key_nll": {
+  "base": 2.6143077939748762,
+  "own": 2.401822191476822,
+  "shuffle": 2.4395920634269714,
+  "const": 2.429942837357521
+ },
+ "calkv_gain": [
+  0.2124856024980545,
+  0.12614309176802635,
+  0.31589712262153624
+ ],
+ "variants": {
+  "M1_shuffled": {
+   "share_of_calkv_gain": [
+    0.8222473828527024,
+    0.703575874682948,
+    0.9639498097645899
+   ],
+   "variant_minus_own": [
+    0.03776987195014954,
+    0.005453454703092575,
+    0.07541322350502014
+   ],
+   "reading": "B (distribution-shift repair)"
+  },
+  "M2a_constant": {
+   "share_of_calkv_gain": [
+    0.867658582275208,
+    0.7859010592276056,
+    0.9765553060852896
+   ],
+   "variant_minus_own": [
+    0.02812064588069916,
+    0.0033757203072309495,
+    0.05809730507433413
+   ],
+   "reading": "B (distribution-shift repair)"
+  }
+ },
+ "em": {
+  "niah_single": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  },
+  "niah_multikey": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  },
+  "niah_multivalue": {
+   "base": 0.7625,
+   "own": 0.875,
+   "shuffle": 0.85,
+   "const": 0.8375
+  },
+  "vartrack": {
+   "base": 0.0875,
+   "own": 0.15,
+   "shuffle": 0.1375,
+   "const": 0.1375
+  },
+  "cwe": {
+   "base": 0.18333333333333332,
+   "own": 0.2,
+   "shuffle": 0.16666666666666666,
+   "const": 0.18333333333333332
+  },
+  "multiturn": {
+   "base": 0.9375,
+   "own": 0.925,
+   "shuffle": 0.925,
+   "const": 0.925
+  }
+ }
+}

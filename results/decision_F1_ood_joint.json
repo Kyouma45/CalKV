@@ -1,0 +1,39 @@
+{
+ "config": {
+  "model": "Qwen3-0.6B-Base",
+  "L": 8192,
+  "single": "f1ood_fold_B3joint_bf16_L8192:65",
+  "out": "results/decision_F1_ood_joint.json",
+  "full": "",
+  "drop_prefix": "gate_drop_x",
+  "key_task": "ood_wiki",
+  "drop_name": "f1ood_drop_x65_L8192"
+ },
+ "sources": {
+  "fold": "results/eval/Qwen3-0.6B-Base_f1ood_fold_B3joint_bf16_L8192.json",
+  "drop": "results/eval/Qwen3-0.6B-Base_f1ood_drop_x65_L8192.json"
+ },
+ "role": "secondary (not deciding)",
+ "n_docs": 21,
+ "nll_key_gain": 0.14419013545626685,
+ "nll_key_ci95": [
+  0.07489661567267918,
+  0.21003598088309877
+ ],
+ "nll_key_fold": 1.427128295103709,
+ "nll_key_drop": 1.5713184305599757,
+ "nll_gain": 0.008803515207199823,
+ "nll_ci95": [
+  0.00490769502662477,
+  0.012959378248169309
+ ],
+ "nll_fold": 2.294862769898914,
+ "nll_drop": 2.303666285106114,
+ "nll_far_gain": 0.05598511298497518,
+ "nll_far_ci95": [
+  0.04224137912193934,
+  0.06995980122259685
+ ],
+ "nll_far_fold": 1.8172610458873568,
+ "nll_far_drop": 1.873246158872332
+}

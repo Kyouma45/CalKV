@@ -1,0 +1,109 @@
+{
+ "status": "FINAL",
+ "rule": "Pre-registered TEST decision: sweep_v2razornostate_f15 vs sweep_razor_f15, fixed sweep spec. Deciding tasks by the ceiling / floor rule (full-attention test EM >= 0.8 on gate_full_L8192; floor StreamingLLM 15% below full with bootstrap lower bound > 0); PG-19 key-NLL always decides. Pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain >= -0.05) OR (EM gain lower bound > 0 AND key-NLL gain >= -0.01). Paired bootstrap over documents / examples, 10k resamples.",
+ "ours": "sweep_v2razornostate_f15",
+ "ref": "sweep_razor_f15",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding": {
+  "key_nll_gain": 1.0367408469319344,
+  "key_ci95": [
+   0.8329771212488413,
+   1.2410831114649772
+  ],
+  "n_docs": 20,
+  "em_gain": 0.05625,
+  "em_ci95": [
+   0.015625,
+   0.090625
+  ],
+  "pass": true,
+  "per_task_em": {
+   "niah_single": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multikey": {
+    "ours": 0.9,
+    "ref": 0.95
+   },
+   "niah_multivalue": {
+    "ours": 0.7,
+    "ref": 0.6375
+   },
+   "vartrack": {
+    "ours": 0.1125,
+    "ref": 0.0875
+   },
+   "cwe": {
+    "ours": 0.09999999999999999,
+    "ref": 0.08333333333333333
+   },
+   "multiturn": {
+    "ours": 0.9125,
+    "ref": 0.7
+   }
+  }
+ },
+ "decision": "pass",
+ "key_nll_gain": 1.0367408469319344,
+ "key_ci95": [
+  0.8329771212488413,
+  1.2410831114649772
+ ],
+ "em_gain": 0.05625,
+ "em_ci95": [
+  0.015625,
+  0.090625
+ ],
+ "reported_not_deciding": {
+  "razor_bank": {
+   "key_nll_gain": -0.04119700789451599,
+   "key_ci95": [
+    -0.09784694738686085,
+    0.008896740227937697
+   ],
+   "n_docs": 20,
+   "em_gain": 0.00625,
+   "em_ci95": [
+    -0.009375,
+    0.025
+   ],
+   "pass": false,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 1.0
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.9
+    },
+    "niah_multivalue": {
+     "ours": 0.7,
+     "ref": 0.6875
+    },
+    "vartrack": {
+     "ours": 0.1125,
+     "ref": 0.1
+    },
+    "cwe": {
+     "ours": 0.09999999999999999,
+     "ref": 0.08333333333333333
+    },
+    "multiturn": {
+     "ours": 0.9125,
+     "ref": 0.9
+    }
+   }
+  }
+ },
+ "confirmed_by": {
+  "user": "direct confirmation in this session, 2026-11-28 (\"Confirm\")"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "status": "REPORTED (seed replicates; not re-deciding)",
+ "ref": "8b_razor_f25",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn"
+ ],
+ "seeds": {
+  "8b_calkv_f25": {
+   "key_nll": 1.1034012652933598,
+   "key_nll_gain": 0.25588721260428426,
+   "key_ci95": [
+    0.1960329407826066,
+    0.3155236200988292
+   ],
+   "em_gain": 0.0,
+   "em_ci95": [
+    0.0,
+    0.0
+   ],
+   "per_task_em": {
+    "niah_single": 1.0,
+    "niah_multikey": 1.0,
+    "niah_multivalue": 0.8875,
+    "vartrack": 0.0875,
+    "cwe": 0.3,
+    "multiturn": 1.0
+   }
+  },
+  "8b_calkv_s2_f25": {
+   "key_nll": 1.0714044079184533,
+   "key_nll_gain": 0.2878840699791908,
+   "key_ci95": [
+    0.21622774630784988,
+    0.36174039401113983
+   ],
+   "em_gain": 0.0,
+   "em_ci95": [
+    0.0,
+    0.0
+   ],
+   "per_task_em": {
+    "niah_single": 1.0,
+    "niah_multikey": 1.0,
+    "niah_multivalue": 0.8875,
+    "vartrack": 0.0875,
+    "cwe": 0.31666666666666665,
+    "multiturn": 1.0
+   }
+  },
+  "8b_calkv_s3_f25": {
+   "key_nll": 1.064567357301712,
+   "key_nll_gain": 0.29472112059593203,
+   "key_ci95": [
+    0.2219644608348608,
+    0.36703218922019
+   ],
+   "em_gain": 0.003125,
+   "em_ci95": [
+    0.0,
+    0.009375
+   ],
+   "per_task_em": {
+    "niah_single": 1.0,
+    "niah_multikey": 1.0,
+    "niah_multivalue": 0.9,
+    "vartrack": 0.1,
+    "cwe": 0.3,
+    "multiturn": 1.0
+   }
+  }
+ },
+ "key_nll_gain_mean": 0.27949746772646905,
+ "key_nll_gain_spread": [
+  0.25588721260428426,
+  0.29472112059593203
+ ],
+ "key_nll_gain_sd": 0.020730880962587177
+}

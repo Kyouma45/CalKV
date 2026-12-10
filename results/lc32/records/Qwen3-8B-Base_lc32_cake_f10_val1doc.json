@@ -1,0 +1,64 @@
+{
+ "config": {
+  "method": "cake",
+  "tasks": "pg19_val",
+  "n": 1,
+  "n_docs": 1,
+  "L": 32768,
+  "W": 2048,
+  "key_W": 2048,
+  "n_sink": 4,
+  "layers": "",
+  "heads": "",
+  "extra": 0,
+  "variant": "B5",
+  "params_tag": "lc16k",
+  "bank_bytes": 4,
+  "budget": 0,
+  "obs": 0,
+  "ratio": 0.5,
+  "frac": 0.1,
+  "kernel": 5,
+  "tau1": 2.0,
+  "tau2": 1.5,
+  "comp": "",
+  "plugin": "",
+  "adapt_tag": "",
+  "razor_frac": 0.15,
+  "g2_arm": "",
+  "g2_m": 64,
+  "seed": 0,
+  "name": "lc32_cake_f10_val1doc",
+  "model": "Qwen/Qwen3-8B-Base",
+  "device": "cuda:0",
+  "torch": "2.14.0+cu130",
+  "dtype": "torch.bfloat16",
+  "threads": 4
+ },
+ "tasks": {
+  "pg19_val": {
+   "mean": {
+    "nll": 2.158720016479492,
+    "nll_key": 4.1099677085876465,
+    "nll_far": 2.6108462810516357
+   },
+   "rows": [
+    {
+     "nll": 2.158720016479492,
+     "nll_key": 4.1099677085876465,
+     "n_key": 6,
+     "nll_far": 2.6108462810516357,
+     "n_far": 114
+    }
+   ],
+   "n": 1
+  }
+ },
+ "kv": {
+  "tokens": 914104.0,
+  "full": 9142272,
+  "fraction": 0.0999865241375448,
+  "n_forwards": 1
+ },
+ "seconds": 28.6
+}

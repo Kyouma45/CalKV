@@ -1,0 +1,146 @@
+{
+ "decision": "kill",
+ "scope": "kill at W = 256 / N/W = 32 (8K PG-19) / Qwen3-0.6B-Base fp32 / six type-B layers 12,26,25,24,14,8 / layer-local adapters without end-to-end calibration (Stage 1b) / n = 20 per task / single seed",
+ "layer_granularity": "kill (6/6 variant-precision combos fail)",
+ "kv_head_granularity": "kill (val-selected B3 bf16, 48/48 heads folded; bit-identical to the layer-level B3 bf16 run)",
+ "deciding_tasks": [
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding_results": {
+  "B3_fp32": {
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": -0.095090252161026,
+   "key_ci95": [
+    -0.23384174481034276,
+    0.02407024390995502
+   ],
+   "pass": false,
+   "extra_tokens": 129
+  },
+  "B3_bf16": {
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": 0.006104901432991028,
+   "key_ci95": [
+    -0.10061525233089923,
+    0.0876135999709367
+   ],
+   "pass": false,
+   "extra_tokens": 65
+  },
+  "B5_M2_fp32": {
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0125,
+    0.1
+   ],
+   "key_nll_gain": -0.1845207244157791,
+   "key_ci95": [
+    -0.3135411521047353,
+    -0.06879269421100631
+   ],
+   "pass": false,
+   "extra_tokens": 257
+  },
+  "B5_M2_bf16": {
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": -0.08948102593421936,
+   "key_ci95": [
+    -0.21962023809552192,
+    0.020728343874216033
+   ],
+   "pass": false,
+   "extra_tokens": 129
+  },
+  "B5_fp32": {
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0125,
+    0.1
+   ],
+   "key_nll_gain": -0.3041855454444885,
+   "key_ci95": [
+    -0.4401571019738913,
+    -0.1705619093030691
+   ],
+   "pass": false,
+   "extra_tokens": 385
+  },
+  "B5_bf16": {
+   "em_gain": 0.0625,
+   "em_ci95": [
+    0.025,
+    0.1125
+   ],
+   "key_nll_gain": -0.16089135110378266,
+   "key_ci95": [
+    -0.28606833815574645,
+    -0.049842128828167916
+   ],
+   "pass": false,
+   "extra_tokens": 193
+  },
+  "heads_B3_bf16": {
+   "em_gain": 0.050000000000000044,
+   "em_ci95": [
+    0.0,
+    0.1125
+   ],
+   "key_nll_gain": 0.006104901432991028,
+   "key_ci95": [
+    -0.10084390051662923,
+    0.0876730478554964
+   ],
+   "pass": false,
+   "extra_tokens": 65
+  }
+ },
+ "notes": [
+  "Which tasks decide follows mechanically from the pre-registered ceiling/floor rule (full EM >= 0.8 AND plain drop clearly below full). With six of 28 layers compressed, retrieval in Qwen3-0.6B is redundant across layers: NIAH single / multi-key stay at EM 1.00 under plain drop, multi-value 0.80 -> 0.75, multi-turn 0.99 -> 0.91; VT drops 0.40 -> 0.11 but its full-attention ceiling is < 0.8 (secondary by rule). Key-token NLL moves 0.70 -> 1.85 nats. The gate is therefore decided mainly by LongPPL key-token NLL (always deciding), possibly plus multi-turn. This was flagged before any fold result existed (message to amtr-9b, 2026-11-24) and is not a change of procedure.",
+  "Layer-local r_own > 0 on all 48 gate KV heads (validation books) did not translate into an end-to-end gain over equal-byte drop on the deciding metrics.",
+  "Observed but not deciding: every bank variant improves multiturn EM by about +0.05 (B5 and B5_M2 fp32 with CI > 0) and far-token NLL, but loses on LongPPL key-token NLL, whose context tends to sit just past the window."
+ ],
+ "evidence": {
+  "files": [
+   "results/eval/Qwen3-0.6B-Base_gate_drop_x0_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_drop_x129_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_drop_x193_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_drop_x257_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_drop_x385_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_drop_x65_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_fold_B3_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_fold_B5_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_fold_B5_M2_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_full_L8192.json",
+   "results/eval/Qwen3-0.6B-Base_gate_heads_fold_B3_bf16_L8192.json",
+   "results/gate_decision_draft.json",
+   "results/eval/fallback_selection.json",
+   "results/eval/heads_lc8k_B3_bf16.json",
+   "results/phase2/layer_local_lc8k.json"
+  ],
+  "splits": {
+   "key_nll": "PG-19 test books 50-99",
+   "synthetic": "fixed seeds 0-19 (WikiText filler)",
+   "selection": "PG-19 validation books 0-49 (none used here)"
+  }
+ },
+ "procedure": "docs/PLAN.md Phase 0 (pre-registered 2026-11-24); results/eval/fallback_selection.json",
+ "confirmed_by": {
+  "user": "confirmed directly in the main session, 2026-11-24 (choice: confirm kill, run F1-F3)",
+  "amtr-9b": "confirmed the mechanical result"
+ },
+ "date": "2026-11-24",
+ "follow_up": "pre-registered in docs/PLAN.md Phase 2b (F1\u2013F3), 2026-11-24, before any follow-up result"
+}

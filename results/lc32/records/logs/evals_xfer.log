@@ -1,0 +1,22 @@
+
+### 23:18:18 /usr/local/bin/python -u scripts/eval_suite.py --method razor --razor_frac 0.1 --frac 0.25 --plugin nostate --params_tag 8b_calkv25 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_xfer8k_calkv_f25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   9%|▉         | 35/399 [00:00<00:01, 325.96it/s]Loading weights:  17%|█▋        | 69/399 [00:00<00:01, 310.88it/s]Loading weights:  25%|██▌       | 101/399 [00:00<00:01, 292.58it/s]Loading weights:  33%|███▎      | 131/399 [00:00<00:01, 264.56it/s]Loading weights:  40%|███▉      | 158/399 [00:00<00:00, 263.61it/s]Loading weights:  49%|████▉     | 195/399 [00:00<00:00, 289.98it/s]Loading weights:  57%|█████▋    | 228/399 [00:00<00:00, 292.92it/s]Loading weights:  65%|██████▍   | 258/399 [00:00<00:00, 281.20it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 401.56it/s]
+23:18:58 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.0046, "em_turn1": 1.0}
+23:19:22 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.0191, "em_turn1": 0.95}
+23:19:47 niah_multivalue  {"em": 0.875, "all_em": 0.55, "logp": -0.0873, "em_turn1": 1.0, "em_turn2": 0.85, "em_turn3": 0.7, "em_turn4": 0.95}
+23:20:11 vartrack         {"em": 0.1125, "all_em": 0.0, "logp": -0.8566, "em_turn1": 0.0, "em_turn2": 0.1, "em_turn3": 0.1, "em_turn4": 0.25}
+23:20:35 cwe              {"em": 0.3167, "all_em": 0.0, "logp": -3.229, "em_turn1": 0.05, "em_turn2": 0.9, "em_turn3": 0.0}
+23:21:01 multiturn        {"em": 0.9875, "all_em": 0.95, "logp": -0.0056, "em_turn1": 1.0, "em_turn2": 0.95, "em_turn3": 1.0, "em_turn4": 1.0}
+23:22:30 pg19             {"nll": 2.1947, "nll_key": 1.2824, "nll_far": 1.8375}
+### rc=0
+
+### 23:22:34 /usr/local/bin/python -u scripts/eval_suite.py --method cake --tau1 2 --tau2 1.5 --frac 0.10 --plugin nostate --params_tag 8b_cakecalkv10 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_xfer8k_cakecalkv_f10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 19372.89it/s]
+23:23:36 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.0063, "em_turn1": 1.0}
+23:24:23 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.0176, "em_turn1": 0.95}
+23:25:10 niah_multivalue  {"em": 0.8375, "all_em": 0.55, "logp": -0.0897, "em_turn1": 0.95, "em_turn2": 0.8, "em_turn3": 0.8, "em_turn4": 0.8}
+23:25:57 vartrack         {"em": 0.1, "all_em": 0.0, "logp": -0.8685, "em_turn1": 0.0, "em_turn2": 0.15, "em_turn3": 0.15, "em_turn4": 0.1}
+23:26:43 cwe              {"em": 0.1833, "all_em": 0.0, "logp": -3.9807, "em_turn1": 0.05, "em_turn2": 0.5, "em_turn3": 0.0}
+23:27:31 multiturn        {"em": 1.0, "all_em": 1.0, "logp": -0.0067, "em_turn1": 1.0, "em_turn2": 1.0, "em_turn3": 1.0, "em_turn4": 1.0}
+23:29:23 pg19             {"nll": 2.24, "nll_key": 2.9791, "nll_far": 1.9724}
+### rc=0

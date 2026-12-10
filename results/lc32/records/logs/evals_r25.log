@@ -1,0 +1,44 @@
+
+### 22:58:35 /usr/local/bin/python -u scripts/eval_suite.py --method razor --razor_frac 0.1 --frac 0.25 --plugin nostate --params_tag lc16_calkv25 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_calkv_f25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  10%|▉         | 39/399 [00:00<00:05, 68.56it/s]Loading weights:  20%|██        | 81/399 [00:00<00:02, 137.94it/s]Loading weights:  27%|██▋       | 108/399 [00:00<00:02, 125.82it/s]Loading weights:  32%|███▏      | 128/399 [00:01<00:02, 121.71it/s]Loading weights:  39%|███▉      | 155/399 [00:01<00:01, 138.01it/s]Loading weights:  46%|████▌     | 182/399 [00:01<00:01, 163.21it/s]Loading weights: 100%|██████████| 399/399 [00:01<00:00, 279.41it/s]
+22:59:49 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.0049, "em_turn1": 1.0}
+23:00:13 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.0197, "em_turn1": 0.95}
+23:00:37 niah_multivalue  {"em": 0.9, "all_em": 0.65, "logp": -0.0821, "em_turn1": 1.0, "em_turn2": 0.85, "em_turn3": 0.8, "em_turn4": 0.95}
+23:01:02 vartrack         {"em": 0.1375, "all_em": 0.0, "logp": -0.8526, "em_turn1": 0.0, "em_turn2": 0.1, "em_turn3": 0.1, "em_turn4": 0.35}
+23:01:26 cwe              {"em": 0.3, "all_em": 0.0, "logp": -3.3162, "em_turn1": 0.05, "em_turn2": 0.85, "em_turn3": 0.0}
+23:01:52 multiturn        {"em": 1.0, "all_em": 1.0, "logp": -0.0027, "em_turn1": 1.0, "em_turn2": 1.0, "em_turn3": 1.0, "em_turn4": 1.0}
+23:04:32 pg19             {"nll": 2.1928, "nll_key": 1.1978, "nll_far": 1.8322}
+### rc=0
+
+### 23:04:36 /usr/local/bin/python -u scripts/eval_suite.py --method razor --razor_frac 0.1 --frac 0.25 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_razor_f25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 12690.45it/s]
+23:05:22 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.0049, "em_turn1": 1.0}
+23:05:46 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.0193, "em_turn1": 0.95}
+23:06:11 niah_multivalue  {"em": 0.875, "all_em": 0.55, "logp": -0.1031, "em_turn1": 1.0, "em_turn2": 0.85, "em_turn3": 0.7, "em_turn4": 0.95}
+23:06:35 vartrack         {"em": 0.1, "all_em": 0.0, "logp": -0.8797, "em_turn1": 0.0, "em_turn2": 0.1, "em_turn3": 0.05, "em_turn4": 0.25}
+23:06:59 cwe              {"em": 0.3167, "all_em": 0.0, "logp": -3.2493, "em_turn1": 0.05, "em_turn2": 0.9, "em_turn3": 0.0}
+23:07:25 multiturn        {"em": 0.975, "all_em": 0.95, "logp": -0.01, "em_turn1": 1.0, "em_turn2": 0.95, "em_turn3": 0.95, "em_turn4": 1.0}
+23:08:55 pg19             {"nll": 2.2061, "nll_key": 1.5421, "nll_far": 1.8639}
+### rc=0
+
+### 23:09:02 /usr/local/bin/python -u scripts/eval_suite.py --method streaming --frac 0.25 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_streaming_f25
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 14293.63it/s]
+23:09:36 niah_single      {"em": 0.25, "all_em": 0.25, "logp": -1.7778, "em_turn1": 0.25}
+23:10:00 niah_multikey    {"em": 0.1, "all_em": 0.1, "logp": -2.1869, "em_turn1": 0.1}
+23:10:24 niah_multivalue  {"em": 0.1, "all_em": 0.0, "logp": -2.0766, "em_turn1": 0.0, "em_turn2": 0.0, "em_turn3": 0.05, "em_turn4": 0.35}
+23:10:47 vartrack         {"em": 0.0125, "all_em": 0.0, "logp": -4.4328, "em_turn1": 0.0, "em_turn2": 0.0, "em_turn3": 0.05, "em_turn4": 0.0}
+23:11:11 cwe              {"em": 0.3167, "all_em": 0.0, "logp": -3.192, "em_turn1": 0.05, "em_turn2": 0.9, "em_turn3": 0.0}
+23:11:36 multiturn        {"em": 0.175, "all_em": 0.0, "logp": -1.9548, "em_turn1": 0.2, "em_turn2": 0.2, "em_turn3": 0.15, "em_turn4": 0.15}
+23:13:07 pg19             {"nll": 2.2283, "nll_key": 2.6594, "nll_far": 2.0261}
+### rc=0
+
+### 23:13:14 /usr/local/bin/python -u scripts/eval_suite.py --method full --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_full
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 8075.78it/s]
+23:13:44 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.004, "em_turn1": 1.0}
+23:14:06 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.016, "em_turn1": 0.95}
+23:14:29 niah_multivalue  {"em": 0.9625, "all_em": 0.85, "logp": -0.044, "em_turn1": 1.0, "em_turn2": 1.0, "em_turn3": 0.95, "em_turn4": 0.9}
+23:14:52 vartrack         {"em": 0.3375, "all_em": 0.0, "logp": -0.7432, "em_turn1": 0.0, "em_turn2": 0.1, "em_turn3": 0.45, "em_turn4": 0.8}
+23:15:15 cwe              {"em": 0.3167, "all_em": 0.0, "logp": -3.3611, "em_turn1": 0.05, "em_turn2": 0.9, "em_turn3": 0.0}
+23:15:38 multiturn        {"em": 1.0, "all_em": 1.0, "logp": -0.0019, "em_turn1": 1.0, "em_turn2": 1.0, "em_turn3": 1.0, "em_turn4": 1.0}
+23:16:42 pg19             {"nll": 2.1605, "nll_key": 0.7119, "nll_far": 1.7822}
+### rc=0

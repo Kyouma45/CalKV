@@ -1,0 +1,77 @@
+{
+ "source": "parsed from /logs/calibrate_cake10.log; attempt 1 stopped by a local network drop at 23:39 IST; attempt 2 resumed from the last 25-step checkpoint (next_step 126)",
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.0514,
+   "val_kl": 0.0895,
+   "peak_gb": 22.8,
+   "s_in_attempt": 33,
+   "attempt": 1
+  },
+  {
+   "step": 25,
+   "train_kl": 0.0247,
+   "val_kl": 0.0703,
+   "peak_gb": 23.1,
+   "s_in_attempt": 303,
+   "attempt": 1
+  },
+  {
+   "step": 50,
+   "train_kl": 0.0527,
+   "val_kl": 0.0692,
+   "peak_gb": 23.1,
+   "s_in_attempt": 573,
+   "attempt": 1
+  },
+  {
+   "step": 75,
+   "train_kl": 0.0468,
+   "val_kl": 0.0689,
+   "peak_gb": 23.1,
+   "s_in_attempt": 843,
+   "attempt": 1
+  },
+  {
+   "step": 100,
+   "train_kl": 0.0499,
+   "val_kl": 0.0685,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1114,
+   "attempt": 1
+  },
+  {
+   "step": 125,
+   "train_kl": 0.0343,
+   "val_kl": 0.0683,
+   "peak_gb": 23.1,
+   "s_in_attempt": 1385,
+   "attempt": 1
+  },
+  {
+   "step": 150,
+   "train_kl": 0.0096,
+   "val_kl": 0.0682,
+   "peak_gb": 23.1,
+   "s_in_attempt": 289,
+   "attempt": 2
+  },
+  {
+   "step": 175,
+   "train_kl": 0.0772,
+   "val_kl": 0.068,
+   "peak_gb": 23.1,
+   "s_in_attempt": 560,
+   "attempt": 2
+  },
+  {
+   "step": 199,
+   "train_kl": 0.058,
+   "val_kl": 0.0678,
+   "peak_gb": 23.1,
+   "s_in_attempt": 821,
+   "attempt": 2
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+CalKV
+Copyright 2026 Satyam Rai
+
+The code in this repository (amtr/, scripts/, tests/, paper/figures/src/) is licensed under the
+Apache License, Version 2.0 (see LICENSE). The paper, result files, calibrated parameters,
+registrations and documentation are licensed under CC BY 4.0 (see LICENSE-CC-BY-4.0.md).

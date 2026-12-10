@@ -1,0 +1,79 @@
+{
+ "status": "FINAL (confirmed by the user directly in this session, 2026-12-03 ~13:30 IST)",
+ "rule": "registration 2 \u00a77 / registration 6 \u00a75: six-dataset average of F1 x 100, ours - comparator, paired bootstrap over examples within each dataset (10k, seed 0); non-inferior if lower 95% bound > -2; superior if > 0",
+ "ours": "q8i_lb_cake_calkv_f10",
+ "ref": "q8i_lb_cake_f10",
+ "avg": {
+  "ours": 42.04239932634715,
+  "ref": 41.609678791692694,
+  "full": 42.65214522528809
+ },
+ "per_dataset": {
+  "narrativeqa": {
+   "ours": 23.461553137390528,
+   "ref": 23.95111357695097,
+   "diff": -0.4895604395604397,
+   "n": 100,
+   "full": 23.836356908697862
+  },
+  "qasper": {
+   "ours": 43.82222555021669,
+   "ref": 41.97080750717094,
+   "diff": 1.8514180430457583,
+   "n": 100,
+   "full": 46.14415658214314
+  },
+  "multifieldqa_en": {
+   "ours": 55.720816941933926,
+   "ref": 54.94190689304804,
+   "diff": 0.7789100488858866,
+   "n": 100,
+   "full": 55.257812728165455
+  },
+  "hotpotqa": {
+   "ours": 57.66189261753778,
+   "ref": 57.66189261753778,
+   "diff": 0.0,
+   "n": 100,
+   "full": 59.164741620386785
+  },
+  "2wikimqa": {
+   "ours": 36.54365079365079,
+   "ref": 36.088095238095235,
+   "diff": 0.45555555555555555,
+   "n": 100,
+   "full": 36.61031746031746
+  },
+  "musique": {
+   "ours": 35.044256917353195,
+   "ref": 35.044256917353195,
+   "diff": 0.0,
+   "n": 100,
+   "full": 34.899486052017814
+  }
+ },
+ "diff": 0.4327205346544602,
+ "ci95": [
+  0.14805608280555538,
+  0.74946302045991
+ ],
+ "non_inferior": true,
+ "superior": true,
+ "excluded_infeasible": {
+  "narrativeqa": 0,
+  "qasper": 0,
+  "multifieldqa_en": 0,
+  "hotpotqa": 0,
+  "2wikimqa": 0,
+  "musique": 0
+ },
+ "avg_all_rows": {
+  "ours": 42.04239932634715,
+  "ref": 41.609678791692694,
+  "full": 42.65214522528809
+ },
+ "notes": [
+  "Infeasible examples (N/A, never squeezed; user decision 2026-12-03 ~02:00 IST, before any comparator ran): none. Razor + CalKV at 25%: Razor's window would fall under 64 tokens on these very short prompts; excluded from BOTH arms of the pair; the rule runs on the common feasible set (avg_all_rows reported).",
+  "Blinding disclosure (hand-off #3): while diagnosing the stop on 2026-12-03 ~01:36 IST, the laptop agent read the run log's tail, which contained score lines of OUR arms (RULER, LongBench Razor + CalKV) only; no comparator had run. Disclosed in handoff/vast_h3/RUN_FAILURE_longbench_infeasible.md; not used."
+ ]
+}

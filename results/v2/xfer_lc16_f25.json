@@ -1,0 +1,69 @@
+{
+ "status": "REPORTED (length transfer; not deciding)",
+ "xfer": "lc16_xfer8k_calkv_f25",
+ "deciding_tasks_from": "results/v2/decision_lc16_f25.json",
+ "key_nll": {
+  "lc16_xfer8k_calkv_f25": 1.2823628768324853,
+  "lc16_razor_f25": 1.5420512676239013,
+  "lc16_calkv_f25": 1.1977832645177842
+ },
+ "per_task_em": {
+  "lc16_xfer8k_calkv_f25": {
+   "niah_single": 1.0,
+   "niah_multikey": 0.95,
+   "niah_multivalue": 0.875,
+   "vartrack": 0.1125,
+   "cwe": 0.31666666666666665,
+   "multiturn": 0.9875
+  },
+  "lc16_razor_f25": {
+   "niah_single": 1.0,
+   "niah_multikey": 0.95,
+   "niah_multivalue": 0.875,
+   "vartrack": 0.1,
+   "cwe": 0.31666666666666665,
+   "multiturn": 0.975
+  },
+  "lc16_calkv_f25": {
+   "niah_single": 1.0,
+   "niah_multikey": 0.95,
+   "niah_multivalue": 0.9,
+   "vartrack": 0.1375,
+   "cwe": 0.3,
+   "multiturn": 1.0
+  }
+ },
+ "comparisons": {
+  "vs_baseline": {
+   "ref": "lc16_razor_f25",
+   "key_nll_gain": 0.25968839079141615,
+   "key_ci95": [
+    0.15472682535648347,
+    0.37437813375145196
+   ],
+   "n_docs": 20,
+   "em_gain": 0.003125,
+   "em_ci95": [
+    0.0,
+    0.009375
+   ],
+   "n_em": 20
+  },
+  "vs_calibrated_at_test_length": {
+   "ref": "lc16_calkv_f25",
+   "key_nll_gain": -0.08457961231470108,
+   "key_ci95": [
+    -0.12110439039766789,
+    -0.05311668463051321
+   ],
+   "n_docs": 20,
+   "em_gain": -0.009375,
+   "em_ci95": [
+    -0.025,
+    0.00625
+   ],
+   "n_em": 20
+  }
+ },
+ "retained_share_of_calibrated_gain": 0.7543204377066949
+}

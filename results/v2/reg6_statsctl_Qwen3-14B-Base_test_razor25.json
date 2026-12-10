@@ -1,0 +1,91 @@
+{
+ "status": "REPORTED (registration 6 \u00a76, OSF w6q72; Qwen3-14B-Base, Razor 25%, TEST)",
+ "base": "14b_razor_f25",
+ "calkv": null,
+ "parity_own_vs_original": "n/a (the own pass is CalKV's TEST arm)",
+ "n_docs": 19,
+ "key_nll": {
+  "base": 1.2454151322967129,
+  "own": 1.0108211856139333,
+  "shuffle": 1.0509525835514069,
+  "const": 1.069851097307707
+ },
+ "calkv_gain": [
+  0.23459394668277941,
+  0.12796046106438888,
+  0.3580360813360465
+ ],
+ "variants": {
+  "M1_shuffled": {
+   "share_of_calkv_gain": [
+    0.8289325086817366,
+    0.6644787462440408,
+    0.934919619627641
+   ],
+   "variant_minus_own": [
+    0.0401313979374735,
+    0.015310652946171009,
+    0.06733032959072212
+   ],
+   "reading": "B (distribution-shift repair)"
+  },
+  "M2a_constant": {
+   "share_of_calkv_gain": [
+    0.7483741054342093,
+    0.5886777608357108,
+    0.8616886692659776
+   ],
+   "variant_minus_own": [
+    0.05902991169377377,
+    0.03002895657953463,
+    0.09277411150304894
+   ],
+   "reading": "mixed"
+  }
+ },
+ "em": {
+  "niah_single": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  },
+  "niah_multikey": {
+   "base": 1.0,
+   "own": 1.0,
+   "shuffle": 1.0,
+   "const": 1.0
+  },
+  "niah_multivalue": {
+   "base": 0.8125,
+   "own": 0.8125,
+   "shuffle": 0.8,
+   "const": 0.8125
+  },
+  "vartrack": {
+   "base": 0.1875,
+   "own": 0.25,
+   "shuffle": 0.25,
+   "const": 0.225
+  },
+  "cwe": {
+   "base": 0.25,
+   "own": 0.25,
+   "shuffle": 0.25,
+   "const": 0.25
+  },
+  "multiturn": {
+   "base": 1.0,
+   "own": 0.9875,
+   "shuffle": 0.9875,
+   "const": 1.0
+  }
+ },
+ "content_share": [
+  0.17106749131826338,
+  0.06508038037235897,
+  0.3355212537559592
+ ],
+ "trend_bound_8b": 0.271,
+ "trend_reading": "not growing beyond 8B"
+}

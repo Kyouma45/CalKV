@@ -1,0 +1,89 @@
+{
+ "config": {
+  "selector": "cake",
+  "arm": "nostate",
+  "hidden": 233,
+  "lora_rank": 100,
+  "const_books": 16,
+  "razor_heads": "/vol/results/eval/razor_heads_Llama-3.1-8B_ind9.json",
+  "frac": 0.1,
+  "tag": "llama8b_cakecalkv10",
+  "L": 8192,
+  "cont": 1024,
+  "n_sink": 4,
+  "n_train_books": 128,
+  "n_val_books": 2,
+  "steps": 200,
+  "lr": 0.0003,
+  "kl_positions": 512,
+  "lm_chunk": 256,
+  "eval_every": 25,
+  "seed": 0,
+  "resume": true,
+  "max_steps_probe": 0,
+  "model": "meta-llama/Llama-3.1-8B",
+  "device": "cuda:0",
+  "torch": "2.14.0+cu130",
+  "P": 7168,
+  "bank_tokens": 1.0,
+  "selector_frac": 0.09986049107142858
+ },
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.040590161457657814,
+   "val_kl": 0.08422082662582397,
+   "s": 30.1
+  },
+  {
+   "step": 25,
+   "train_kl": 0.018149671144783497,
+   "val_kl": 0.07619457691907883,
+   "s": 269.6
+  },
+  {
+   "step": 50,
+   "train_kl": 0.03714018315076828,
+   "val_kl": 0.06561474967747927,
+   "s": 509.0
+  },
+  {
+   "step": 75,
+   "train_kl": 0.039937011897563934,
+   "val_kl": 0.06519961543381214,
+   "s": 748.6
+  },
+  {
+   "step": 100,
+   "train_kl": 0.01952628744766116,
+   "val_kl": 0.06099912617355585,
+   "s": 987.9
+  },
+  {
+   "step": 125,
+   "train_kl": 0.025504441931843758,
+   "val_kl": 0.06154201924800873,
+   "s": 1227.4
+  },
+  {
+   "step": 150,
+   "train_kl": 0.012945604510605335,
+   "val_kl": 0.06129578873515129,
+   "s": 1467.2
+  },
+  {
+   "step": 175,
+   "train_kl": 0.06421279534697533,
+   "val_kl": 0.061239857226610184,
+   "s": 1706.9
+  },
+  {
+   "step": 199,
+   "train_kl": 0.04965057410299778,
+   "val_kl": 0.06072529777884483,
+   "s": 1937.2
+  }
+ ],
+ "peak_device_gb": 22.320266246795654,
+ "seconds": 1937.4
+}

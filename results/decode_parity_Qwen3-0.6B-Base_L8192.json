@@ -1,0 +1,91 @@
+{
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "device": "cpu",
+ "dtype": "torch.float32",
+ "L": 8192,
+ "P": 7168,
+ "frac": 0.15,
+ "doc": 0,
+ "methods": {
+  "full": {
+   "nll_sim": 2.564610719680786,
+   "nll_dec": 2.5646109580993652,
+   "max_abs_dlogit": 0.00016927719116210938,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 1.0,
+   "kv_dec": {
+    "kept": 1605632,
+    "extra": 0,
+    "full": 1605632,
+    "fraction": 1.0
+   },
+   "s_sim": 27.2,
+   "s_dec": 64.1,
+   "dnll": 2.384185791015625e-07
+  },
+  "razor": {
+   "nll_sim": 2.65081787109375,
+   "nll_dec": 2.65081787109375,
+   "max_abs_dlogit": 0.0001697540283203125,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 0.14999825613839285,
+   "kv_dec": {
+    "kept": 240648,
+    "extra": 194,
+    "full": 1605632,
+    "fraction": 0.14999825613839285
+   },
+   "s_sim": 67.8,
+   "s_dec": 43.3,
+   "dnll": 0.0
+  },
+  "razor_calkv": {
+   "nll_sim": 2.6251578330993652,
+   "nll_dec": 2.6251583099365234,
+   "max_abs_dlogit": 0.0001342296600341797,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 0.14987743144132654,
+   "kv_dec": {
+    "kept": 240454,
+    "extra": 194,
+    "full": 1605632,
+    "fraction": 0.14987743144132654
+   },
+   "s_sim": 59.0,
+   "s_dec": 41.0,
+   "dnll": 4.76837158203125e-07
+  },
+  "cake": {
+   "nll_sim": 2.6245276927948,
+   "nll_dec": 2.624527931213379,
+   "max_abs_dlogit": 0.00011444091796875,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 0.14996711575255103,
+   "kv_dec": {
+    "kept": 240792,
+    "extra": 0,
+    "full": 1605632,
+    "fraction": 0.14996711575255103
+   },
+   "s_sim": 92.9,
+   "s_dec": 75.5,
+   "dnll": 2.384185791015625e-07
+  },
+  "cake_calkv": {
+   "nll_sim": 2.6111409664154053,
+   "nll_dec": 2.611140727996826,
+   "max_abs_dlogit": 0.00011873245239257812,
+   "argmax_agree": 1.0,
+   "kv_fraction_sim": 0.1499820631377551,
+   "kv_dec": {
+    "kept": 240592,
+    "extra": 224,
+    "full": 1605632,
+    "fraction": 0.1499820631377551
+   },
+   "s_sim": 88.3,
+   "s_dec": 88.0,
+   "dnll": -2.384185791015625e-07
+  }
+ }
+}

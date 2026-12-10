@@ -1,0 +1,62 @@
+{
+ "status": "REPORTED (registration 2 Section 4, OSF b5ewd; six-layer setting, VALIDATION)",
+ "files": {
+  "local": "v2r2_six_local_B3bf16",
+  "sequential": "v2r2_six_seq_B3bf16",
+  "joint": "v2r2_six_joint_B3bf16"
+ },
+ "n_docs": 18,
+ "key_nll": {
+  "local": 1.770745896630817,
+  "sequential": 1.7405004236433241,
+  "joint": 1.424221052063836
+ },
+ "sequential_minus_local": [
+  -0.030245472987492878,
+  -0.06583969816565513,
+  -0.0023181771238645114
+ ],
+ "sequential_minus_joint": [
+  0.3162793715794881,
+  0.17447235989901752,
+  0.5284621746175818
+ ],
+ "joint_minus_local": [
+  -0.346524844566981,
+  -0.5589005894958973,
+  -0.1949534640543991
+ ],
+ "note": "differences in key-token NLL: negative = lower (better) NLL for the first arm",
+ "em_syn_seed1": {
+  "niah_single": {
+   "local": 1.0,
+   "sequential": 1.0,
+   "joint": 1.0
+  },
+  "niah_multikey": {
+   "local": 1.0,
+   "sequential": 1.0,
+   "joint": 1.0
+  },
+  "niah_multivalue": {
+   "local": 0.7625,
+   "sequential": 0.7625,
+   "joint": 0.75
+  },
+  "vartrack": {
+   "local": 0.1125,
+   "sequential": 0.125,
+   "joint": 0.1375
+  },
+  "cwe": {
+   "local": 0.08333333333333333,
+   "sequential": 0.1,
+   "joint": 0.08333333333333333
+  },
+  "multiturn": {
+   "local": 0.9375,
+   "sequential": 0.9375,
+   "joint": 0.9125
+  }
+ }
+}

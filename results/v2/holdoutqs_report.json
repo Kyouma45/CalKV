@@ -1,0 +1,140 @@
+{
+ "status": "REPORTED (fresh-holdout specification, 2026-12-01 ~11:09 IST; not deciding)",
+ "budget": 0.15,
+ "seed": 9,
+ "n": 100,
+ "methods": {
+  "razornostate": {
+   "mtq_agnostic": {
+    "em": 0.795,
+    "em_turn1": 0.79,
+    "em_turn2": 0.71,
+    "em_turn3": 0.82,
+    "em_turn4": 0.86
+   },
+   "mtq": {
+    "em": 0.8075,
+    "em_turn1": 0.96,
+    "em_turn2": 0.68,
+    "em_turn3": 0.79,
+    "em_turn4": 0.8
+   },
+   "multiturn": {
+    "em": 0.81,
+    "em_turn1": 0.93,
+    "em_turn2": 0.7,
+    "em_turn3": 0.8,
+    "em_turn4": 0.81
+   }
+  },
+  "razor": {
+   "mtq_agnostic": {
+    "em": 0.44,
+    "em_turn1": 0.48,
+    "em_turn2": 0.43,
+    "em_turn3": 0.38,
+    "em_turn4": 0.47
+   },
+   "mtq": {
+    "em": 0.6275,
+    "em_turn1": 0.96,
+    "em_turn2": 0.53,
+    "em_turn3": 0.47,
+    "em_turn4": 0.55
+   },
+   "multiturn": {
+    "em": 0.68,
+    "em_turn1": 0.92,
+    "em_turn2": 0.58,
+    "em_turn3": 0.58,
+    "em_turn4": 0.64
+   }
+  },
+  "kvzip": {
+   "mtq_agnostic": {
+    "em": 0.2675,
+    "em_turn1": 0.24,
+    "em_turn2": 0.29,
+    "em_turn3": 0.17,
+    "em_turn4": 0.37
+   },
+   "mtq": {
+    "em": 0.575,
+    "em_turn1": 0.95,
+    "em_turn2": 0.38,
+    "em_turn3": 0.32,
+    "em_turn4": 0.65
+   },
+   "multiturn": {
+    "em": 0.6,
+    "em_turn1": 0.93,
+    "em_turn2": 0.46,
+    "em_turn3": 0.48,
+    "em_turn4": 0.53
+   }
+  }
+ },
+ "contrasts": {
+  "razornostate_vs_razor_mtq_agnostic": {
+   "ours": 0.795,
+   "ref": 0.44,
+   "gain": 0.355,
+   "ci95": [
+    0.305,
+    0.405
+   ],
+   "n": 100
+  },
+  "razornostate_vs_razor_mtq": {
+   "ours": 0.8075,
+   "ref": 0.6275,
+   "gain": 0.18,
+   "ci95": [
+    0.1375,
+    0.2225
+   ],
+   "n": 100
+  },
+  "razornostate_vs_razor_multiturn": {
+   "ours": 0.81,
+   "ref": 0.68,
+   "gain": 0.13,
+   "ci95": [
+    0.095,
+    0.165
+   ],
+   "n": 100
+  },
+  "razornostate_vs_kvzip_mtq_agnostic": {
+   "ours": 0.795,
+   "ref": 0.2675,
+   "gain": 0.5275,
+   "ci95": [
+    0.4725,
+    0.5825
+   ],
+   "n": 100
+  },
+  "razornostate_vs_kvzip_mtq": {
+   "ours": 0.8075,
+   "ref": 0.575,
+   "gain": 0.2325,
+   "ci95": [
+    0.18,
+    0.285
+   ],
+   "n": 100
+  },
+  "razornostate_vs_kvzip_multiturn": {
+   "ours": 0.81,
+   "ref": 0.6,
+   "gain": 0.21,
+   "ci95": [
+    0.16493750000000007,
+    0.2575
+   ],
+   "n": 100
+  }
+ },
+ "missing": []
+}

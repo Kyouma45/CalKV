@@ -1,0 +1,18 @@
+
+\section*{Impact Statement}
+This work aims to reduce the memory needed to serve long inputs with pretrained language models.
+Lower memory can reduce the hardware cost and energy of inference, and can make long-context models usable on smaller devices.
+Compression also changes model behaviour in ways that aggregate metrics can hide.
+In our experiments, compressed models lose some exact recall of discarded content even when their language-modelling loss improves (\cref{sec:exp-scale}).
+Applications that rely on exact recall should measure it directly.
+Beyond this, we see no societal consequences specific to this work beyond those of language models in general.
+
+\section*{AI Disclosure Statement}
+Generative AI tools were used in this research.
+AI coding agents (Claude, Anthropic) were used to write experiment code, run the experiments under \theauthorsposs{} direction, search the literature and draft the text, which \theauthors{} reviewed and revised.
+We guarded against errors in AI-produced results in five ways.
+First, the decision rule for every test was written down and confirmed by \theauthors{} before the test's results existed (\cref{app:record}).
+Second, every number in the paper is produced by code and stored in a result file, and the paper's source names the file for each number.
+Third, for each test, our method's result was committed to version control before the competing methods' results were read.
+Fourth, every result was checked against its result files by a separate agent session that did not run the experiments, and selected evaluations were repeated on a second device, with identical results to four decimals.
+Fifth, failed tests, deviations from plan and operational incidents are reported in \cref{app:record}.

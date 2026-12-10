@@ -1,0 +1,139 @@
+{
+ "source": "calibrate_cake10.log + joint_lc16_cakecalkv10_B3.json",
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.0463,
+   "val_kl": 0.0666,
+   "peak_gb": 30.3,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 25,
+   "train_kl": 0.0305,
+   "val_kl": 0.0585,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 50,
+   "train_kl": 0.0305,
+   "val_kl": 0.0575,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 75,
+   "train_kl": 0.0465,
+   "val_kl": 0.0589,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 100,
+   "train_kl": 0.044,
+   "val_kl": 0.0575,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 125,
+   "train_kl": 0.0842,
+   "val_kl": 0.0563,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 150,
+   "train_kl": 0.011,
+   "val_kl": 0.0575,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 175,
+   "train_kl": 0.0479,
+   "val_kl": 0.0576,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 199,
+   "train_kl": 0.0768,
+   "val_kl": 0.05694263242185116,
+   "peak_gb": 30.6,
+   "attempt": 2,
+   "src": "curve_json of the 200-step completion (as used by the decision at ~04:00 IST)"
+  },
+  {
+   "step": 200,
+   "train_kl": 0.0264,
+   "val_kl": 0.05691115651279688,
+   "peak_gb": 30.3,
+   "attempt": 8,
+   "src": "curve_json"
+  },
+  {
+   "step": 225,
+   "train_kl": 0.0475,
+   "val_kl": 0.05671910475939512,
+   "peak_gb": 30.6,
+   "attempt": 8,
+   "src": "curve_json"
+  },
+  {
+   "step": 250,
+   "train_kl": 0.015,
+   "val_kl": 0.05683038476854563,
+   "peak_gb": 30.6,
+   "attempt": 8,
+   "src": "curve_json"
+  },
+  {
+   "step": 275,
+   "train_kl": 0.0217,
+   "val_kl": 0.056917051784694195,
+   "peak_gb": 30.6,
+   "attempt": 8,
+   "src": "curve_json"
+  },
+  {
+   "step": 299,
+   "train_kl": 0.0694,
+   "val_kl": 0.05665640905499458,
+   "peak_gb": 30.6,
+   "attempt": 8,
+   "src": "curve_json"
+  }
+ ],
+ "plateau_decisions": [
+  {
+   "at_steps": 200,
+   "val_kl_prev": 0.0576,
+   "step_prev": 175,
+   "val_kl_last": 0.05694263242185116,
+   "step_last": 199,
+   "rel_change": -0.011412631565084033,
+   "outcome": "extend",
+   "note": "step 175 value from the attempt-1 log (4 decimals; its curve JSON was overwritten by the resume); robust: any 175 value in [0.05755, 0.05765] gives -1.06% to -1.23% -> extend"
+  },
+  {
+   "at_steps": 300,
+   "val_kl_prev": 0.056917051784694195,
+   "step_prev": 275,
+   "val_kl_last": 0.05665640905499458,
+   "step_last": 299,
+   "rel_change": -0.00457934347487939,
+   "outcome": "plateaued"
+  }
+ ],
+ "attempts_note": "attempt = the n-th training command in the log. 1: --steps 200 (steps 0-175; preempted after the 175 checkpoint); 2: resumed --steps 200 (176-199, rc 0), then the plateau check failed with KeyError 175 (curve JSON lacked attempt 1); 3-7: 'already complete' calls with no steps (KeyError retries, then the relaunched pipeline's first stage); 8: --steps 300 --resume from the step-199 checkpoint (200-299), plateaued at 300."
+}

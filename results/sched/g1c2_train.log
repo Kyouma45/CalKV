@@ -1,0 +1,82 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<04:04,  1.26it/s]Loading weights:  85%|████████▍ | 262/310 [00:00<00:00, 398.55it/s]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 302.87it/s]
+step    0 train=0.0442 val=0.0577 (300s)
+step   25 train=0.0181 val=0.0536 (4234s)
+Traceback (most recent call last):
+  File "scripts/g1_reskv_train.py", line 188, in <module>
+    main()
+    ~~~~^^
+  File "scripts/g1_reskv_train.py", line 163, in main
+    loss = run(ids, positions(g), True)
+  File "scripts/g1_reskv_train.py", line 137, in step_joint
+    h_s.backward(h_det.grad)
+    ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        self, gradient, retain_graph, create_graph, inputs=inputs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+    ~~~~~~~~~~~~~~~~~~~~^
+        tensors,
+        ^^^^^^^^
+    ...<5 lines>...
+        accumulate_grad=True,
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        t_outputs, *args, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )  # Calls into the C++ engine to run the backward pass
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/checkpoint.py", line 1373, in unpack_hook
+    frame.check_recomputed_tensors_match(gid)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/utils/checkpoint.py", line 1077, in check_recomputed_tensors_match
+    raise CheckpointError(
+    ...<4 lines>...
+    )
+torch.utils.checkpoint.CheckpointError: torch.utils.checkpoint: Recomputed values for the following tensors have different metadata than during the forward pass.
+tensor at position 89:
+saved metadata: {'shape': torch.Size([8, 73, 128]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+recomputed metadata: {'shape': torch.Size([8, 109, 128]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+tensor at position 93:
+saved metadata: {'shape': torch.Size([16, 128, 73]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+recomputed metadata: {'shape': torch.Size([16, 128, 109]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+tensor at position 96:
+saved metadata: {'shape': torch.Size([1, 16, 1024, 73]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+recomputed metadata: {'shape': torch.Size([1, 16, 1024, 109]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+tensor at position 98:
+saved metadata: {'shape': torch.Size([1, 16, 1024, 73]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+recomputed metadata: {'shape': torch.Size([1, 16, 1024, 109]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+tensor at position 99:
+saved metadata: {'shape': torch.Size([16, 73, 128]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+recomputed metadata: {'shape': torch.Size([16, 109, 128]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+tensor at position 100:
+saved metadata: {'shape': torch.Size([16, 1024, 73]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+recomputed metadata: {'shape': torch.Size([16, 1024, 109]), 'dtype': torch.float32, 'device': device(type='mps', index=0)}
+.
+
+Tip: To see a more detailed error message, either pass `debug=True` to
+`torch.utils.checkpoint.checkpoint(...)` or wrap the code block
+with `with torch.utils.checkpoint.set_checkpoint_debug_enabled(True):` to
+enable checkpoint‑debug mode globally.
+
+If this error occurs under torch.compile with automatic_dynamic_shapes enabled,
+it may be because the recomputation selected a different compiled graph than the
+forward pass (e.g., a dynamic graph instead of the original static graph).
+To fix this, either:
+  - Use torch._dynamo.mark_dynamic() to explicitly mark varying dimensions as
+    dynamic upfront, avoiding the static-to-dynamic transition.
+  - Call torch._C._dynamo.eval_frame._set_lru_cache(False) to disable LRU cache
+    reordering, which can change which graph is checked first between forward
+    and recompute.
+See https://github.com/pytorch/pytorch/issues/166926 for more details and
+workaround examples.
+

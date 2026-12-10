@@ -1,0 +1,136 @@
+{
+ "status": "REPORTED (registration 6 \u00a73, OSF w6q72)",
+ "model": "Qwen3-0.6B-Base",
+ "transfer_from": "razor15",
+ "budgets": {
+  "25": {
+   "xfer": "reg6_xfer15_calkv_f25",
+   "ref": "sweep_razor_f25",
+   "cal": "sweep_v2razornostate_f25",
+   "deciding_tasks": [
+    "niah_single",
+    "niah_multikey",
+    "niah_multivalue",
+    "multiturn"
+   ],
+   "n_docs": 20,
+   "key_nll": {
+    "ref": 1.4874111771583558,
+    "xfer": 1.1823164239525794,
+    "cal": 1.133302813768387
+   },
+   "key_gain_xfer": [
+    0.3050947532057762,
+    0.21346545260399583,
+    0.4097679478302597
+   ],
+   "key_gain_cal": [
+    0.35410836338996887,
+    0.24353815011680124,
+    0.47644018188118925
+   ],
+   "key_share_of_cal_gain": [
+    0.8615858441891263,
+    0.8100247601328373,
+    0.9194491315386377
+   ],
+   "em_gain_xfer": [
+    0.0375,
+    0.003125,
+    0.075
+   ],
+   "em_gain_cal": [
+    0.01875,
+    -0.021875,
+    0.053125
+   ],
+   "n_em": 20
+  },
+  "35": {
+   "xfer": "reg6_xfer15_calkv_f35",
+   "ref": "sweep_razor_f35",
+   "cal": "sweep_v2razornostate_f35",
+   "deciding_tasks": [
+    "niah_single",
+    "niah_multikey",
+    "niah_multivalue",
+    "multiturn"
+   ],
+   "n_docs": 20,
+   "key_nll": {
+    "ref": 1.0995655447244643,
+    "xfer": 0.9611821830272674,
+    "cal": 0.9307856604456901
+   },
+   "key_gain_xfer": [
+    0.13838336169719695,
+    0.08790671788156032,
+    0.1965098665654659
+   ],
+   "key_gain_cal": [
+    0.16877988427877427,
+    0.08933894120156766,
+    0.25996196601539845
+   ],
+   "key_share_of_cal_gain": [
+    0.8199043522783125,
+    0.7275087772491604,
+    1.0197136310622146
+   ],
+   "em_gain_xfer": [
+    0.0375,
+    0.01875,
+    0.05625
+   ],
+   "em_gain_cal": [
+    0.015625,
+    -0.015625,
+    0.040625
+   ],
+   "n_em": 20
+  },
+  "50": {
+   "xfer": "reg6_xfer15_calkv_f50",
+   "ref": "sweep_razor_f50",
+   "cal": "sweep_v2razornostate_f50",
+   "deciding_tasks": [
+    "niah_single",
+    "niah_multikey",
+    "niah_multivalue",
+    "multiturn"
+   ],
+   "n_docs": 20,
+   "key_nll": {
+    "ref": 0.8857902973890305,
+    "xfer": 0.8256349384784698,
+    "cal": 0.812557439506054
+   },
+   "key_gain_xfer": [
+    0.060155358910560605,
+    0.03029787935316563,
+    0.09843191795051097
+   ],
+   "key_gain_cal": [
+    0.07323285788297654,
+    0.022720847241580487,
+    0.13689254816621535
+   ],
+   "key_share_of_cal_gain": [
+    0.8214258005154831,
+    0.6804267396472575,
+    1.4506123730776457
+   ],
+   "em_gain_xfer": [
+    0.0125,
+    0.003125,
+    0.025
+   ],
+   "em_gain_cal": [
+    0.015625,
+    0.00625,
+    0.028125
+   ],
+   "n_em": 20
+  }
+ }
+}

@@ -1,0 +1,460 @@
+\begin{thebibliography}{72}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abdellatif(2026)]{kvlora}
+Abdellatif, S.
+\newblock Quality recovery for quantized {KV} caches via low-rank attention
+  adaptation.
+\newblock \emph{arXiv preprint arXiv:2609.04263}, 2026.
+
+\bibitem[Baek et~al.(2026)Baek, Shin, and Kong]{restorekv}
+Baek, C., Shin, S., and Kong, K.
+\newblock {RestoreKV: Recovering Full-Cache Behavior Under Aggressive
+  Query-Agnostic KV Cache Eviction}.
+\newblock \emph{arXiv preprint arXiv:2608.01247}, 2026.
+
+\bibitem[Cai et~al.(2024)Cai, Zhang, Gao, Liu, Li, Liu, Lu, Xiong,
+  et~al.]{pyramidkv}
+Cai, Z., Zhang, Y., Gao, B., Liu, Y., Li, Y., Liu, T., Lu, K., Xiong, W.,
+  et~al.
+\newblock {PyramidKV: Dynamic KV Cache Compression based on Pyramidal
+  Information Funneling}.
+\newblock \emph{arXiv preprint arXiv:2406.02069}, 2024.
+
+\bibitem[Dao et~al.(2022)Dao, Fu, Ermon, Rudra, and R{\'e}]{flashattention}
+Dao, T., Fu, D.~Y., Ermon, S., Rudra, A., and R{\'e}, C.
+\newblock {FlashAttention}: Fast and memory-efficient exact attention with
+  {IO}-awareness.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2022.
+
+\bibitem[Devoto et~al.(2025)Devoto, Jeblick, and Jégou]{expectedattn}
+Devoto, A., Jeblick, M., and Jégou, S.
+\newblock {Expected Attention: KV Cache Compression by Estimating Attention
+  from Future Queries Distribution}.
+\newblock \emph{arXiv preprint arXiv:2510.00636}, 2025.
+
+\bibitem[Dong et~al.(2024)Dong, Yang, Zhang, Wang, Chi, and Chen]{less}
+Dong, H., Yang, X., Zhang, Z., Wang, Z., Chi, Y., and Chen, B.
+\newblock {Get More with LESS: Synthesizing Recurrence with KV Cache
+  Compression for Efficient LLM Inference}.
+\newblock \emph{arXiv preprint arXiv:2402.09398}, 2024.
+
+\bibitem[Du et~al.(2025)Du, Sun, Lan, Hu, and Cheng]{mom}
+Du, J., Sun, W., Lan, D., Hu, J., and Cheng, Y.
+\newblock {MoM: Linear Sequence Modeling with Mixture-of-Memories}.
+\newblock \emph{arXiv preprint arXiv:2502.13685}, 2025.
+
+\bibitem[Egiazarian et~al.(2024)Egiazarian, Panferov, Kuznedelev, Frantar,
+  Babenko, and Alistarh]{aqlm}
+Egiazarian, V., Panferov, A., Kuznedelev, D., Frantar, E., Babenko, A., and
+  Alistarh, D.
+\newblock Extreme compression of large language models via additive
+  quantization.
+\newblock \emph{arXiv preprint arXiv:2401.06118}, 2024.
+
+\bibitem[Fang et~al.(2024)Fang, Wang, et~al.]{longppl}
+Fang, L., Wang, Y., et~al.
+\newblock {What is Wrong with Perplexity for Long-context Language Modeling?}
+\newblock \emph{arXiv preprint arXiv:2410.23771}, 2024.
+
+\bibitem[Fang et~al.(2025)Fang, Yu, Zhong, Ye, Xiong, and Wei]{ahn}
+Fang, Y., Yu, W., Zhong, S., Ye, Q., Xiong, X., and Wei, L.
+\newblock {Artificial Hippocampus Networks for Efficient Long-Context
+  Modeling}.
+\newblock \emph{arXiv preprint arXiv:2510.07318}, 2025.
+
+\bibitem[Feng et~al.(2024)Feng, Lv, Cao, Xie, and Zhou]{adakv}
+Feng, Y., Lv, J., Cao, Y., Xie, X., and Zhou, S.~K.
+\newblock {Ada-KV: Optimizing KV Cache Eviction by Adaptive Budget Allocation
+  for Efficient LLM Inference}.
+\newblock \emph{arXiv preprint arXiv:2407.11550}, 2024.
+
+\bibitem[Fu et~al.(2024)Fu, Cai, Asi, Xiong, Dong, and Xiao]{headkv}
+Fu, Y., Cai, Z., Asi, A., Xiong, W., Dong, Y., and Xiao, W.
+\newblock {Not All Heads Matter: A Head-Level KV Cache Compression Method with
+  Integrated Retrieval and Reasoning}.
+\newblock \emph{arXiv preprint arXiv:2410.19258}, 2024.
+
+\bibitem[Gangavarapu et~al.(2026)Gangavarapu, Tabak, and Schaefer]{muir}
+Gangavarapu, T., Tabak, G., and Schaefer, C.~J.
+\newblock {Muir: Linear Attention with Sensitivity-Allocated Gating and
+  Matched-Filter Readout}.
+\newblock \emph{arXiv preprint arXiv:2611.08376}, 2026.
+
+\bibitem[Gu et~al.(2026)Gu, Yang, Li, Zhu, Yang, Zhu, Li, Zhang,
+  et~al.]{gatingevict}
+Gu, H., Yang, X., Li, Z., Zhu, L., Yang, J., Zhu, Q., Li, D., Zhang, J., et~al.
+\newblock {The Gating Mechanism of KV Cache Eviction}.
+\newblock \emph{arXiv preprint arXiv:2611.07605}, 2026.
+
+\bibitem[Gu et~al.(2025)Gu, Hu, Yang, Xi, Chen, Han, and Cai]{jetnemotron}
+Gu, Y., Hu, Q., Yang, S., Xi, H., Chen, J., Han, S., and Cai, H.
+\newblock {Jet-Nemotron: Efficient Language Model with Post Neural Architecture
+  Search}.
+\newblock \emph{arXiv preprint arXiv:2508.15884}, 2025.
+
+\bibitem[Guo et~al.(2025)Guo, Yang, Goel, Xing, Dao, and Kim]{loglinear}
+Guo, H., Yang, S., Goel, T., Xing, E.~P., Dao, T., and Kim, Y.
+\newblock {Log-Linear Attention}.
+\newblock \emph{arXiv preprint arXiv:2506.04761}, 2025.
+
+\bibitem[Hatamizadeh et~al.(2026)Hatamizadeh, Choi, and Kautz]{gdn2}
+Hatamizadeh, A., Choi, Y., and Kautz, J.
+\newblock {Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention}.
+\newblock \emph{arXiv preprint arXiv:2605.22791}, 2026.
+
+\bibitem[Hoshi et~al.(2026)Hoshi, Miyashita, and Deguchi]{residualmass}
+Hoshi, Y., Miyashita, D., and Deguchi, J.
+\newblock {Residual-Mass Accounting for Partial-KV Decoding}.
+\newblock \emph{arXiv preprint arXiv:2604.05438}, 2026.
+
+\bibitem[Hsieh et~al.(2024)Hsieh, Sun, Kriman, Acharya, Rekesh, Jia, Zhang, and
+  Ginsburg]{ruler}
+Hsieh, C.-P., Sun, S., Kriman, S., Acharya, S., Rekesh, D., Jia, F., Zhang, Y.,
+  and Ginsburg, B.
+\newblock {RULER: What's the Real Context Size of Your Long-Context Language
+  Models?}
+\newblock \emph{arXiv preprint arXiv:2404.06654}, 2024.
+
+\bibitem[Huang et~al.(2024)Huang, Yuan, Han, Xiao, and Liu]{locret}
+Huang, Y., Yuan, B., Han, X., Xiao, C., and Liu, Z.
+\newblock Locret: Enhancing eviction in long-context {LLM} inference with
+  trained retaining heads on consumer-grade devices.
+\newblock \emph{arXiv preprint arXiv:2410.01805}, 2024.
+
+\bibitem[Hwang et~al.(2026)Hwang, Chun, Wu, Russakovsky, and Deng]{merlin}
+Hwang, H.~S., Chun, S., Wu, X., Russakovsky, O., and Deng, Z.
+\newblock {Multi-State Linear Attention with Generalized Second-Order Routing}.
+\newblock \emph{arXiv preprint arXiv:2610.37645}, 2026.
+
+\bibitem[Jiang \& Jin(2026)Jiang and Jin]{kvsculpt}
+Jiang, B. and Jin, S.
+\newblock {KVSculpt}: {KV} cache compression as distillation.
+\newblock \emph{arXiv preprint arXiv:2603.27819}, 2026.
+
+\bibitem[Kang \& Yoo(2026)Kang and Yoo]{dge}
+Kang, H. and Yoo, C.~D.
+\newblock When to evict, not what to keep: Draft-guided eviction for
+  training-free {KV}-cache compression.
+\newblock \emph{arXiv preprint arXiv:2609.33334}, 2026.
+
+\bibitem[Kim et~al.(2025{\natexlab{a}})Kim, Halabi, Park, Schaefer, Lee, Park,
+  Lee, and Song]{guidedquant}
+Kim, J., Halabi, M.~E., Park, W., Schaefer, C.~J., Lee, D., Park, Y., Lee,
+  J.~W., and Song, H.~O.
+\newblock {GuidedQuant}: Large language model quantization via exploiting end
+  loss guidance.
+\newblock \emph{arXiv preprint arXiv:2505.07004}, 2025{\natexlab{a}}.
+
+\bibitem[Kim et~al.(2025{\natexlab{b}})Kim, Kim, Kwon, Lee, Yun, and
+  Song]{kvzip}
+Kim, J.-H., Kim, J., Kwon, S., Lee, J.~W., Yun, S., and Song, H.~O.
+\newblock {KVzip: Query-Agnostic KV Cache Compression with Context
+  Reconstruction}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  2025{\natexlab{b}}.
+
+\bibitem[Kim et~al.(2026)Kim, Han, and Yun]{fastkvzip}
+Kim, J.-H., Han, D., and Yun, S.
+\newblock {Fast KVzip}: Efficient and accurate {LLM} inference with gated {KV}
+  eviction.
+\newblock \emph{arXiv preprint arXiv:2601.17668}, 2026.
+
+\bibitem[Kim \& Khashabi(2026)Kim and Khashabi]{recalllocality}
+Kim, S. and Khashabi, D.
+\newblock {What Survives Eviction? Information Recall Locality in Transformer
+  KV Caches}.
+\newblock \emph{Transactions on Machine Learning Research}, 2026.
+\newblock URL \url{https://openreview.net/forum?id=eAMLpW74rV}.
+
+\bibitem[Kuzina et~al.(2026{\natexlab{a}})Kuzina, van Baalen, Whatmough, and
+  Bejnordi]{turnout}
+Kuzina, A., van Baalen, M., Whatmough, P.~N., and Bejnordi, B.~E.
+\newblock {Turnout: Adaptive Attention Switching for Efficient Reasoning}.
+\newblock \emph{arXiv preprint arXiv:2611.27500}, 2026{\natexlab{a}}.
+
+\bibitem[Kuzina et~al.(2026{\natexlab{b}})Kuzina, Whatmough, and
+  Bejnordi]{keytolinear}
+Kuzina, A., Whatmough, P.~N., and Bejnordi, B.~E.
+\newblock {The Key to Going Linear: Analysis-Driven Transformer Linearization}.
+\newblock \emph{arXiv preprint arXiv:2607.07706}, 2026{\natexlab{b}}.
+
+\bibitem[Lan et~al.(2026{\natexlab{a}})Lan, Wang, Zheng, Kuang, Tang, and
+  Cheng]{onpolicymorph}
+Lan, D., Wang, X., Zheng, J., Kuang, H., Tang, W., and Cheng, Y.
+\newblock {On-Policy Morphing into Hybrid Attention Models}.
+\newblock \emph{arXiv preprint arXiv:2611.24809}, 2026{\natexlab{a}}.
+
+\bibitem[Lan et~al.(2026{\natexlab{b}})Lan, Zheng, Ren, Xia, Wang, Xiao, Qiu,
+  and Cheng]{flashmorph}
+Lan, D., Zheng, J., Ren, Y., Xia, X., Wang, X., Xiao, X., Qiu, X., and Cheng,
+  Y.
+\newblock {Morphing into Hybrid Attention Models}.
+\newblock \emph{arXiv preprint arXiv:2606.30562}, 2026{\natexlab{b}}.
+
+\bibitem[{\L}a{\'n}cucki et~al.(2025){\L}a{\'n}cucki, Staniszewski, Nawrot, and
+  Ponti]{dms}
+{\L}a{\'n}cucki, A., Staniszewski, K., Nawrot, P., and Ponti, E.~M.
+\newblock Inference-time hyper-scaling with {KV} cache compression.
+\newblock \emph{arXiv preprint arXiv:2506.05345}, 2025.
+
+\bibitem[Lee et~al.(2026)Lee, Lee, Choi, Kim, and Hong]{patchkv}
+Lee, C., Lee, C., Choi, Y., Kim, D., and Hong, S.
+\newblock {PatchKV}: Weight-space compensation of {KV} cache.
+\newblock \emph{arXiv preprint arXiv:2609.39329}, 2026.
+
+\bibitem[Li et~al.(2021)Li, Gong, Tan, Yang, Hu, Zhang, Yu, Wang, and
+  Gu]{brecq}
+Li, Y., Gong, R., Tan, X., Yang, Y., Hu, P., Zhang, Q., Yu, F., Wang, W., and
+  Gu, S.
+\newblock {BRECQ}: Pushing the limit of post-training quantization by block
+  reconstruction.
+\newblock In \emph{International Conference on Learning Representations}, 2021.
+
+\bibitem[Li et~al.(2024{\natexlab{a}})Li, Huang, Yang, Venkitesh, Locatelli,
+  Ye, Cai, Lewis, et~al.]{snapkv}
+Li, Y., Huang, Y., Yang, B., Venkitesh, B., Locatelli, A., Ye, H., Cai, T.,
+  Lewis, P., et~al.
+\newblock {SnapKV: LLM Knows What You are Looking for Before Generation}.
+\newblock \emph{arXiv preprint arXiv:2404.14469}, 2024{\natexlab{a}}.
+
+\bibitem[Li et~al.(2024{\natexlab{b}})Li, Jiang, Wu, Luo, Ahn, Zhang, Abdi, Li,
+  et~al.]{scbench}
+Li, Y., Jiang, H., Wu, Q., Luo, X., Ahn, S., Zhang, C., Abdi, A.~H., Li, D.,
+  et~al.
+\newblock {SCBench: A KV Cache-Centric Analysis of Long-Context Methods}.
+\newblock \emph{arXiv preprint arXiv:2412.10319}, 2024{\natexlab{b}}.
+
+\bibitem[Li et~al.(2026)Li, Li, and Lan]{momentkv}
+Li, Y., Li, B., and Lan, T.
+\newblock {MomentKV: Closing the Directional Gap in KV Cache Eviction for
+  Long-Context Inference}.
+\newblock \emph{arXiv preprint arXiv:2606.01563}, 2026.
+
+\bibitem[Lin et~al.(2026)Lin, Ding, Xing, He, Tang, and Mukherjee]{vector}
+Lin, Y., Ding, J., Xing, Y., He, P., Tang, J., and Mukherjee, S.
+\newblock {A Simple Plug-in for Improving Eviction-Based KV Cache Compression}.
+\newblock \emph{arXiv preprint arXiv:2605.23258}, 2026.
+
+\bibitem[Liu et~al.(2026)Liu, Liu, Du, and Wu]{core}
+Liu, S., Liu, Q., Du, Y., and Wu, O.
+\newblock One distribution, two channels: Coverage-calibrated {KV} retention
+  and compensation.
+\newblock \emph{arXiv preprint arXiv:2610.02235}, 2026.
+
+\bibitem[Luo et~al.(2026)Luo, Liang, and Xuan]{queryvis}
+Luo, D., Liang, C., and Xuan, J.
+\newblock {How Query Visibility Changes KV-Cache Compression Rankings: A
+  Matched-Budget Audit}.
+\newblock \emph{arXiv preprint arXiv:2607.11942}, 2026.
+
+\bibitem[Luo \& Yu(2026)Luo and Yu]{divergencetiming}
+Luo, X. and Yu, F.
+\newblock {Divergence Timing and Cumulative Disagreement under KV-Cache
+  Eviction}.
+\newblock \emph{arXiv preprint arXiv:2609.16617}, 2026.
+
+\bibitem[Ma et~al.(2023)Ma, Fang, and Wang]{llmpruner}
+Ma, X., Fang, G., and Wang, X.
+\newblock {LLM-Pruner}: On the structural pruning of large language models.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2023.
+
+\bibitem[Malinovskii et~al.(2024)Malinovskii, Mazur, Ilin, Kuznedelev,
+  Burlachenko, Yi, Alistarh, and Richtarik]{pvtuning}
+Malinovskii, V., Mazur, D., Ilin, I., Kuznedelev, D., Burlachenko, K., Yi, K.,
+  Alistarh, D., and Richtarik, P.
+\newblock {PV-Tuning}: Beyond straight-through estimation for extreme {LLM}
+  compression.
+\newblock \emph{arXiv preprint arXiv:2405.14852}, 2024.
+
+\bibitem[McDermott et~al.(2025)McDermott, Heath, and Parhi]{lola}
+McDermott, L., Heath, R.~W., and Parhi, R.
+\newblock {LoLA: Low-Rank Linear Attention With Sparse Caching}.
+\newblock \emph{arXiv preprint arXiv:2505.23666}, 2025.
+
+\bibitem[Milakov \& Gimelshein(2018)Milakov and Gimelshein]{onlinesoftmax}
+Milakov, M. and Gimelshein, N.
+\newblock {Online normalizer calculation for softmax}.
+\newblock \emph{arXiv preprint arXiv:1805.02867}, 2018.
+
+\bibitem[Munkhdalai et~al.(2024)Munkhdalai, Faruqui, and
+  Gopal]{infiniattention}
+Munkhdalai, T., Faruqui, M., and Gopal, S.
+\newblock {Leave No Context Behind: Efficient Infinite Context Transformers
+  with Infini-attention}.
+\newblock \emph{arXiv preprint arXiv:2404.07143}, 2024.
+
+\bibitem[Qin et~al.(2025)Qin, Cao, Lin, Hu, Fan, Cheng, Lin, and Li]{cake}
+Qin, Z., Cao, Y., Lin, M., Hu, W., Fan, S., Cheng, K., Lin, W., and Li, J.
+\newblock {CAKE: Cascading and Adaptive KV Cache Eviction with Layer
+  Preferences}.
+\newblock \emph{arXiv preprint arXiv:2503.12491}, 2025.
+
+\bibitem[Qiu et~al.(2026)Qiu, Hong, Yang, Wang, Liu, Dang, Li, and Zhang]{flux}
+Qiu, Q., Hong, Z., Yang, Y., Wang, H., Liu, K., Dang, Q., Li, J., and Zhang, M.
+\newblock {Flux Attention: Context-Aware Hybrid Attention for Efficient LLMs
+  Inference}.
+\newblock \emph{arXiv preprint arXiv:2604.07394}, 2026.
+
+\bibitem[Rae et~al.(2019)Rae, Potapenko, Jayakumar, and Lillicrap]{compressive}
+Rae, J.~W., Potapenko, A., Jayakumar, S.~M., and Lillicrap, T.~P.
+\newblock {Compressive Transformers for Long-Range Sequence Modelling}.
+\newblock \emph{arXiv preprint arXiv:1911.05507}, 2019.
+
+\bibitem[Shao et~al.(2024)Shao, Chen, Zhang, Xu, Zhao, Li, Zhang, Gao, Qiao,
+  and Luo]{omniquant}
+Shao, W., Chen, M., Zhang, Z., Xu, P., Zhao, L., Li, Z., Zhang, K., Gao, P.,
+  Qiao, Y., and Luo, P.
+\newblock {OmniQuant}: Omnidirectionally calibrated quantization for large
+  language models.
+\newblock In \emph{International Conference on Learning Representations}, 2024.
+
+\bibitem[Sun et~al.(2023)Sun, Dong, Huang, Ma, Xia, Xue, Wang, and Wei]{retnet}
+Sun, Y., Dong, L., Huang, S., Ma, S., Xia, Y., Xue, J., Wang, J., and Wei, F.
+\newblock {Retentive Network: A Successor to Transformer for Large Language
+  Models}.
+\newblock \emph{arXiv preprint arXiv:2307.08621}, 2023.
+
+\bibitem[Tang et~al.(2024)Tang, Lin, Lin, Han, Hong, Yao, and
+  Wang]{razorattention}
+Tang, H., Lin, Y., Lin, J., Han, Q., Hong, S., Yao, Y., and Wang, G.
+\newblock {RazorAttention: Efficient KV Cache Compression Through Retrieval
+  Heads}.
+\newblock \emph{arXiv preprint arXiv:2407.15891}, 2024.
+
+\bibitem[Team et~al.(2025)Team, Zhang, Lin, Yao, Hu, Meng, Liu, Men,
+  et~al.]{kimilinear}
+Team, K., Zhang, Y., Lin, Z., Yao, X., Hu, J., Meng, F., Liu, C., Men, X.,
+  et~al.
+\newblock {Kimi Linear: An Expressive, Efficient Attention Architecture}.
+\newblock \emph{arXiv preprint arXiv:2510.26692}, 2025.
+
+\bibitem[Wagner et~al.(2026)Wagner, Roux, Zimmer, and Pokutta]{kvsurgeon}
+Wagner, M., Roux, C., Zimmer, M., and Pokutta, S.
+\newblock The {KV}-surgeon: Compensation-aware offline {KV}-cache compaction.
+\newblock \emph{arXiv preprint arXiv:2610.25933}, 2026.
+
+\bibitem[Wan et~al.(2024)Wan, Wu, Zhang, Xin, Tao, Zhu, Wang, Luo, et~al.]{d2o}
+Wan, Z., Wu, X., Zhang, Y., Xin, Y., Tao, C., Zhu, Z., Wang, X., Luo, S.,
+  et~al.
+\newblock {D2O: Dynamic Discriminative Operations for Efficient Long-Context
+  Inference of Large Language Models}.
+\newblock \emph{arXiv preprint arXiv:2406.13035}, 2024.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})Wang, Paliotta, May, Rush, and
+  Dao]{mambainllama}
+Wang, J., Paliotta, D., May, A., Rush, A.~M., and Dao, T.
+\newblock {The Mamba in the Llama: Distilling and Accelerating Hybrid Models}.
+\newblock \emph{arXiv preprint arXiv:2408.15237}, 2024{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2026)Wang, Shen, Zheng, Liu, Cho, Wan, Zhao, Mao,
+  et~al.]{dla}
+Wang, X., Shen, H., Zheng, B., Liu, X., Cho, M., Wan, Z., Zhao, Z., Mao, Z.,
+  et~al.
+\newblock {Dynamic Linear Attention}.
+\newblock \emph{arXiv preprint arXiv:2606.10650}, 2026.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})Wang, Cui, and Gan]{squeezeattention}
+Wang, Z., Cui, B., and Gan, S.
+\newblock {SqueezeAttention: 2D Management of KV-Cache in LLM Inference via
+  Layer-wise Optimal Budget}.
+\newblock \emph{arXiv preprint arXiv:2404.04793}, 2024{\natexlab{b}}.
+
+\bibitem[Wu et~al.(2024)Wu, Wang, Xiao, Peng, and Fu]{retrievalhead}
+Wu, W., Wang, Y., Xiao, G., Peng, H., and Fu, Y.
+\newblock {Retrieval Head Mechanistically Explains Long-Context Factuality}.
+\newblock \emph{arXiv preprint arXiv:2404.15574}, 2024.
+
+\bibitem[Xiao et~al.(2023)Xiao, Tian, Chen, Han, and Lewis]{streamingllm}
+Xiao, G., Tian, Y., Chen, B., Han, S., and Lewis, M.
+\newblock {Efficient Streaming Language Models with Attention Sinks}.
+\newblock \emph{arXiv preprint arXiv:2309.17453}, 2023.
+
+\bibitem[Xiao et~al.(2024)Xiao, Tang, Zuo, Guo, Yang, Tang, Fu, and
+  Han]{duoattention}
+Xiao, G., Tang, J., Zuo, J., Guo, J., Yang, S., Tang, H., Fu, Y., and Han, S.
+\newblock {DuoAttention: Efficient Long-Context LLM Inference with Retrieval
+  and Streaming Heads}.
+\newblock \emph{arXiv preprint arXiv:2410.10819}, 2024.
+
+\bibitem[Yang et~al.(2025)Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao,
+  et~al.]{qwen3}
+Yang, A., Li, A., Yang, B., Zhang, B., Hui, B., Zheng, B., Yu, B., Gao, C.,
+  et~al.
+\newblock {Qwen3 Technical Report}.
+\newblock \emph{arXiv preprint arXiv:2505.09388}, 2025.
+
+\bibitem[Yang et~al.(2026)Yang, Gu, Xu, Li, Liu, Liu, Zhu, Guo,
+  et~al.]{indexmem}
+Yang, X., Gu, H., Xu, B., Li, L., Liu, B., Liu, J., Zhu, Q., Guo, Y., et~al.
+\newblock {IndexMem: Learned KV-Cache Eviction with Latent Memory for
+  Long-Context LLM Inference}.
+\newblock In \emph{International Conference on Machine Learning}, 2026.
+
+\bibitem[Zhan et~al.(2026)Zhan, Chen, and Shang]{reskv}
+Zhan, Y., Chen, L., and Shang, S.
+\newblock {ResKV: Reconstructing Omitted Attention Contributions for
+  Fixed-Budget KV Cache Compression}.
+\newblock \emph{arXiv preprint arXiv:2607.29591}, 2026.
+
+\bibitem[Zhang et~al.(2026)Zhang, Guo, Benini, and Li]{rdkv}
+Zhang, J., Guo, H., Benini, L., and Li, Y.
+\newblock {RDKV: Rate-Distortion Bit Allocation for Joint Eviction and
+  Quantization of the KV Cache}.
+\newblock \emph{arXiv preprint arXiv:2605.08317}, 2026.
+
+\bibitem[Zhang et~al.(2024{\natexlab{a}})Zhang, Arora, Chalamala, Wu, Spector,
+  Singhal, Ramesh, and Ré]{lolcats}
+Zhang, M., Arora, S., Chalamala, R., Wu, A., Spector, B., Singhal, A., Ramesh,
+  K., and Ré, C.
+\newblock {LoLCATs: On Low-Rank Linearizing of Large Language Models}.
+\newblock \emph{arXiv preprint arXiv:2410.10254}, 2024{\natexlab{a}}.
+
+\bibitem[Zhang et~al.(2024{\natexlab{b}})Zhang, Zhang, Du, Du, Pang, Gao, and
+  Lin]{lighttransfer}
+Zhang, X., Zhang, F., Du, C., Du, C., Pang, T., Gao, W., and Lin, M.
+\newblock {LightTransfer: Your Long-Context LLM is Secretly a Hybrid Model with
+  Effortless Adaptation}.
+\newblock \emph{arXiv preprint arXiv:2410.13846}, 2024{\natexlab{b}}.
+
+\bibitem[Zhang et~al.(2023)Zhang, Sheng, Zhou, Chen, Zheng, Cai, Song, Tian,
+  et~al.]{h2o}
+Zhang, Z., Sheng, Y., Zhou, T., Chen, T., Zheng, L., Cai, R., Song, Z., Tian,
+  Y., et~al.
+\newblock {H$_2$O: Heavy-Hitter Oracle for Efficient Generative Inference of
+  Large Language Models}.
+\newblock \emph{arXiv preprint arXiv:2306.14048}, 2023.
+
+\bibitem[Zhao et~al.(2025)Zhao, Peng, Nguyen, Li, Wang, Zhao, and Fu]{smallkv}
+Zhao, Y., Peng, Y., Nguyen, C.-T., Li, Z., Wang, X., Zhao, H., and Fu, X.
+\newblock {SmallKV: Small Model Assisted Compensation of KV Cache Compression
+  for Efficient LLM Inference}.
+\newblock \emph{arXiv preprint arXiv:2508.02751}, 2025.
+
+\bibitem[Zhou et~al.(2026)Zhou, Hao, Wang, Zhang, Huang, Guo, Hu, Du, Guo, and
+  Chen]{lkv}
+Zhou, E., Hao, Y., Wang, C., Zhang, R., Huang, D., Guo, J., Hu, X., Du, Z.,
+  Guo, Q., and Chen, Y.
+\newblock {LKV: End-to-End Learning of Head-wise Budgets and Token Selection
+  for LLM KV Cache Eviction}.
+\newblock In \emph{Proceedings of the 2026 Conference on Empirical Methods in
+  Natural Language Processing}, pp.\  27116--27133, 2026.
+
+\bibitem[Zhou et~al.(2024)Zhou, Wang, Zeng, Guo, Liu, Shen, Zhang, and
+  Ding]{dynamickv}
+Zhou, X., Wang, W., Zeng, M., Guo, J., Liu, X., Shen, L., Zhang, M., and Ding,
+  L.
+\newblock {DynamicKV: Task-Aware Adaptive KV Cache Compression for Long Context
+  LLMs}.
+\newblock \emph{arXiv preprint arXiv:2412.14838}, 2024.
+
+\bibitem[Zweiger et~al.(2026)Zweiger, Fu, Guo, and Kim]{attnmatching}
+Zweiger, A., Fu, X., Guo, H., and Kim, Y.
+\newblock {Fast KV Compaction via Attention Matching}.
+\newblock In \emph{International Conference on Machine Learning}, 2026.
+
+\end{thebibliography}

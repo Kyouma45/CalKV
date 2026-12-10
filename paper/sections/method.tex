@@ -1,0 +1,72 @@
+\section{Method}
+\label{sec:method}
+
+\method{} adds a learned compensation to an existing eviction method.
+The pretrained model is not modified; only small compensation networks are trained.
+
+\subsection{Correcting two simple statistics}
+\label{sec:method-comp}
+
+\paragraph{Statistics.}
+An eviction method decides, for every KV head, which cached tokens to keep (under grouped-query attention, a KV head is a key--value cache shared by several query heads).
+For each KV head we store three statistics of the discarded tokens, computed once when the prompt is compressed: their number $n_\Eset$, their mean key $\bar k_\Eset$ and their mean value $\bar v_\Eset$.
+Together they take about the memory of one cached token.
+RazorAttention stores the same statistics as a single ``compensation token'' with key $\bar k_\Eset$, value $\bar v_\Eset$ and a logit bias of $\log n_\Eset$.
+Inside the softmax, this amounts to the first-order estimates of \cref{prop:summary}: $\LSE_\Eset\approx\log n_\Eset+q^\top\bar k_\Eset/\sqrt d$ and $\oE\approx\bar v_\Eset$.
+
+\paragraph{Learned correction.}
+\method{} keeps these statistics and learns to correct both estimates as a function of the query:
+\begin{equation}
+\begin{aligned}
+\hat\zeta&=\log n_\Eset+\frac{q^\top\bar k_\Eset}{\sqrt d}+f\big(\log n_\Eset,\,q^\top\bar k_\Eset,\,\hat q\big),\\
+\hatoE&=\bar v_\Eset+g\big([\hat q;\ \mathrm{RMS}(\bar v_\Eset);\ \mathrm{RMS}(\bar k_\Eset)]\big),
+\end{aligned}
+\label{eq:comp}
+\end{equation}
+and the head's output is
+\begin{equation}
+o=\hat\lambda\,\oX+(1-\hat\lambda)\,\hatoE,\qquad\hat\lambda=\sigma\big(\LSE_\Xset-\hat\zeta\big).
+\end{equation}
+Here $\hat q$ is the query before the rotary position encoding, scaled to unit length, and $\mathrm{RMS}(\cdot)$ rescales a vector to unit root-mean-square.
+As in RazorAttention's token, $\bar k_\Eset$ averages the cached keys, which already carry the rotary encoding, and $q^\top\bar k_\Eset$ uses the rotated query.
+The share correction $f$ is a two-layer network per query head (hidden width 32); the contribution correction $g$ is a two-layer network per KV head (hidden width 233), shared by the query heads that use that KV head.
+Their output layers start at zero, so at initialization \method{} is exactly RazorAttention's compensation token.
+
+\paragraph{The contribution can absorb errors in the share.}
+By \cref{eq:err}, for any share estimate there is a contribution estimate that makes the output exact (\cref{eq:absorb}, \cref{app:proofs}), so a flexible enough estimate of the contribution can make up for a wrong share, but not the other way round: a corrected share paired with a poor contribution estimate only gives that estimate more weight.
+\Cref{sec:exp-mech} shows that $g$ carries almost all of the gain, and that most of the gain does not depend on the statistics.
+
+\paragraph{Cost.}
+The statistics cost about one token per compressed KV head.
+The networks $f$ and $g$ have 1.02 million (\mbox{Qwen3-0.6B}) and 1.09 million (\mbox{Qwen3-8B}) parameters per layer, 94\% and 88\% of them in $g$; this fixed cost does not grow with the context and is shared by all requests (\cref{app:memory}).
+% src: results/modal8b/vol/params/8b_calkv25_L*_B3.pt (36 files of 4.37 MB, fp32)
+
+\subsection{Joint calibration}
+\label{sec:method-train}
+
+We train only the compensation networks; the model stays frozen.
+The model is configured exactly as it will be used: the eviction method's choices are applied in every head, and every head uses its compensation.
+All compensation networks are then trained together to minimize the KL divergence between the full model's next-token distribution and the compressed model's, on PG-19 training books.
+Training uses Adam (learning rate $3\times10^{-4}$, cosine decay) on one 8K-token book per step with the loss at 512 sampled positions, runs for 200 steps, and is extended in blocks of 100 steps only while the validation loss improves by more than 1\% (\cref{app:impl}).
+We call this \emph{joint calibration}.
+
+The common alternative is to fit each layer's module to reproduce that layer's exact attention output, using inputs from the uncompressed model.
+This is cheaper and looks accurate layer by layer.
+In our experiments it gives no gain for the model as a whole, and fitting each layer on inputs from the already-compressed earlier layers helps little (\cref{sec:exp-joint}).
+We calibrate each eviction method and budget separately; a calibration carries over to longer inputs and to larger budgets (\cref{sec:exp-scale}, \cref{app:record}).
+This is cheap: on \mbox{Qwen3-8B}, 200 steps took 35 minutes on one GPU (\cref{sec:exp-scale}).
+
+\subsection{A larger alternative: a recurrent state}
+\label{sec:method-bank}
+
+To test whether more memory helps, we also replace the contribution correction $g$ by a recurrent state that reads every discarded token rather than their mean.
+The state is a $128\times128$ matrix per KV head, written from the cached keys and values of the discarded tokens with the Gated DeltaNet-2 update rule~\citep{gdn2} and read out with the query (\cref{app:state}).
+In bf16 it takes the memory of 65 cached tokens per head, 65 times more than \method{}'s statistics.
+It uses the same share correction and the same joint calibration.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/overview}}
+\caption{One attention head with \method{}. Attention over the kept tokens (blue) is exact; the discarded tokens (gray) are represented by their number, mean key and mean value. Two small networks correct the estimated share ($f$) and contribution ($g$) of the discarded tokens; they are trained jointly across all layers. With $f=g=0$ this is RazorAttention's compensation token.}
+\label{fig:overview}
+\end{figure*}

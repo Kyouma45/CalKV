@@ -1,0 +1,111 @@
+{
+ "status": "REPORTED (registration 8, OSF 5hjav; no pass / fail)",
+ "holdout": {
+  "n_docs": 48,
+  "files": {
+   "razor": "holdout_razor_f15",
+   "calkv": "holdout_razornostate_f15",
+   "less_local": "holdout_lesslocal_f15",
+   "less_joint2": "holdout_lessjoint2_f15"
+  },
+  "key_nll": {
+   "razor": 2.5160620138049126,
+   "calkv": 1.5950251302371423,
+   "less_local": 1.9831661743422349,
+   "less_joint2": 1.6420621275901794
+  },
+  "gain_over_razor": {
+   "calkv": [
+    0.9210368835677704,
+    0.7964060734181354,
+    1.0549997497194756
+   ],
+   "less_local": [
+    0.5328958394626776,
+    0.4259191821639737,
+    0.6377730037396153
+   ],
+   "less_joint2": [
+    0.8739998862147331,
+    0.755501364528512,
+    0.9982337722554803
+   ]
+  },
+  "em_syn_seed9": {
+   "niah_single": {
+    "razor": 1.0,
+    "calkv": 1.0,
+    "less_local": 1.0,
+    "less_joint2": 1.0
+   },
+   "niah_multikey": {
+    "razor": 0.93,
+    "calkv": 0.94,
+    "less_local": 0.94,
+    "less_joint2": 0.93
+   },
+   "niah_multivalue": {
+    "razor": 0.55,
+    "calkv": 0.615,
+    "less_local": 0.6325,
+    "less_joint2": 0.605
+   },
+   "vartrack": {
+    "razor": 0.0825,
+    "calkv": 0.1175,
+    "less_local": 0.085,
+    "less_joint2": 0.115
+   },
+   "cwe": {
+    "razor": 0.03666666666666667,
+    "calkv": 0.05,
+    "less_local": 0.06,
+    "less_joint2": 0.03666666666666667
+   },
+   "multiturn": {
+    "razor": 0.68,
+    "calkv": 0.81,
+    "less_local": 0.8325,
+    "less_joint2": 0.775
+   }
+  },
+  "joint2_minus_local": [
+   -0.34110404675205547,
+   -0.4254792314643661,
+   -0.25714013157412413
+  ],
+  "joint2_minus_calkv": [
+   0.0470369973530372,
+   -0.012039790581911802,
+   0.10678111898402372
+  ]
+ },
+ "val_joint2": {
+  "key_nll": 1.4477107839451895,
+  "gain_over_razor": [
+   0.8215453740623262,
+   0.5898915419975916,
+   1.079735424535142
+  ],
+  "joint2_minus_local": [
+   -0.2819083912505044,
+   -0.4119262040075328,
+   -0.15624160514109664
+  ],
+  "joint2_minus_calkv": [
+   0.09343927601973216,
+   0.007371407788660792,
+   0.19311971084939109
+  ],
+  "em_syn_seed1": {
+   "niah_single": 1.0,
+   "niah_multikey": 0.95,
+   "niah_multivalue": 0.6375,
+   "vartrack": 0.125,
+   "cwe": 0.05,
+   "multiturn": 0.75
+  }
+ },
+ "missing": [],
+ "note": "gain_over_razor: positive = lower (better) NLL than Razor; differences: negative = lower NLL for the first arm"
+}

@@ -1,0 +1,94 @@
+\documentclass{article}
+
+\usepackage[T1]{fontenc}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,makecell}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+\usepackage[preprint]{icml2027}
+
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\definecolor{calblue}{HTML}{2A78D6} %
+
+\newcommand{\tbd}[1]{{\color{red}[TBD: #1]}}
+\newcommand{\prelim}[1]{#1} %
+\newcommand{\best}[1]{\textbf{#1}} %
+\newcommand{\todo}[1]{{\color{orange}[TODO: #1]}}
+\renewcommand{\tbd}[1]{\ignorespaces}
+\renewcommand{\todo}[1]{\ignorespaces}
+
+\newcommand{\method}{\textsc{CalKV}} %
+\newcommand{\theauthors}{the authors}
+\newcommand{\theauthorsposs}{the authors'}
+\newcommand{\linksword}{Anonymized links}
+\renewcommand{\theauthors}{the author}
+\renewcommand{\theauthorsposs}{the author's}
+\renewcommand{\linksword}{Links}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\LSE}{\mathrm{LSE}}
+\newcommand{\Xset}{\mathcal{X}}
+\newcommand{\Eset}{\mathcal{E}}
+\newcommand{\oX}{o_{\Xset}}
+\newcommand{\oE}{o_{\Eset}}
+\newcommand{\ofull}{o_{\text{full}}}
+\newcommand{\hatoE}{\hat o_{\Eset}}
+\newcommand{\kt}{\tilde k}
+\newcommand{\vt}{\tilde v}
+\newcommand{\qt}{\tilde q}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\icmltitlerunning{What Learned KV-Cache Compensation Actually Repairs}
+
+\hypersetup{pdftitle={What Learned KV-Cache Compensation Actually Repairs},pdfauthor={Satyam Rai},pdfsubject={},pdfkeywords={KV cache compression, eviction, long context}}
+\day=8 \month=12 \year=2026 % date of the posted version (the preprint footer prints \today)
+\begin{document}
+
+\twocolumn[
+  \icmltitle{What Learned KV-Cache Compensation Actually Repairs}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Satyam Rai}{indep}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{indep}{Independent Researcher}
+  \icmlcorrespondingauthor{Satyam Rai}{satyamrai@kyouma45.com}
+
+  \icmlkeywords{KV cache compression, eviction, long context, efficient inference}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/analysis}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/limitations}
+\input{sections/conclusion}
+\input{sections/statements}
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/appendix}
+
+\end{document}

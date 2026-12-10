@@ -1,0 +1,226 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We first show that compensation must be calibrated jointly (\cref{sec:exp-joint}) and ask what the calibration repairs (\cref{sec:exp-mech}).
+We then add \method{} to eviction methods (\cref{sec:exp-main}), including when later questions are unknown at compression time (\cref{sec:exp-shift}), and repeat the main comparisons on \mbox{Qwen3-8B} and \mbox{Llama-3.1-8B} (\cref{sec:exp-scale}).
+
+\subsection{Setup}
+\label{sec:exp-setup}
+
+\paragraph{Models and data.}
+We develop on \mbox{Qwen3-0.6B-Base}~\citep{qwen3} (28 layers, 8 KV heads per layer, head dimension 128) and test scaling on \mbox{Qwen3-8B-Base} (36 layers); weights stay frozen.
+Contexts have $N=8{,}192$ tokens.
+Except in \cref{sec:exp-joint}, the cache is compressed once, after a prompt made of all but the last 1,024 tokens, as in SnapKV and KVzip.
+Each method keeps part of the prompt's cache; the 1,024 tokens that follow are scored with their own keys and values kept in full.
+Budgets are fractions of the prompt's cache.
+The first 4 tokens (``attention sinks''~\citep{streamingllm}) are always kept, and methods that keep a recent window keep the last $W=256$ prompt tokens.
+Compensation networks are trained on PG-19 training books~\citep{compressive}.
+Our validation and test books are two disjoint halves of PG-19's test split (50 books each): configuration choices use the first, reported results the second; the fresh held-out set of \cref{sec:exp-scale} is PG-19's official validation split.
+WikiText-2 serves as out-of-domain text.
+
+\paragraph{Metrics.}
+The primary metric is the negative log-likelihood (NLL, in nats) of \emph{key tokens}~\citep{longppl}: tokens among the last 1,024 of a document whose prediction depends on distant context.
+They are identified once per document with the full model and scored identically for every method.
+Whole-document NLL hides most of the damage that compression does.
+On \mbox{Qwen3-0.6B}, keeping only a 256-token sliding window in six layers raises overall NLL by only \prelim{0.05} nats but key-token NLL from \prelim{0.70} to \prelim{1.85}, while single-needle retrieval is unaffected (\prelim{1.00}).
+% src: results/eval/redundancy_6layers_L8192.json (from results/eval/Qwen3-0.6B-Base_gate_{full,drop_x0}_L8192.json); CPU, n = 20 per task
+Synthetic tasks are scored by exact match: retrieval of one key, several keys or several values from a long haystack~\citep{ruler}, variable tracking, common-word extraction, and a multi-turn task that asks for several facts in successive turns after the cache has been compressed.
+
+\paragraph{Memory and baselines.}
+Memory is counted in token-equivalents per KV head, the memory of one cached token's key and value.
+Every comparison uses the same memory for the compressed prompt, including statistics and states.
+The baselines are StreamingLLM~\citep{streamingllm}, SnapKV~\citep{snapkv}, CAKE~\citep{cake}, RazorAttention~\citep{razorattention}, LightTransfer~\citep{lighttransfer} and KVzip~\citep{kvzip}, plus training-free compensation by a mean token, MomentKV-style moments~\citep{momentkv} and ResKV centroids~\citep{reskv}.
+All are our reimplementations in one framework, tuned on validation books with comparable effort (\cref{app:baselines}).
+
+\paragraph{Protocol.}
+The decision rule of every test was committed to a version-controlled plan before its results existed; we call such tests pre-registered.
+On 30 November 2026 we registered on OSF the commit hash of this record, which fixes the content of every earlier entry as of that date (though not when each was written), together with the rules of the tests then pending; later tests are registered there before they run.\footnote{\linksword{} to all registrations are listed in \cref{app:record}.}
+\Cref{app:record} lists every test, including the failures, and every amendment.
+Each claim is evaluated once on the test set. \method{} itself was developed on \mbox{Qwen3-0.6B} (\cref{app:record}, test 7), so the \mbox{Qwen3-8B} tests are the confirmatory ones.
+Differences are paired over the same documents or examples, with 95\% bootstrap intervals (10,000 resamples).
+A method beats a baseline if the lower bound of its key-token NLL gain is above zero and its exact match on the deciding tasks is at most 0.05 worse, or the other way round.
+A task is deciding if full attention solves it (exact match $\ge0.8$) and StreamingLLM at the same budget clearly fails it.
+We use 20 test books and 20 examples per task.
+
+\subsection{Compensation must be calibrated jointly}
+\label{sec:exp-joint}
+
+We first ask how compensation should be trained, in a controlled setting.
+Unlike in the rest of the paper, six layers of \mbox{Qwen3-0.6B} process the whole document with a sliding window: each query sees only the sinks and its 256 most recent tokens, and a state summarizes the tokens that have left the window.
+The other 22 layers are exact.
+The six layers receive extra memory, spent either on more window tokens or on a recurrent state (\cref{sec:method-bank}).
+The question is whether a summary of the discarded tokens is worth more than the same memory spent on keeping more recent tokens (\cref{tab:worth-full}).
+
+\paragraph{Fitting layer by layer fails.}
+Fitted to reproduce its own layer's attention output, given inputs from the uncompressed model, the state looks good: in each layer it removes about half of the error that an equal-memory window extension leaves (\cref{tab:forms}).
+With the six layers compressed together, this advantage disappears, and fitting each layer on inputs from the already-compressed earlier layers instead recovers only \prelim{9\%} of the gap to joint calibration (key-token NLL \prelim{1.74}, against \prelim{1.77} layer by layer and \prelim{1.42} jointly; validation, registered).
+% src: results/v2/reg2_seq_report.json (OSF registration 2 Section 4): local 1.7707, sequential 1.7405, joint 1.4242; seq - local -0.0302 [-0.0658, -0.0023]; seq - joint +0.3163 [0.1745, 0.5285]; eval files results/eval/Qwen3-0.6B-Base_v2r2_six_{local,seq,joint}_B3bf16_pg19_val.json
+The same happens with a different compensation: a learned correction of ResKV's centroids on top of CAKE, fitted layer by layer, leaves key-token NLL unchanged (\prelim{2.182} vs.\ \prelim{2.182}, validation), while the same correction trained jointly lowers it to \prelim{2.012}.
+For LESS~\citep{less}, a published compensation whose layer-by-layer fit already helps, joint calibration (registered) lowers key-token NLL by a further \prelim{0.34} on the fresh held-out set (CI [\prelim{0.26}, \prelim{0.43}]; exact match mixed; \cref{app:record}, test 29).
+% src: results/eval/Qwen3-0.6B-Base_g1b_cake_reskv_local_f15_pg19_val.json vs ..._v2s1_cake_reskv_f15_pg19_val.json; joint: ..._g1c_cake_reskv_joint_f15_pg19_val.json (pre-registered validation exploration G1; CPU fp32)
+
+\paragraph{Joint calibration works and replicates.}
+Calibrated jointly, the same state beats the equal-memory window by 0.19--0.24 nats in three independent runs, and it beats a window extension three times its size.
+The gain holds on WikiText-2 (\prelim{0.14} nats, CI [\prelim{0.07}, \prelim{0.21}]), so it is not adaptation to the training books.
+% src: results/decision_F1_ood_joint.json
+
+\subsection{What joint calibration repairs}
+\label{sec:exp-mech}
+
+If \method{} restored what eviction discards, its gain should depend on the discarded tokens' statistics.
+We tested this with controls registered in advance, on validation books, for RazorAttention at 15\% on \mbox{Qwen3-0.6B} and at 25\% on \mbox{Qwen3-8B} (\cref{fig:mech}).
+Given each head's count, mean key and mean value from another document, \method{} keeps \prelim{92\%} of its gain on \mbox{Qwen3-0.6B} (CI [\prelim{88}, \prelim{96}]) and \prelim{82\%} on \mbox{Qwen3-8B} (CI [\prelim{71}, \prelim{95}]); given the average statistics of 16 training books, it keeps \prelim{91\%} and \prelim{84\%}.
+A LoRA adapter on the query, key, value and output projections of every layer (as many parameters as \method{}), trained with the same objective on the evicted model but given no statistics, matches \method{} on both models (\prelim{110\%} of its gain on \mbox{Qwen3-0.6B}, CI [\prelim{97}, \prelim{124}]; \prelim{109\%} on \mbox{Qwen3-8B}, CI [\prelim{81}, \prelim{142}]).
+% src: results/v2/reg2_m3a_report.json (0.6B LoRA r100: 1.0975 [0.966, 1.243]; key NLL 1.2651); results/v2/reg2_m3b_report.json (0.204 [-0.055, 0.449]; key NLL 2.0825); results/phase2/joint_v2r2_m3b_razor15_B3.json (val KL 1.0823 -> 0.2005; Razor 0.0888)
+A calibration trained throughout with other documents' statistics is as good as \method{} (\prelim{100\%} of its gain on \mbox{Qwen3-0.6B}, CI [\prelim{96}, \prelim{104}]).
+% src: results/v2/reg2_shuf_report.json (shuffled-trained, evaluated with own statistics: key NLL 1.3507, share 1.004 [0.964, 1.040]; with shuffled statistics 1.3963, 0.954 [0.900, 1.007]); commit 409651a
+With per-head constants learned in place of the statistics, so that no information about the document enters, it keeps \prelim{94\%} on \mbox{Qwen3-0.6B} (CI [\prelim{89}, \prelim{98}]).
+% src: results/v2/reg2_m2b_report.json (0.936 [0.889, 0.979]; key NLL 1.4129 from results/eval/Qwen3-0.6B-Base_v2r2_m2b_razor_f15_pg19_val.json vs CalKV 1.3543, Razor 2.2693; own vs learned constants +0.059 [0.018, 0.100]); commit c0753d6
+The document's own statistics still add a small, significant part: \prelim{0.07} nats on \mbox{Qwen3-0.6B} (CI [\prelim{0.03}, \prelim{0.12}]) and \prelim{0.05} on \mbox{Qwen3-8B} (CI [\prelim{0.01}, \prelim{0.09}]), \prelim{8\%} and \prelim{18\%} of the gain.
+On the \mbox{Qwen3-8B} test set, in a test registered before it ran, the shuffled and the average statistics keep \prelim{82\%} (CI [\prelim{73}, \prelim{93}]) and \prelim{77\%} (CI [\prelim{68}, \prelim{87}]) of the gain on RazorAttention at 25\%, and \prelim{82\%} (CI [\prelim{70}, \prelim{96}]) and \prelim{87\%} (CI [\prelim{79}, \prelim{98}]) on CAKE at 10\%.
+On \mbox{Qwen3-14B} they keep \prelim{83\%} and \prelim{75\%}; by our pre-stated rule the content-dependent part does not grow beyond 8B (\cref{app:record}, test 24).
+% src: results/v2/reg6_statsctl_Qwen3-14B-Base_test_razor25.json (OSF registration 6, Section 6; 19 docs; Razor 1.2454, own 1.0108, shuffle 1.0510, const 1.0699; shares 0.829 [0.664, 0.935], 0.748 [0.589, 0.862]; content share 0.171 [0.065, 0.336] <= 0.271)
+% src: results/v2/reg5_m1m2a_8b_test_cake10.json (base 8b_cake_f10 2.6143, own 2.4018 = 8b_cakecalkv_f10 exactly, shuffle 2.4396, const 2.4299; shares 0.822 [0.704, 0.964], 0.868 [0.786, 0.977]; own vs shuffle +0.038 [0.006, 0.075])
+% src: results/v2/reg5_m1m2a_8b_test_razor25.json (OSF registration 5, Section 2; base 8b_razor_f25 1.3593, own 1.1034 = 8b_calkv_f25 exactly, shuffle 1.1496, const 1.1615; shares 0.820 [0.729, 0.928], 0.773 [0.676, 0.871]; own vs shuffle +0.046 [0.017, 0.076]); commit 02d97b7
+By the point-estimate rule we fixed in advance (at least 75\% of the gain kept), most of what joint calibration repairs does not depend on the discarded content; on \mbox{Qwen3-8B}, the intervals reach into the range we called mixed.
+Nor is it a fixed shift: in a registered direct measurement on \mbox{Qwen3-0.6B}, only \prelim{8\%} (CI [\prelim{6}, \prelim{11}]) of \method{}'s reduction of the layer outputs' error is predictable from the full model's hidden states by a linear map fitted on other books, which by our pre-stated reading contradicts a systematic shift (test 24).
+% src: results/v2/reg2_m1m2a_report.json (0.6B: shuffle 0.922 [0.880, 0.964], const 0.908 [0.857, 0.950]; own vs shuffle +0.071 [0.028, 0.118]); reg2_m1m2a_8b_report.json (8B: shuffle 0.822 [0.707, 0.950], const 0.840 [0.748, 0.987]; own vs shuffle +0.046 [0.010, 0.087]); reg2_m3a_8b_report.json (LoRA r41: 1.094 [0.811, 1.418]); OSF registration 2, Section 3 (pre-stated reading)
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/mechanism.pdf}
+\caption{Share of \method{}'s key-token NLL gain over RazorAttention that is kept when each head's own statistics are replaced (validation, 95\% intervals). 75\% is the threshold we fixed in advance for reading the gain as not restoring the discarded content.}
+\label{fig:mech}
+% src: paper/figures/src/make_figures.py mechanism() -> paper/figures/mechanism.pdf; values in paper/figures/mechanism.sources.json (from results/v2/reg2_m1m2a_report.json, reg2_m1m2a_8b_report.json, reg2_m3a_8b_report.json)
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/budget_curves.pdf}
+\caption{Key-token NLL against cache budget on test books (lower is better). Solid lines and filled markers: with \method{}; dashed lines and open markers: the same eviction method without it. RazorAttention cannot reach budgets below about 13\% (0.6B) or 20\% (8B) of the cache, so there \method{} is added to CAKE. KVzip + \method{} was tested at 15\% on both models, and KVzip on \mbox{Qwen3-8B} at 15\% and 25\%. Exact values are in \cref{tab:budgets,tab:scale8b-full}.}
+\label{fig:budgets}
+% src: paper/figures/src/make_figures.py -> paper/figures/budget_curves.pdf; values listed in paper/figures/budget_curves.sources.json (read from results/eval/*_sweep_*_f*.json, *_8b_*_f*.json, gate_full_L8192.json, 8b_full.json)
+\end{figure*}
+
+\paragraph{The output correction carries the gain.}
+Trained separately (RazorAttention at 15\%, validation), the contribution correction $g$ alone recovers \prelim{98.6\%} of \method{}'s gain and the share correction $f$ alone \prelim{15\%}: once the output is corrected, the first-order share suffices (\cref{eq:absorb}).
+% src: mechanism ablations (pre-registered, reported descriptively): results/eval/Qwen3-0.6B-Base_v2abl_value_razor_f15_{pg19_val,syn}.json (1.367), ..._v2abl_gate_razor_f15_{pg19_val,syn}.json (2.136); full control ..._v2nostate_razor_f15_pg19_val.json (1.354)
+
+\paragraph{More memory of the discarded tokens adds nothing.}
+\label{sec:exp-state}
+If lost content were the bottleneck, storing more of it should help.
+It does not: the recurrent state stores 65 times more than \method{}'s statistics, yet the two are indistinguishable at 15\% (test difference \prelim{0.04}, CI [\prelim{$-0.01$}, \prelim{0.10}]), also after three times the training (\cref{app:record}, test 20), and banks of states do not pay for their memory either (\cref{tab:forms}, \cref{app:alloc}).
+Layer-by-layer fitting, which fails, targets each layer's own output on uncompressed inputs rather than the model's predictions.
+Split by whether the evidence was kept (registered), the gain is never significantly larger where it was evicted, though on \mbox{Qwen3-8B} with RazorAttention it leans that way (\cref{app:evidence}).
+% src: results/v2/reg5_evidence_{Qwen3-8B-Base_razor25,Qwen3-8B-Base_cake10,Qwen3-0.6B-Base_razor15,Qwen3-0.6B-Base_cake10}.json (OSF registration 5, Section 3)
+% src: results/eval/Qwen3-0.6B-Base_v2{s2b_razor_bank,nostate_razor}_f{15,35}_pg19_val.json (35%: 0.894 vs 0.893); test: decision_v2ctl_test_f15.json reported block
+
+\paragraph{\method{} or an adapter?}
+An adapter is a valid alternative: on the \mbox{Qwen3-8B} test set it gains \prelim{0.31} nats over RazorAttention, against \method{}'s \prelim{0.26} (CI of the difference [\prelim{$-0.01$}, \prelim{0.11}]), and the two combined gain \prelim{0.35}, so they largely repair the same damage (\cref{app:record}, test 22).
+We present \method{} because it leaves the model's weights untouched and starts exactly at RazorAttention's compensation token; an unmerged adapter costs as much decoding time, and merging it needs a second copy of the attention weights (\prelim{2.8}\,GiB on \mbox{Qwen3-8B}, \cref{app:speed}).
+% src: results/v2/reg5_stack_8b_report.json (OSF registration 5, Section 4; commits 9157a0d stacked TEST committed first, b6104dd report). TEST key NLL: Razor 1.3593, CalKV 1.1034, LoRA 1.0543, stacked 1.0111; LoRA - CalKV -0.0491 [-0.1095, 0.0069]; stacked - CalKV -0.0923 [-0.1383, -0.0511]; stacked - LoRA -0.0432 [-0.0688, -0.0175]; deciding EM 0.9719 / 0.9719 / 0.9781 / 0.9781. LoRA share of CalKV's gain on TEST 1.192 [0.974, 1.463]. VAL: stacked - LoRA -0.025 [-0.079, 0.022].
+% src (speed): results/speed/speed_mem2_Qwen3-8B-Base_L{16384,32768}.json (razor_lora 39.4 vs razor_calkv 39.6 ms at 16K; merged peak +2.81 GiB)
+
+\subsection{\method{} on eviction methods}
+\label{sec:exp-main}
+
+\paragraph{Training-free compensation adds little.}
+On validation books at 15\%, a mean token, ResKV or moments move CAKE's key-token NLL from \prelim{2.25} only to \prelim{2.18}--\prelim{2.36}, and correcting the mean token's share with the key variance (\cref{prop:summary}) makes it far worse (\prelim{3.85}--\prelim{5.85}).
+% src: results/eval/Qwen3-0.6B-Base_v2s1_cake_{mean,reskv,moment,cov,mean2}_f15_pg19_val.json; tuned CAKE: tune_cake_tau12_tau21.5_pg19val.json
+
+\paragraph{Main results.}
+On the test set at 15\% of the cache (\cref{tab:main15} in \cref{app:results}), \method{} lowers RazorAttention's key-token NLL from \prelim{2.61} to \prelim{1.58}, a gain of \prelim{1.04} nats (CI [\prelim{0.83}, \prelim{1.24}]).
+Exact match on the deciding tasks rises by \prelim{0.06} (CI [\prelim{0.02}, \prelim{0.09}]), and multi-turn accuracy from \prelim{0.70} to \prelim{0.91}; multi-key retrieval falls slightly (\prelim{0.95} to \prelim{0.90}).
+% src: results/v2/decision_v2ctl_test_f15.json (FINAL, confirmed by the user); results/eval/Qwen3-0.6B-Base_sweep_v2razornostate_f15.json vs ..._sweep_razor_f15.json
+On CAKE at 15\%, a jointly calibrated state lowers key-token NLL by \prelim{0.31} (CI [\prelim{0.18}, \prelim{0.45}]).
+% src: results/v2/decision_v2_test_f15.json (FINAL); results/eval/Qwen3-0.6B-Base_v2nostate_cake_f15_{pg19_val,multiturn}.json vs ..._v2s2_cake_bank_f15_*.json; validation, single seed
+Below 15\%, where RazorAttention's protected heads alone exceed the budget, we test \method{} on CAKE.
+It lowers key-token NLL by \prelim{0.26} at 5\% (CI [\prelim{0.18}, \prelim{0.35}]) and \prelim{0.32} at 10\% (CI [\prelim{0.22}, \prelim{0.44}]), and raises exact match on the deciding tasks by \prelim{0.17} and \prelim{0.12}; at 5\%, single-needle retrieval rises from \prelim{0.15} to \prelim{0.50}.
+% src: results/v2/decision_v2cakectl_test_f{5,10}.json (FINAL, confirmed by the user); results/eval/Qwen3-0.6B-Base_sweep_{v2cakenostate,cake}_f{5,10}.json
+
+\paragraph{KVzip.}
+KVzip~\citep{kvzip}, which keeps the tokens from which the model can best reconstruct the context (at the cost of an extra pass over it), is the strongest selector we tested: on its own it has a lower key-token NLL than RazorAttention + \method{} at every budget (\prelim{1.29} vs.\ \prelim{1.58} at 15\%).
+At 15\%, KVzip + \method{} lowers key-token NLL by a further \prelim{0.48} nats (CI [\prelim{0.32}, \prelim{0.68}]) to \prelim{0.81}, closing \prelim{82\%} of KVzip's gap to full attention, and raises exact match on the deciding tasks by \prelim{0.19} (CI [\prelim{0.15}, \prelim{0.23}]); multi-value retrieval doubles (\prelim{0.41} to \prelim{0.81}), making it the best method we tested at this budget (\cref{tab:main15}).
+% src: results/v2/decision_v2kvzipctl_test_f15.json (FINAL, user-confirmed 2026-12-01; registered on OSF before its deciding result); results/eval/Qwen3-0.6B-Base_sweep_{v2kvzipnostate,kvzip}_f15.json; gap closed = 0.484 / (1.2946 - 0.7034); KVzip vs Razor+CalKV across budgets: results/eval/Qwen3-0.6B-Base_sweep_kvzip_f{5,...,50}.json
+
+\paragraph{Larger budgets.}
+As the budget grows, RazorAttention keeps more tokens and the gain from \method{} shrinks (\cref{fig:budgets}): \prelim{1.04} nats at 15\%, \prelim{0.35} at 25\%, \prelim{0.17} at 35\% and \prelim{0.07} at 50\%, each passing its pre-registered test (\cref{tab:budgets}).
+At every budget from 5\% to 50\%, \method{} on RazorAttention or CAKE has a lower key-token NLL than every baseline except KVzip (\cref{fig:budgets}); the gain holds on WikiText-2 and across calibration seeds (\cref{app:results}).
+% src: results/v2/decision_v2ctl_test_f{15,25,35,50}.json (all FINAL, confirmed by the user; 25/35/50% from the canonical CPU re-runs); results/eval/Qwen3-0.6B-Base_sweep_*_f{5,10,15,25,35,50}.json
+\paragraph{A fresh held-out set.}
+On PG-19's official validation split (48 books with key tokens) and new synthetic examples (100 per task), registered before it ran and never used before, all four \mbox{Qwen3-0.6B} tests pass: \method{} gains \prelim{0.92} nats on RazorAttention at 15\% (CI [\prelim{0.80}, \prelim{1.05}]) and \prelim{0.42} at 25\% (CI [\prelim{0.33}, \prelim{0.51}]), and \prelim{0.21} and \prelim{0.25} on CAKE at 5\% and 10\% (CIs [\prelim{0.14}, \prelim{0.29}] and [\prelim{0.18}, \prelim{0.34}]), with exact match on the deciding tasks up by \prelim{0.03}--\prelim{0.14}.
+% src: results/v2/decision_holdout06b_{razor15,razor25,cake5,cake10}.json (FINAL, user-confirmed 2026-12-03 ~23:20 IST; OSF registration 2 Section 5); ours c1de6bb + c0753d6 committed before the baselines (3c022cf, f705859); spot-checked from results/eval/Qwen3-0.6B-Base_holdout_*_pg19.json
+
+\subsection{When later questions are unknown}
+\label{sec:exp-shift}
+
+Query-aware methods such as SnapKV and CAKE choose what to keep using the question visible at compression time, so tokens that later questions need may already be gone~\citep{scbench,queryvis}.
+We place four facts in different quarters of the context and ask for them in successive turns, compressing the cache either after the first question or before any question (\cref{tab:shift} in \cref{app:results}).
+
+With no question at compression time, CAKE and SnapKV fail completely, because the recent queries they use to score tokens contain only context.
+RazorAttention, whose retrieval heads do not depend on the question, degrades least.
+\method{} raises its accuracy in this setting from \prelim{0.51} to \prelim{0.75} (gain \prelim{0.24}, CI [\prelim{0.16}, \prelim{0.31}]) and loses nothing when the question is hidden.
+It is also far above the question-independent KVzip (\prelim{0.24}; gain \prelim{0.51}, CI [\prelim{0.41}, \prelim{0.61}]), even though KVzip has the lower key-token NLL.
+Added to KVzip (registered), \method{} raises it from \prelim{0.24} to \prelim{0.90} (CI of the gain [\prelim{0.55}, \prelim{0.78}]), the best result in this setting.
+On the fresh held-out set (100 examples per task), RazorAttention + \method{} answers \prelim{0.80} against \prelim{0.44} for RazorAttention and \prelim{0.27} for KVzip, and KVzip + \method{} \prelim{0.92}.
+% src: results/v2/reg4_report.json (OSF registration 4; test: KVzip+CalKV 0.900 vs KVzip 0.237, +0.662 [0.550, 0.775]; vs Razor+CalKV +0.150 [0.062, 0.237]; holdout vs Razor+CalKV 0.917 vs 0.795, +0.122 [0.090, 0.155]); results/v2/holdoutqs_report.json (holdout Razor+CalKV 0.795 vs Razor 0.440, +0.355 [0.305, 0.405]); ours committed first (1bada2f, 95a0af8; 7d7982d)
+% src: results/v2/testD_report.json contrasts razornostate_vs_razor_mtq_agnostic (+0.2375 [0.1625, 0.3125]), razornostate_vs_kvzip_mtq_agnostic (+0.5125 [0.4125, 0.6125]); validation: results/eval/Qwen3-0.6B-Base_v2D_{razornostate,razor}_f15.json
+
+\subsection{Scaling to \mbox{Qwen3-8B} and longer contexts}
+\label{sec:exp-scale}
+
+We repeated the main comparisons on \mbox{Qwen3-8B-Base} without re-tuning.
+Its protected heads cover 59 of 288 KV heads, so we test RazorAttention at 25--50\% and \method{} on CAKE at 5--15\%.
+% src: results/modal8b/records/joint_8b_{cakecalkv15,calkv25,calkv35,calkv50}_B3.json, joint_8b_cakecalkv{5,10}_B3.fullcurve.json, calibrate_*.log; docs/PLAN.md (8B pilot amendment and extra runs, 2026-11-29)
+
+At 8K tokens, \method{} passes all six pre-registered tests (\cref{fig:budgets}; per-task results in \cref{tab:scale8b-full}).
+On RazorAttention the gain is \prelim{0.26} nats at 25\% and shrinks with the budget, as on 0.6B; it closes \prelim{38\%}, \prelim{30\%} and \prelim{24\%} of RazorAttention's gap to full attention at 25\%, 35\% and 50\%.
+Three calibration seeds give \prelim{0.256}--\prelim{0.295} (\cref{app:record}).
+On a fresh held-out set, registered before it ran (50 never-used PG-19 books, 100 examples per task), the gains replicate: \prelim{0.260} nats on RazorAttention at 25\% (CI [\prelim{0.19}, \prelim{0.33}]; test set \prelim{0.256}) and \prelim{0.146} on CAKE at 10\% (CI [\prelim{0.10}, \prelim{0.20}]; test set \prelim{0.212}), with exact match unchanged.
+% src: results/v2/decision_holdout8b_{razor25,cake10}.json (FINAL, user-confirmed 2026-12-01; OSF registration 2, Section 5); commits ca4b2d4 (ours) -> 1f7c766 (bases) -> dc6ee4f (decisions)
+On a second model family, \mbox{Llama-3.1-8B}, \method{} gains \prelim{0.28} nats on RazorAttention at 25\% (CI [\prelim{0.19}, \prelim{0.36}]; exact match \prelim{+0.016}, CI [\prelim{0.006}, \prelim{0.028}]) and \prelim{0.18} on CAKE at 10\% (CI [\prelim{0.10}, \prelim{0.26}]); on \mbox{Llama-3.2-1B}, \prelim{0.35} and \prelim{0.18} (\cref{app:record}, test 28).
+% src Llama-3.2-1B: results/v2/decision_llama1b_{razor25,cake10}.json (FINAL, user-confirmed 2026-12-05 ~11:40 IST; OSF registration 2 Section 6; all arms MPS fp32; ours 809e89b first)
+% src: results/v2/decision_llama8b_{razor25,cake10}.json (confirmed by the user 2026-12-01; OSF registration 2, Section 6); commits 5e8994e -> c397d17 -> 59f3eae; KVzip contrasts in the decision JSONs' reported blocks
+% src: results/v2/seedrep_8b_f25.json (reported, not deciding; seed 0's CI cited from results/v2/decision_8b_pilot_f25.json)
+On CAKE, below RazorAttention's feasible range, \method{} gains \prelim{0.12}--\prelim{0.22} nats and never lowers exact match on the deciding tasks as a whole, but closes only \prelim{8}--\prelim{11\%} of the gap to full attention.
+% src: results/v2/decision_8b_kvzipctl_f15.json (FINAL, user-confirmed 2026-12-01; registered on OSF); results/eval/Qwen3-8B-Base_8b_{kvzipcalkv,kvzip}_f15.json; gap closed = 0.0708 / (0.8976 - 0.6837) = 33%
+It improves language modelling more than exact recall: neither compressed method approaches full attention on multi-value retrieval or variable tracking.
+% src: results/v2/decision_8b_*.json; gap closed = gain / (base - full 0.684): CAKE5 0.221/2.806 = 8%; CAKE10 0.212/1.930 = 11%; CAKE15 0.117/1.402 = 8%; R25 0.256/0.675 = 38%; R35 0.099/0.326 = 30%; R50 0.039/0.164 = 24%
+\paragraph{Longer contexts.}
+We repeated the two main comparisons on \mbox{Qwen3-8B} at 16K tokens with a 1,024-token window, and the RazorAttention comparison at 32K tokens with a 2,048-token window (\cref{app:record}, tests 11 and 19).
+All three tests pass (\cref{tab:scale8b-full}): on RazorAttention at 25\%, \method{} gains \prelim{0.34} nats at 16K (CI [\prelim{0.25}, \prelim{0.45}]) and \prelim{0.32} at 32K (CI [\prelim{0.20}, \prelim{0.44}]), \prelim{41\%} of the gap to full attention at both lengths (\prelim{38\%} at 8K); on CAKE at 10\% it gains \prelim{0.26} at 16K (CI [\prelim{0.15}, \prelim{0.39}]); exact match is unchanged or slightly higher.
+8K calibrations used unchanged keep \prelim{75}--\prelim{92\%} of these gains.
+% src 32K: results/v2/decision_lc32_razor25.json (FINAL, user-confirmed 2026-12-01 ~20:35 IST; OSF registration 1; ours ef7bdb5 committed before unblinding 16871c6; Vast.ai RTX PRO 6000, comparator re-run on the same GPU; Modal comparator identical); key NLL (18 docs) Razor 1.5677, CalKV 1.2468, full 0.7869 -> gap closed 0.3209 / 0.7808 = 41%; xfer: results/v2/xfer_lc32_from{16k,8k}_f25.json (retained 1.052 / 0.922)
+% src: results/v2/decision_lc16_{f25,cake_f10}.json (FINAL); results/v2/xfer_lc16_f{25,10}.json (REPORTED; retained share 0.754 / 0.807; vs 16K-calibrated -0.0846 [-0.121, -0.053] and -0.0506 [-0.112, +0.006]); gap closed 0.344 / (1.542 - 0.712) = 41%
+\paragraph{A standard benchmark.}
+On RULER~\citep{ruler}, with answers generated from a truly compressed cache, \method{} improves both eviction methods beyond the pre-registered superiority threshold (\cref{tab:ruler}).
+At 16K tokens it adds \prelim{1.21} points to RazorAttention (CI [\prelim{0.77}, \prelim{1.65}]) and \prelim{1.34} to CAKE (CI [\prelim{0.59}, \prelim{2.07}]); at 8K it adds \prelim{1.21} (CI [\prelim{0.85}, \prelim{1.60}]) and \prelim{1.83} (CI [\prelim{1.08}, \prelim{2.60}]).
+The gains come mostly from variable tracking, multi-value retrieval and common-word extraction (\cref{tab:ruler-full}).
+On the post-trained \mbox{Qwen3-8B} at 25\%, RazorAttention drops \prelim{1.5} points below full attention, RazorAttention + \method{} \prelim{1.1} and KVzip \prelim{0.2} with or without \method{}; the gate of \citet{gatingevict}, the closest end-to-end competitor, drops \prelim{0.8} in its own protocol (\cref{app:record}, tests 23--24).
+On six English QA datasets of LongBench with the same model (registered), \method{} is non-inferior on RazorAttention at 25\% (F1 \prelim{+0.40}, CI [\prelim{$-0.08$}, \prelim{0.95}]) and superior on CAKE at 10\% (\prelim{+0.43}, CI [\prelim{0.15}, \prelim{0.75}]); both eviction methods already stay within about one point of full attention there (\prelim{42.6}).
+% src: results/v2/decision_lb_{razor25,cake10}.json (FINAL, user-confirmed 2026-12-03 ~13:30 IST; OSF registration 6 Section 5 / registration 2 Section 7); ours 2ee6ed5 committed before comparators 699c4fc; Razor pair on 599 of 600 rows (1 infeasible 2wikimqa row excluded from both arms)
+% src: results/v2/reg3_gu_report.json (OSF registration 3; commit 228bd24): Gu full 93.796 -> IndexMem 92.992 (drop 0.804); ours full 94.014 -> Razor + CalKV 91.777 (drop 2.237), Razor 90.568 (drop 3.446)
+% src: results/v2/decision_ruler16k_{razor25,cake10}.json (FINAL, user-confirmed 2026-12-01; registered on OSF); results/ruler/Qwen3-8B-Base_ruler16k_n100_{full,razor_calkv,razor,cake_calkv,cake}.json
+
+\begin{table}[t]
+\centering
+\small
+\caption{RULER on \mbox{Qwen3-8B-Base}: average over 13 tasks, 100 examples each, official generators and metrics, greedy decoding from a compressed cache; the better of each pair in bold. Gains with intervals are in the text.}
+\label{tab:ruler}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & 8K tokens & 16K tokens \\
+\midrule
+Full attention & \prelim{94.0} & \prelim{92.3} \\
+\midrule
+RazorAttention + \method{} (25\%) & \best{\prelim{91.8}} & \best{\prelim{88.8}} \\
+RazorAttention (25\%) & \prelim{90.6} & \prelim{87.6} \\
+\midrule
+CAKE + \method{} (10\%) & \best{\prelim{68.9}} & \best{\prelim{69.9}} \\
+CAKE (10\%) & \prelim{67.1} & \prelim{68.6} \\
+\bottomrule
+\end{tabular}
+% src: results/v2/decision_ruler16k_{razor25,cake10}.json and results/v2/decision_ruler8k_{razor25,cake10}.json (all FINAL, user-confirmed 2026-12-01); results/ruler/Qwen3-8B-Base_ruler{8k,16k}_n100_{full,razor_calkv,razor,...}.json
+\end{table}
+

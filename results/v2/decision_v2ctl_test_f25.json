@@ -1,0 +1,226 @@
+{
+ "status": "FINAL (CPU re-run, canonical, per the user's decision 2026-11-29 ~18:20 IST: recompute on CPU, a flip goes back to the user; no flip: identical to the user-confirmed MPS decision, key-NLL +0.3541)",
+ "rule": "Pre-registered TEST decision: sweep_v2razornostate_f25 vs sweep_razor_f25, fixed sweep spec. Deciding tasks by the ceiling / floor rule (full-attention test EM >= 0.8 on gate_full_L8192; floor sweep_streaming_f25 (StreamingLLM, same budget) below full with bootstrap lower bound > 0); PG-19 key-NLL always decides. Pass iff (key-NLL gain lower 95% bound > 0 AND deciding EM gain >= -0.05) OR (EM gain lower bound > 0 AND key-NLL gain >= -0.01). Paired bootstrap over documents / examples, 10k resamples.",
+ "ours": "sweep_v2razornostate_f25",
+ "ref": "sweep_razor_f25",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "deciding": {
+  "key_nll_gain": 0.35410836338996887,
+  "key_ci95": [
+   0.24366994872689246,
+   0.47729194745421405
+  ],
+  "n_docs": 20,
+  "em_gain": 0.01875,
+  "em_ci95": [
+   -0.021875,
+   0.053125
+  ],
+  "pass": true,
+  "per_task_em": {
+   "niah_single": {
+    "ours": 1.0,
+    "ref": 1.0
+   },
+   "niah_multikey": {
+    "ours": 0.9,
+    "ref": 0.95
+   },
+   "niah_multivalue": {
+    "ours": 0.675,
+    "ref": 0.625
+   },
+   "vartrack": {
+    "ours": 0.125,
+    "ref": 0.0625
+   },
+   "cwe": {
+    "ours": 0.09999999999999999,
+    "ref": 0.08333333333333333
+   },
+   "multiturn": {
+    "ours": 0.8375,
+    "ref": 0.7625
+   }
+  }
+ },
+ "decision": "pass",
+ "key_nll_gain": 0.35410836338996887,
+ "key_ci95": [
+  0.24366994872689246,
+  0.47729194745421405
+ ],
+ "em_gain": 0.01875,
+ "em_ci95": [
+  -0.021875,
+  0.053125
+ ],
+ "reported_not_deciding": {
+  "cake": {
+   "key_nll_gain": 1.2189025461673737,
+   "key_ci95": [
+    0.7325996544957161,
+    1.7974297058582305
+   ],
+   "n_docs": 20,
+   "em_gain": 0.075,
+   "em_ci95": [
+    0.00625,
+    0.146875
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.9
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.9
+    },
+    "niah_multivalue": {
+     "ours": 0.675,
+     "ref": 0.5625
+    },
+    "vartrack": {
+     "ours": 0.125,
+     "ref": 0.3125
+    },
+    "cwe": {
+     "ours": 0.09999999999999999,
+     "ref": 0.08333333333333333
+    },
+    "multiturn": {
+     "ours": 0.8375,
+     "ref": 0.75
+    }
+   }
+  },
+  "snapkv": {
+   "key_nll_gain": 1.3198865056037903,
+   "key_ci95": [
+    0.7815481098741293,
+    1.9293952196091408
+   ],
+   "n_docs": 20,
+   "em_gain": 0.096875,
+   "em_ci95": [
+    0.03125,
+    0.165625
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.9
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.9
+    },
+    "niah_multivalue": {
+     "ours": 0.675,
+     "ref": 0.5375
+    },
+    "vartrack": {
+     "ours": 0.125,
+     "ref": 0.3375
+    },
+    "cwe": {
+     "ours": 0.09999999999999999,
+     "ref": 0.05
+    },
+    "multiturn": {
+     "ours": 0.8375,
+     "ref": 0.6875
+    }
+   }
+  },
+  "streaming": {
+   "key_nll_gain": 1.3481139302253724,
+   "key_ci95": [
+    0.7181479018926621,
+    2.01941597789526
+   ],
+   "n_docs": 20,
+   "em_gain": 0.709375,
+   "em_ci95": [
+    0.634375,
+    0.778125
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.25
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.1
+    },
+    "niah_multivalue": {
+     "ours": 0.675,
+     "ref": 0.0625
+    },
+    "vartrack": {
+     "ours": 0.125,
+     "ref": 0.025
+    },
+    "cwe": {
+     "ours": 0.09999999999999999,
+     "ref": 0.09999999999999999
+    },
+    "multiturn": {
+     "ours": 0.8375,
+     "ref": 0.1625
+    }
+   }
+  },
+  "lighttransfer": {
+   "key_nll_gain": 3.2418382942676542,
+   "key_ci95": [
+    2.777406214699149,
+    3.7300173147022724
+   ],
+   "n_docs": 20,
+   "em_gain": 0.85,
+   "em_ci95": [
+    0.8,
+    0.89375
+   ],
+   "pass": true,
+   "per_task_em": {
+    "niah_single": {
+     "ours": 1.0,
+     "ref": 0.0
+    },
+    "niah_multikey": {
+     "ours": 0.9,
+     "ref": 0.0
+    },
+    "niah_multivalue": {
+     "ours": 0.675,
+     "ref": 0.0125
+    },
+    "vartrack": {
+     "ours": 0.125,
+     "ref": 0.0
+    },
+    "cwe": {
+     "ours": 0.09999999999999999,
+     "ref": 0.03333333333333333
+    },
+    "multiturn": {
+     "ours": 0.8375,
+     "ref": 0.0
+    }
+   }
+  }
+ }
+}

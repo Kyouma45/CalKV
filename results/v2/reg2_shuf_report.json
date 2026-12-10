@@ -1,0 +1,59 @@
+{
+ "status": "REPORTED (registration 2, 0.6B shuf, VALIDATION, Razor @15%)",
+ "n_docs": 18,
+ "razor_rows": "tune_razor_razor_frac0.1_pg19val",
+ "calkv_rows": "v2nostate_razor_f15_pg19_val",
+ "calkv_gain": [
+  0.9149846500820584,
+  0.6751164853572845,
+  1.169019410510858
+ ],
+ "variants": {
+  "shuf_trained_own": {
+   "key_nll": {
+    "razor": 2.269256158007516,
+    "calkv": 1.3542715079254575,
+    "variant": 1.3507442722717922
+   },
+   "gain": [
+    0.9185118857357237,
+    0.6778886978411013,
+    1.1742350070840781
+   ],
+   "share_of_calkv_gain": [
+    1.0038549670241452,
+    0.9636430167642905,
+    1.0397980157320912
+   ],
+   "variant_minus_calkv": [
+    -0.0035272356536653307,
+    -0.03697850770420498,
+    0.03432489033374521
+   ],
+   "reading": "B (distribution-shift repair)"
+  },
+  "shuf_trained_shuffled": {
+   "key_nll": {
+    "razor": 2.269256158007516,
+    "calkv": 1.3542715079254575,
+    "variant": 1.3963132699330647
+   },
+   "gain": [
+    0.872942888074451,
+    0.6493464379674859,
+    1.1110513284802435
+   ],
+   "share_of_calkv_gain": [
+    0.9540519482989829,
+    0.8997003643236757,
+    1.0066548963909534
+   ],
+   "variant_minus_calkv": [
+    0.042041762007607356,
+    -0.005243821193774539,
+    0.0985166190399064
+   ],
+   "reading": "B (distribution-shift repair)"
+  }
+ }
+}

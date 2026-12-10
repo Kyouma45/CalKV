@@ -1,0 +1,93 @@
+{
+ "status": "REPORTED (registration 6 \u00a73, OSF w6q72)",
+ "model": "Qwen3-8B-Base",
+ "transfer_from": "razor25",
+ "budgets": {
+  "35": {
+   "xfer": "8b_xfer25_calkv_f35",
+   "ref": "8b_razor_f35",
+   "cal": "8b_calkv_f35",
+   "deciding_tasks": [
+    "niah_single",
+    "niah_multikey",
+    "niah_multivalue",
+    "multiturn"
+   ],
+   "n_docs": 20,
+   "key_nll": {
+    "ref": 1.0097377389669417,
+    "xfer": 0.8970085144042969,
+    "cal": 0.9107936948537827
+   },
+   "key_gain_xfer": [
+    0.11272922456264496,
+    0.0780681399255991,
+    0.1496752717345953
+   ],
+   "key_gain_cal": [
+    0.09894404411315919,
+    0.056990956813097,
+    0.14371470309793943
+   ],
+   "key_share_of_cal_gain": [
+    1.1393229938501412,
+    0.9226430021975701,
+    1.6211543235569241
+   ],
+   "em_gain_xfer": [
+    0.009375,
+    0.0,
+    0.01875
+   ],
+   "em_gain_cal": [
+    0.00625,
+    0.0,
+    0.015625
+   ],
+   "n_em": 20
+  },
+  "50": {
+   "xfer": "8b_xfer25_calkv_f50",
+   "ref": "8b_razor_f50",
+   "cal": "8b_calkv_f50",
+   "deciding_tasks": [
+    "niah_single",
+    "niah_multikey",
+    "niah_multivalue",
+    "multiturn"
+   ],
+   "n_docs": 20,
+   "key_nll": {
+    "ref": 0.8481482520699501,
+    "xfer": 0.7986284755170345,
+    "cal": 0.8091331355273723
+   },
+   "key_gain_xfer": [
+    0.049519776552915576,
+    0.027745504733175042,
+    0.07624602993950245
+   ],
+   "key_gain_cal": [
+    0.03901511654257774,
+    0.0051461866684258,
+    0.07739476047456265
+   ],
+   "key_share_of_cal_gain": [
+    1.2692458959817268,
+    0.7340821316176084,
+    5.007042241756708
+   ],
+   "em_gain_xfer": [
+    0.00625,
+    0.0,
+    0.015625
+   ],
+   "em_gain_cal": [
+    0.00625,
+    0.0,
+    0.015625
+   ],
+   "n_em": 20
+  }
+ }
+}

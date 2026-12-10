@@ -1,0 +1,61 @@
+{
+ "figure": "mechanism.pdf",
+ "values (label, model, file, share %, CI lo, CI hi)": [
+  [
+   "Another document's\nstatistics",
+   "0.6B",
+   "reg2_m1m2a_report.json",
+   92.2,
+   88.0,
+   96.4
+  ],
+  [
+   "Another document's\nstatistics",
+   "8B",
+   "reg2_m1m2a_8b_report.json",
+   82.2,
+   70.7,
+   95.0
+  ],
+  [
+   "Average statistics\nof training books",
+   "0.6B",
+   "reg2_m1m2a_report.json",
+   90.8,
+   85.7,
+   95.0
+  ],
+  [
+   "Average statistics\nof training books",
+   "8B",
+   "reg2_m1m2a_8b_report.json",
+   84.0,
+   74.8,
+   98.7
+  ],
+  [
+   "Learned constants\ninstead of statistics",
+   "0.6B",
+   "reg2_m2b_report.json",
+   93.6,
+   88.9,
+   97.9
+  ],
+  [
+   "LoRA of equal size,\nno statistics",
+   "0.6B",
+   "reg2_m3a_report.json",
+   109.7,
+   96.6,
+   124.3
+  ],
+  [
+   "LoRA of equal size,\nno statistics",
+   "8B",
+   "reg2_m3a_8b_report.json",
+   109.4,
+   81.1,
+   141.8
+  ]
+ ]
+}

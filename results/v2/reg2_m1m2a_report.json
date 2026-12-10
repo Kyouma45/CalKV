@@ -1,0 +1,50 @@
+{
+ "status": "REPORTED (registration 2, M1 / M2a; VALIDATION)",
+ "razor_rows": "tune_razor_razor_frac0.1_pg19val",
+ "calkv_rows": "v2nostate_razor_f15_pg19_val",
+ "files": "results/eval/Qwen3-0.6B-Base_statsctl_razor15_{own,shuffle,const}_{pg19_val,<task>}.json",
+ "n_docs_key": 18,
+ "key_nll": {
+  "razor": 2.269256158007516,
+  "calkv_own": 1.3542715079254575,
+  "m1_shuffle": 1.4254668570227094,
+  "m2a_const": 1.438835534784529
+ },
+ "calkv_gain": [
+  0.9149846500820584,
+  0.6751164853572845,
+  1.169019410510858
+ ],
+ "variants": {
+  "shuffle": {
+   "gain": 0.8437893009848065,
+   "share": 0.9221895699661553,
+   "ci": [
+    0.880241687869746,
+    0.9641008697930741
+   ],
+   "vs_own": 0.07119534909725189,
+   "vs_own_ci": [
+    0.02820774962504705,
+    0.11834010250038571
+   ],
+   "reading": "B (distribution-shift repair)"
+  },
+  "const": {
+   "gain": 0.8304206232229868,
+   "share": 0.9075787480680821,
+   "ci": [
+    0.8565405487377509,
+    0.9502254478397822
+   ],
+   "vs_own": 0.08456402685907152,
+   "vs_own_ci": [
+    0.04196922290656302,
+    0.13056324852837456
+   ],
+   "reading": "B (distribution-shift repair)"
+  }
+ },
+ "parity_own_vs_existing_max_abs_key_nll": 0.0,
+ "rule": ">= 75% of CalKV's VAL key-NLL gain kept -> B (distribution-shift repair); <= 25% -> A (discarded content matters); else mixed. If B or mixed after M1: one calibration trained with shuffled statistics."
+}

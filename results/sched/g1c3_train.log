@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:44,  1.88it/s]Loading weights:  79%|███████▉  | 245/310 [00:00<00:00, 508.81it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 402.48it/s]
+scripts/g1_reskv_train.py:170: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+step 26: selections reused in the backward recompute: 28
+step   50 train=0.0559 val=0.0524 (2773s)
+step   75 train=0.0298 val=0.0517 (5658s)
+step  100 train=0.0336 val=0.0512 (8625s)
+step  125 train=0.0274 val=0.0512 (11450s)
+step  150 train=0.0070 val=0.0511 (14564s)
+step  175 train=0.0725 val=0.0511 (17624s)
+step  199 train=0.0640 val=0.0511 (20358s)
+saved g1_joint

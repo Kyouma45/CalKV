@@ -1,0 +1,336 @@
+{
+ "status": "registration 5 \u00a75 fp32 parity gate (before any timing)",
+ "model": "Qwen/Qwen3-8B-Base",
+ "dtype": "torch.float32",
+ "L": 16384,
+ "P": 15360,
+ "docs": [
+  0,
+  1
+ ],
+ "args": {
+  "L": 16384,
+  "W": 2048,
+  "razor_frac": 0.25,
+  "cake_frac": 0.1,
+  "razor_tag": "lc16_calkv25",
+  "cake_tag": "lc16_cakecalkv10",
+  "lora_tag": "8b_lora25",
+  "lora_rank": 41,
+  "fused": "reduce-overhead",
+  "methods": "full,razor,razor_calkv,cake,cake_calkv,razor_lora,razor_lora_merged"
+ },
+ "torch": "2.14.0+cu130",
+ "cuda_runtime": "13.0",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "gpu_driver": "580.196.07",
+ "thresholds": {
+  "abs_dnll": 0.0001,
+  "argmax_agree": 0.999,
+  "max_abs_dlogit": 0.05,
+  "kv_fraction": 0.001
+ },
+ "methods": {
+  "full": {
+   "B1": {
+    "nll_sim": 1.8196579217910767,
+    "nll_dec": 1.819657564163208,
+    "max_abs_dlogit": 0.007398128509521484,
+    "argmax_agree": 1.0,
+    "kv_sim": 1.0,
+    "kv_dec": 1.0,
+    "dnll": -3.5762786865234375e-07,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.8196579217910767,
+     "nll_dec": 1.8196579217910767,
+     "max_abs_dlogit": 0.007391929626464844,
+     "argmax_agree": 1.0,
+     "kv_sim": 1.0,
+     "kv_dec": 1.0,
+     "dnll": 0.0,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.841268539428711,
+     "nll_dec": 2.8412692546844482,
+     "max_abs_dlogit": 0.0004296302795410156,
+     "argmax_agree": 1.0,
+     "kv_sim": 1.0,
+     "kv_dec": 1.0,
+     "dnll": 7.152557373046875e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 8847360,
+    "kept": 8847360,
+    "padded": 0,
+    "padded_fraction": 0.0
+   },
+   "fused_mode": null,
+   "seconds": 31.5
+  },
+  "razor": {
+   "B1": {
+    "nll_sim": 1.8578037023544312,
+    "nll_dec": 1.8578033447265625,
+    "max_abs_dlogit": 0.0062618255615234375,
+    "argmax_agree": 1.0,
+    "kv_sim": 0.2499500415943287,
+    "kv_dec": 0.2499500415943287,
+    "dnll": -3.5762786865234375e-07,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.8578037023544312,
+     "nll_dec": 1.8578028678894043,
+     "max_abs_dlogit": 0.004547119140625,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.2499500415943287,
+     "kv_dec": 0.2499500415943287,
+     "dnll": -8.344650268554688e-07,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.903491497039795,
+     "nll_dec": 2.903491973876953,
+     "max_abs_dlogit": 0.0005178451538085938,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.2499500415943287,
+     "kv_dec": 0.2499500415943287,
+     "dnll": 4.76837158203125e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 2210940,
+    "kept": 2210940,
+    "padded": 0,
+    "padded_fraction": 0.0
+   },
+   "fused_mode": null,
+   "seconds": 32.0
+  },
+  "razor_calkv": {
+   "B1": {
+    "nll_sim": 1.8445415496826172,
+    "nll_dec": 1.844541072845459,
+    "max_abs_dlogit": 0.0010561943054199219,
+    "argmax_agree": 1.0,
+    "kv_sim": 0.24989827473958334,
+    "kv_dec": 0.24989827473958334,
+    "dnll": -4.76837158203125e-07,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.8445415496826172,
+     "nll_dec": 1.8445415496826172,
+     "max_abs_dlogit": 0.0010175704956054688,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.24989827473958334,
+     "kv_dec": 0.24989827473958334,
+     "dnll": 0.0,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.8789141178131104,
+     "nll_dec": 2.8789143562316895,
+     "max_abs_dlogit": 0.0024013519287109375,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.24989827473958334,
+     "kv_dec": 0.24989827473958334,
+     "dnll": 2.384185791015625e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 2210482,
+    "kept": 2210482,
+    "padded": 0,
+    "padded_fraction": 0.0
+   },
+   "fused_mode": "reduce-overhead",
+   "seconds": 56.3
+  },
+  "cake": {
+   "B1": {
+    "nll_sim": 1.881808876991272,
+    "nll_dec": 1.881815791130066,
+    "max_abs_dlogit": 0.020219802856445312,
+    "argmax_agree": 1.0,
+    "kv_sim": 0.1,
+    "kv_dec": 0.1,
+    "dnll": 6.9141387939453125e-06,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.881808876991272,
+     "nll_dec": 1.8818163871765137,
+     "max_abs_dlogit": 0.020223617553710938,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.1,
+     "kv_dec": 0.1,
+     "dnll": 7.510185241699219e-06,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.920180320739746,
+     "nll_dec": 2.920179843902588,
+     "max_abs_dlogit": 0.0017986297607421875,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.09999457465277778,
+     "kv_dec": 0.09999457465277778,
+     "dnll": -4.76837158203125e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 929520,
+    "kept": 884712,
+    "padded": 44808,
+    "padded_fraction": 0.04820552543248128
+   },
+   "fused_mode": null,
+   "seconds": 56.9
+  },
+  "cake_calkv": {
+   "B1": {
+    "nll_sim": 1.8764441013336182,
+    "nll_dec": 1.87644362449646,
+    "max_abs_dlogit": 0.0005664825439453125,
+    "argmax_agree": 1.0,
+    "kv_sim": 0.09999819155092593,
+    "kv_dec": 0.09999819155092593,
+    "dnll": -4.76837158203125e-07,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.8764441013336182,
+     "nll_dec": 1.8764435052871704,
+     "max_abs_dlogit": 0.0005702972412109375,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.09999819155092593,
+     "kv_dec": 0.09999819155092593,
+     "dnll": -5.960464477539062e-07,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.9050536155700684,
+     "nll_dec": 2.9050533771514893,
+     "max_abs_dlogit": 0.00029277801513671875,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.1000072337962963,
+     "kv_dec": 0.1000072337962963,
+     "dnll": -2.384185791015625e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 928976,
+    "kept": 884184,
+    "padded": 44792,
+    "padded_fraction": 0.04821653088992611
+   },
+   "fused_mode": "reduce-overhead",
+   "seconds": 57.2
+  },
+  "razor_lora": {
+   "B1": {
+    "nll_sim": 1.8442338705062866,
+    "nll_dec": 1.8442342281341553,
+    "max_abs_dlogit": 0.0011548995971679688,
+    "argmax_agree": 1.0,
+    "kv_sim": 0.24984650788483798,
+    "kv_dec": 0.24984650788483798,
+    "dnll": 3.5762786865234375e-07,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.8442338705062866,
+     "nll_dec": 1.844233751296997,
+     "max_abs_dlogit": 0.0012960433959960938,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.24984650788483798,
+     "kv_dec": 0.24984650788483798,
+     "dnll": -1.1920928955078125e-07,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.8733348846435547,
+     "nll_dec": 2.873335361480713,
+     "max_abs_dlogit": 0.0003376007080078125,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.24984650788483798,
+     "kv_dec": 0.24984650788483798,
+     "dnll": 4.76837158203125e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 2210482,
+    "kept": 2210482,
+    "padded": 0,
+    "padded_fraction": 0.0
+   },
+   "fused_mode": null,
+   "seconds": 32.2
+  },
+  "razor_lora_merged": {
+   "B1": {
+    "nll_sim": 1.8442338705062866,
+    "nll_dec": 1.8442339897155762,
+    "max_abs_dlogit": 0.0015306472778320312,
+    "argmax_agree": 1.0,
+    "kv_sim": 0.24984650788483798,
+    "kv_dec": 0.24984650788483798,
+    "dnll": 1.1920928955078125e-07,
+    "pass": true
+   },
+   "B2": [
+    {
+     "nll_sim": 1.8442338705062866,
+     "nll_dec": 1.844233512878418,
+     "max_abs_dlogit": 0.0009479522705078125,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.24984650788483798,
+     "kv_dec": 0.24984650788483798,
+     "dnll": -3.5762786865234375e-07,
+     "pass": true
+    },
+    {
+     "nll_sim": 2.8733348846435547,
+     "nll_dec": 2.873335599899292,
+     "max_abs_dlogit": 0.000308990478515625,
+     "argmax_agree": 1.0,
+     "kv_sim": 0.24984650788483798,
+     "kv_dec": 0.24984650788483798,
+     "dnll": 7.152557373046875e-07,
+     "pass": true
+    }
+   ],
+   "B2_padding": {
+    "slots": 2210482,
+    "kept": 2210482,
+    "padded": 0,
+    "padded_fraction": 0.0
+   },
+   "fused_mode": null,
+   "seconds": 32.1
+  }
+ },
+ "gates": {
+  "kv_release_B1": true,
+  "skip_protected_readout_B1": true,
+  "batched_layout_B2": true
+ },
+ "fused_mode": "reduce-overhead",
+ "parity_ok": true
+}

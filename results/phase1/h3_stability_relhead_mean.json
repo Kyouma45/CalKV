@@ -1,0 +1,134 @@
+{
+ "stat": "relhead_mean",
+ "tasks": [
+  "prose",
+  "niah",
+  "aggregation",
+  "vartrack"
+ ],
+ "source": "results/phase1/tasks_L4096.pt",
+ "W": 512,
+ "L": 4096,
+ "cross_task_rho": {
+  "prose|prose": {
+   "full": 0.9999999999999998,
+   "scorer": 0.9999999999999998
+  },
+  "prose|niah": {
+   "full": 0.9764641488779421,
+   "scorer": 0.916256157635468
+  },
+  "prose|aggregation": {
+   "full": 0.8018609742747673,
+   "scorer": 0.79584017515052
+  },
+  "prose|vartrack": {
+   "full": 0.9912424740010948,
+   "scorer": 0.9053092501368363
+  },
+  "niah|prose": {
+   "full": 0.9764641488779421,
+   "scorer": 0.916256157635468
+  },
+  "niah|niah": {
+   "full": 0.9999999999999998,
+   "scorer": 0.9999999999999998
+  },
+  "niah|aggregation": {
+   "full": 0.7624521072796935,
+   "scorer": 0.8243021346469621
+  },
+  "niah|vartrack": {
+   "full": 0.9852216748768472,
+   "scorer": 0.9737274220032841
+  },
+  "aggregation|prose": {
+   "full": 0.8018609742747673,
+   "scorer": 0.79584017515052
+  },
+  "aggregation|niah": {
+   "full": 0.7624521072796935,
+   "scorer": 0.8243021346469621
+  },
+  "aggregation|aggregation": {
+   "full": 0.9999999999999998,
+   "scorer": 0.9999999999999998
+  },
+  "aggregation|vartrack": {
+   "full": 0.8122605363984675,
+   "scorer": 0.8434592227695675
+  },
+  "vartrack|prose": {
+   "full": 0.9912424740010948,
+   "scorer": 0.9053092501368363
+  },
+  "vartrack|niah": {
+   "full": 0.9852216748768472,
+   "scorer": 0.9737274220032841
+  },
+  "vartrack|aggregation": {
+   "full": 0.8122605363984675,
+   "scorer": 0.8434592227695675
+  },
+  "vartrack|vartrack": {
+   "full": 0.9999999999999998,
+   "scorer": 0.9999999999999998
+  }
+ },
+ "scorer_vs_full": {
+  "prose": {
+   "rho_mean_scores": 0.9852216748768472,
+   "rho_per_input_median": 0.9704433497536945
+  },
+  "niah": {
+   "rho_mean_scores": 0.9655172413793103,
+   "rho_per_input_median": 0.9151614668856047
+  },
+  "aggregation": {
+   "rho_mean_scores": 0.9365079365079365,
+   "rho_per_input_median": 0.9381499726327313
+  },
+  "vartrack": {
+   "rho_mean_scores": 0.9425287356321838,
+   "rho_per_input_median": 0.9315818281335522
+  }
+ },
+ "bottom_k": {
+  "full_k8": {
+   "jaccard_min": 0.7777777777777778,
+   "jaccard_mean": 0.8888888888888888,
+   "static_prose_regret_mean": 0.005316287744790316,
+   "static_prose_regret_max": 0.021030092611908913
+  },
+  "full_k12": {
+   "jaccard_min": 0.6,
+   "jaccard_mean": 0.7999999999999999,
+   "static_prose_regret_mean": 0.00802441593259573,
+   "static_prose_regret_max": 0.03167065605521202
+  },
+  "full_k16": {
+   "jaccard_min": 0.5238095238095238,
+   "jaccard_mean": 0.7110488639900404,
+   "static_prose_regret_mean": 0.010045201517641544,
+   "static_prose_regret_max": 0.03134036809206009
+  },
+  "scorer_k8": {
+   "jaccard_min": 0.7777777777777778,
+   "jaccard_mean": 0.8888888888888888,
+   "static_prose_regret_mean": 0.007895979098975658,
+   "static_prose_regret_max": 0.025835564360022545
+  },
+  "scorer_k12": {
+   "jaccard_min": 0.7142857142857143,
+   "jaccard_mean": 0.8571428571428572,
+   "static_prose_regret_mean": 0.009585767053067684,
+   "static_prose_regret_max": 0.029279494658112526
+  },
+  "scorer_k16": {
+   "jaccard_min": 0.6,
+   "jaccard_mean": 0.7169590643274854,
+   "static_prose_regret_mean": 0.016692372038960457,
+   "static_prose_regret_max": 0.07267458736896515
+  }
+ }
+}

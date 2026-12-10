@@ -1,0 +1,19 @@
+
+### 19:16:15 /usr/local/bin/python -u scripts/eval_suite.py --method razor --razor_frac 0.1 --frac 0.25 --tasks pg19_val --n_docs 1 --n 1 --seed 0 --L 32768 --W 2048 --key_W 2048 --n_sink 4 --name lc32_razor_f25_val1doc
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 55/399 [00:00<00:02, 133.46it/s]Loading weights:  17%|█▋        | 69/399 [00:01<00:08, 40.76it/s] Loading weights:  21%|██        | 84/399 [00:01<00:06, 51.31it/s]Loading weights:  25%|██▌       | 100/399 [00:01<00:04, 62.60it/s]Loading weights:  33%|███▎      | 133/399 [00:01<00:02, 96.94it/s]Loading weights:  48%|████▊     | 191/399 [00:01<00:01, 167.42it/s]Loading weights:  54%|█████▍    | 217/399 [00:02<00:01, 158.05it/s]Loading weights: 100%|██████████| 399/399 [00:02<00:00, 189.09it/s]
+19:17:06 pg19_val         {"nll": 2.1236, "nll_key": 1.2867, "nll_far": 2.4168}
+### rc=0
+
+### 19:17:10 /usr/local/bin/python -u scripts/eval_suite.py --method cake --tau1 2 --tau2 1.5 --frac 0.10 --tasks pg19_val --n_docs 1 --n 1 --seed 0 --L 32768 --W 2048 --key_W 2048 --n_sink 4 --name lc32_cake_f10_val1doc
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 16022.74it/s]
+19:17:44 pg19_val         {"nll": 2.1587, "nll_key": 4.11, "nll_far": 2.6108}
+### rc=0
+
+### 19:17:50 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector razor --frac 0.25 --tag lc32_probe --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 32768 --cont 1024 --n_val_books 1 --max_steps_probe 3 --eval_every 2
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 15917.13it/s]
+[W1129 19:18:15.631375887 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3355443200 bytes (free: 1251016704, total: 102038896640).
+step 0 grad: params with nonzero grad 144/288
+step    0 train_kl=0.0536 val_kl=0.0390 peak=49.1GB (133s)
+step    2 train_kl=0.0578 val_kl=0.0393 peak=49.4GB (365s)
+{"peak_gb": 49.417447090148926, "s_per_step": 121.7}
+### rc=0

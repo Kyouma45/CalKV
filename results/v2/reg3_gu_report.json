@@ -1,0 +1,262 @@
+{
+ "status": "REPORTED (registration 3, filed f2v9e; PLAN 90f55c6: drop from each model's own full attention)",
+ "published_gu": {
+  "indexmem_8k_75pct": 90.14,
+  "full_kv": 93.86
+ },
+ "gu": {
+  "model": "Qwen/Qwen3-8B (post-trained; thinking off)",
+  "protocol": "their RULER preset (mask mode)",
+  "repo_commit": "dbcb3d3779721463303a3aba43925deb8316667f",
+  "gate": {
+   "hub": "marcusguhao/IndexMem-Qwen3-8B/indexmem.pt",
+   "sha256": "03df666d595a00f106540aabe168cdb904dedc8fc8db1f9b8a82807ae77e99c0",
+   "hub_revision": "c92e04c967189d320294538a61a0aa14f897a584"
+  },
+  "full_reference_row": {
+   "label": "their harness, full attention (the sanity-gate run)",
+   "avg_official_ruler": 93.79615384615384,
+   "avg_their_scorer": 93.79615384615384,
+   "tasks": {
+    "cwe": 97.6,
+    "fwe": 86.0,
+    "niah_multikey_1": 100.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 100.0,
+    "niah_multivalue": 99.75,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 78.0,
+    "qa_2": 59.0,
+    "vt": 100.0
+   }
+  },
+  "indexmem_25pct": {
+   "avg_official_ruler": 92.9923076923077,
+   "avg_their_scorer": 92.9923076923077,
+   "tasks": {
+    "cwe": 96.9,
+    "fwe": 84.0,
+    "niah_multikey_1": 100.0,
+    "niah_multikey_2": 98.0,
+    "niah_multikey_3": 99.0,
+    "niah_multiquery": 99.25,
+    "niah_multivalue": 99.75,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 98.0,
+    "qa_1": 73.0,
+    "qa_2": 61.0,
+    "vt": 100.0
+   },
+   "drop_from_own_full": 0.8038461538461377,
+   "drop_from_own_full_their_scorer": 0.8038461538461377,
+   "task_drop": {
+    "cwe": 0.6999999999999886,
+    "fwe": 2.0,
+    "niah_multikey_1": 0.0,
+    "niah_multikey_2": 1.0,
+    "niah_multikey_3": 1.0,
+    "niah_multiquery": 0.75,
+    "niah_multivalue": 0.0,
+    "niah_single_1": 0.0,
+    "niah_single_2": 0.0,
+    "niah_single_3": 2.0,
+    "qa_1": 5.0,
+    "qa_2": -2.0,
+    "vt": 0.0
+   }
+  }
+ },
+ "ours": {
+  "model": "Qwen/Qwen3-8B-Base",
+  "protocol": "registration 2 \u00a77 (prompt compressed once, real decoding)",
+  "full": {
+   "avg": 94.01410256410257,
+   "tasks": {
+    "cwe": 98.6,
+    "fwe": 89.33333333333331,
+    "niah_multikey_1": 99.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 99.5,
+    "niah_multivalue": 98.75,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 81.0,
+    "qa_2": 57.0,
+    "vt": 100.0
+   }
+  },
+  "razor_25": {
+   "avg": 90.56794871794871,
+   "tasks": {
+    "cwe": 89.8,
+    "fwe": 89.33333333333331,
+    "niah_multikey_1": 99.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 97.5,
+    "niah_multivalue": 74.75,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 81.0,
+    "qa_2": 57.0,
+    "vt": 90.0
+   },
+   "drop_from_own_full": 3.4461538461538623,
+   "task_drop": {
+    "cwe": 8.799999999999997,
+    "fwe": 0.0,
+    "niah_multikey_1": 0.0,
+    "niah_multikey_2": 0.0,
+    "niah_multikey_3": 0.0,
+    "niah_multiquery": 2.0,
+    "niah_multivalue": 24.0,
+    "niah_single_1": 0.0,
+    "niah_single_2": 0.0,
+    "niah_single_3": 0.0,
+    "qa_1": 0.0,
+    "qa_2": 0.0,
+    "vt": 10.0
+   },
+   "kv_fraction": 0.2499434701735502
+  },
+  "razor_calkv_25": {
+   "avg": 91.77692307692307,
+   "tasks": {
+    "cwe": 93.1,
+    "fwe": 88.0,
+    "niah_multikey_1": 99.0,
+    "niah_multikey_2": 99.0,
+    "niah_multikey_3": 100.0,
+    "niah_multiquery": 98.75,
+    "niah_multivalue": 80.25,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 100.0,
+    "qa_1": 82.0,
+    "qa_2": 57.0,
+    "vt": 96.0
+   },
+   "drop_from_own_full": 2.237179487179503,
+   "task_drop": {
+    "cwe": 5.5,
+    "fwe": 1.3333333333333144,
+    "niah_multikey_1": 0.0,
+    "niah_multikey_2": 0.0,
+    "niah_multikey_3": 0.0,
+    "niah_multiquery": 0.75,
+    "niah_multivalue": 18.5,
+    "niah_single_1": 0.0,
+    "niah_single_2": 0.0,
+    "niah_single_3": 0.0,
+    "qa_1": -1.0,
+    "qa_2": 0.0,
+    "vt": 4.0
+   },
+   "kv_fraction": 0.24983951744978689
+  },
+  "cake_10": {
+   "avg": 67.0525641025641,
+   "tasks": {
+    "cwe": 49.6,
+    "fwe": 77.33333333333333,
+    "niah_multikey_1": 99.0,
+    "niah_multikey_2": 42.0,
+    "niah_multikey_3": 8.0,
+    "niah_multiquery": 93.0,
+    "niah_multivalue": 62.75,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 8.0,
+    "qa_1": 77.0,
+    "qa_2": 55.0,
+    "vt": 100.0
+   },
+   "drop_from_own_full": 26.961538461538467,
+   "task_drop": {
+    "cwe": 48.99999999999999,
+    "fwe": 11.999999999999986,
+    "niah_multikey_1": 0.0,
+    "niah_multikey_2": 57.0,
+    "niah_multikey_3": 92.0,
+    "niah_multiquery": 6.5,
+    "niah_multivalue": 36.0,
+    "niah_single_1": 0.0,
+    "niah_single_2": 0.0,
+    "niah_single_3": 92.0,
+    "qa_1": 4.0,
+    "qa_2": 2.0,
+    "vt": 0.0
+   },
+   "kv_fraction": 0.09999923763538081
+  },
+  "cake_calkv_10": {
+   "avg": 68.87948717948717,
+   "tasks": {
+    "cwe": 54.1,
+    "fwe": 84.33333333333331,
+    "niah_multikey_1": 99.0,
+    "niah_multikey_2": 46.0,
+    "niah_multikey_3": 8.0,
+    "niah_multiquery": 95.75,
+    "niah_multivalue": 69.25,
+    "niah_single_1": 100.0,
+    "niah_single_2": 100.0,
+    "niah_single_3": 6.0,
+    "qa_1": 77.0,
+    "qa_2": 56.0,
+    "vt": 100.0
+   },
+   "drop_from_own_full": 25.1346153846154,
+   "task_drop": {
+    "cwe": 44.49999999999999,
+    "fwe": 5.0,
+    "niah_multikey_1": 0.0,
+    "niah_multikey_2": 53.0,
+    "niah_multikey_3": 92.0,
+    "niah_multiquery": 3.75,
+    "niah_multivalue": 29.5,
+    "niah_single_1": 0.0,
+    "niah_single_2": 0.0,
+    "niah_single_3": 94.0,
+    "qa_1": 4.0,
+    "qa_2": 1.0,
+    "vt": 0.0
+   },
+   "kv_fraction": 0.10000008122789154
+  }
+ },
+ "gu_run_record": {
+  "full_reference": {
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "driver": "580.196.07",
+   "note": "sanity-gate run, RTX PRO 6000 (hand-off #2 stage 4)"
+  },
+  "indexmem": {
+   "gpu": "NVIDIA H100 NVL",
+   "driver_of_resumed_part": "595.91.07",
+   "resume": {
+    "resumed_from": "/root/amtr2/prev_attempt1/progress_shard0.jsonl",
+    "resumed_from_sha256": "ecfcbecd5a35e0d85610cd3da3266c2013efd41f81592d859544c3aa7b793dbe",
+    "rows_reused": 1148,
+    "rows_generated": 152,
+    "why": "first H100 run stopped by the host at 1148/1300 (credit ran out); user decision 2026-12-02"
+   },
+   "note": "H100 NVL. The first run was stopped by the host at 1,148 / 1,300 (credit); scripts/gu/resume_gu.py reused those rows and generated the other 152 (their code unchanged; greedy, one row at a time, so rows are independent). An aborted full rerun reproduced the first 66 rows exactly. The first part ran on a host with driver 580.178.04 (setup record), the resumed part on driver 595.91.07."
+  },
+  "scoring_input": "raw answers from each run's progress file (their scorer cleans the saved frame in place)"
+ },
+ "differences_to_state": [
+  "model: post-trained Qwen3-8B (theirs) vs Qwen3-8B-Base (ours)",
+  "protocol: their mask-mode RULER preset (policy also active while decoding, CMP slots) vs ours (prompt compressed once, exact decoding over the kept cache)",
+  "memory accounting: their budget 2048 entries per KV head incl. 64 CMP slots vs our kept fraction incl. compensation token / CalKV statistics",
+  "prompt format: their chat template (thinking off) vs our raw RULER prompt (base model)",
+  "devices: their full-attention reference on an RTX PRO 6000, their method on an H100 NVL (user decision: method only on the H100)"
+ ]
+}

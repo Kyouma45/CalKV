@@ -1,0 +1,59 @@
+
+### 19:29:53 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   8%|▊         | 33/399 [00:00<00:01, 314.54it/s]Loading weights:  16%|█▋        | 65/399 [00:01<00:09, 35.66it/s] Loading weights:  27%|██▋       | 107/399 [00:01<00:04, 67.84it/s]Loading weights:  33%|███▎      | 133/399 [00:01<00:03, 83.89it/s]Loading weights:  45%|████▍     | 178/399 [00:01<00:01, 129.80it/s]Loading weights:  52%|█████▏    | 209/399 [00:02<00:01, 149.15it/s]Loading weights:  59%|█████▉    | 237/399 [00:02<00:00, 168.36it/s]Loading weights:  66%|██████▌   | 264/399 [00:02<00:00, 163.00it/s]Loading weights: 100%|██████████| 399/399 [00:02<00:00, 168.62it/s]
+step 0 grad: params with nonzero grad 144/288
+step    0 train_kl=0.0463 val_kl=0.0666 peak=30.3GB (60s)
+step   25 train_kl=0.0305 val_kl=0.0585 peak=30.6GB (891s)
+step   50 train_kl=0.0305 val_kl=0.0575 peak=30.6GB (1721s)
+step   75 train_kl=0.0465 val_kl=0.0589 peak=30.6GB (2551s)
+step  100 train_kl=0.0440 val_kl=0.0575 peak=30.6GB (3382s)
+step  125 train_kl=0.0842 val_kl=0.0563 peak=30.6GB (4214s)
+step  150 train_kl=0.0110 val_kl=0.0575 peak=30.6GB (5045s)
+step  175 train_kl=0.0479 val_kl=0.0576 peak=30.6GB (5878s)
+
+### 22:13:10 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 49/399 [00:00<00:00, 482.92it/s]Loading weights:  27%|██▋       | 108/399 [00:00<00:00, 524.86it/s]Loading weights:  43%|████▎     | 172/399 [00:00<00:00, 530.39it/s]Loading weights:  56%|█████▋    | 225/399 [00:00<00:00, 480.93it/s]Loading weights:  69%|██████▊   | 274/399 [00:00<00:00, 393.92it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 563.59it/s]
+/root/amtr/scripts/v2_step2_joint.py:192: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+step 176 grad: params with nonzero grad 288/288
+step  199 train_kl=0.0768 val_kl=0.0569 peak=30.6GB (814s)
+saved lc16_cakecalkv10
+### rc=0
+
+### 22:27:27 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 51/399 [00:00<00:00, 500.27it/s]Loading weights:  26%|██▌       | 102/399 [00:00<00:00, 379.96it/s]Loading weights:  37%|███▋      | 148/399 [00:00<00:00, 390.54it/s]Loading weights:  48%|████▊     | 193/399 [00:00<00:00, 400.46it/s]Loading weights:  61%|██████    | 244/399 [00:00<00:00, 381.06it/s]Loading weights:  71%|███████   | 283/399 [00:00<00:00, 349.26it/s]Loading weights:  80%|███████▉  | 319/399 [00:00<00:00, 343.82it/s]Loading weights:  89%|████████▉ | 357/399 [00:00<00:00, 347.06it/s]Loading weights: 100%|██████████| 399/399 [00:01<00:00, 394.70it/s]
+lc16_cakecalkv10: already complete
+### rc=0
+
+### 22:27:58 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 69/399 [00:00<00:00, 534.54it/s]Loading weights:  31%|███       | 123/399 [00:00<00:00, 507.11it/s]Loading weights:  44%|████▎     | 174/399 [00:00<00:00, 346.91it/s]Loading weights:  53%|█████▎    | 213/399 [00:00<00:00, 325.96it/s]Loading weights:  67%|██████▋   | 269/399 [00:00<00:00, 371.51it/s]Loading weights:  78%|███████▊  | 310/399 [00:00<00:00, 313.09it/s]Loading weights:  87%|████████▋ | 349/399 [00:01<00:00, 301.29it/s]Loading weights: 100%|██████████| 399/399 [00:01<00:00, 375.47it/s]
+lc16_cakecalkv10: already complete
+### rc=0
+
+### 22:28:50 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   8%|▊         | 33/399 [00:00<00:01, 313.36it/s]Loading weights:  27%|██▋       | 109/399 [00:00<00:00, 541.88it/s]Loading weights:  41%|████      | 163/399 [00:00<00:00, 360.11it/s]Loading weights:  51%|█████     | 204/399 [00:00<00:00, 327.63it/s]Loading weights:  68%|██████▊   | 273/399 [00:00<00:00, 419.68it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 529.07it/s]
+lc16_cakecalkv10: already complete
+### rc=0
+
+### 22:31:04 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 63/399 [00:00<00:00, 537.98it/s]Loading weights:  29%|██▉       | 117/399 [00:00<00:00, 529.65it/s]Loading weights:  43%|████▎     | 170/399 [00:00<00:00, 390.95it/s]Loading weights:  58%|█████▊    | 233/399 [00:00<00:00, 441.92it/s]Loading weights:  72%|███████▏  | 287/399 [00:00<00:00, 460.70it/s]Loading weights:  87%|████████▋ | 348/399 [00:00<00:00, 503.19it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 503.85it/s]
+lc16_cakecalkv10: already complete
+### rc=0
+
+### 22:31:25 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 200 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   5%|▍         | 18/399 [00:00<00:02, 163.87it/s]Loading weights:  12%|█▏        | 46/399 [00:00<00:01, 225.16it/s]Loading weights:  18%|█▊        | 72/399 [00:00<00:01, 221.71it/s]Loading weights:  27%|██▋       | 109/399 [00:00<00:01, 221.71it/s]Loading weights:  34%|███▍      | 135/399 [00:00<00:01, 224.18it/s]Loading weights:  40%|███▉      | 158/399 [00:00<00:01, 178.58it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 493.28it/s]
+lc16_cakecalkv10: already complete
+### rc=0
+
+### 22:31:40 /usr/local/bin/python -u scripts/v2_step2_joint.py --arm nostate --selector cake --frac 0.10 --tag lc16_cakecalkv10 --razor_heads /vol/results/eval/razor_heads_Qwen3-8B-Base_ind9.json --L 16384 --cont 1024 --steps 300 --eval_every 25 --resume
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 17381.52it/s]
+/root/amtr/scripts/v2_step2_joint.py:192: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+step 200 grad: params with nonzero grad 288/288
+step  200 train_kl=0.0264 val_kl=0.0569 peak=30.3GB (60s)
+step  225 train_kl=0.0475 val_kl=0.0567 peak=30.6GB (890s)
+step  250 train_kl=0.0150 val_kl=0.0568 peak=30.6GB (1719s)
+step  275 train_kl=0.0217 val_kl=0.0569 peak=30.6GB (2547s)
+step  299 train_kl=0.0694 val_kl=0.0567 peak=30.6GB (3344s)
+saved lc16_cakecalkv10
+### rc=0

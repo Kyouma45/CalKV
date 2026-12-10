@@ -1,0 +1,31 @@
+{
+ "rule": "PLAN.md \u00a74 as amended 2026-11-25 19:00 IST (before any val-check number): (c) ADOPTED iff val key-NLL within 0.03 nats of (a) at BOTH deciding points (15%, 35%); the F1 point is secondary",
+ "points": {
+  "f15": {
+   "c": 3.1123052736123404,
+   "a": 2.799736936059263,
+   "a_source": "lc8k_a15",
+   "role": "deciding",
+   "c_minus_a": 0.3125683375530772,
+   "within_0.03": false
+  },
+  "f35": {
+   "c": 1.8067721650004387,
+   "a": 1.6993167648712795,
+   "a_source": "lc8k_a35",
+   "role": "deciding",
+   "c_minus_a": 0.10745540012915922,
+   "within_0.03": false
+  },
+  "F1_point": {
+   "c": 1.6531540552775066,
+   "a": 1.4242203169398837,
+   "a_source": "lc8k_joint (F1)",
+   "role": "secondary generalization check (not deciding)",
+   "c_minus_a": 0.22893373833762287,
+   "within_0.03": false
+  }
+ },
+ "adopted": "a",
+ "status": "mechanical outcome of the pre-registered rule (VAL only)"
+}

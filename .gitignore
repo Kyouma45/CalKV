@@ -1,0 +1,27 @@
+# Data (download as described in README.md)
+data/
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments and secrets
+.env
+.env.*
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# LaTeX build output (paper/calkv.pdf is tracked)
+paper/main.pdf
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+
+# New evaluation outputs from the README examples
+results/eval/*example*

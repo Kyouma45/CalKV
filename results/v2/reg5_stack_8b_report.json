@@ -1,0 +1,256 @@
+{
+ "status": "REPORTED (registration 5 \u00a74, filed zcb89; 8B Razor 25%)",
+ "deciding_tasks": [
+  "niah_single",
+  "niah_multikey",
+  "niah_multivalue",
+  "multiturn",
+  "pg19_key_nll"
+ ],
+ "check_keytokpass_vs_8b_razor_f25": {
+  "max_abs_dkey": 0.0,
+  "n_key_identical": true
+ },
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.04805136285722256,
+   "val_kl": 0.059138694778084755,
+   "s": 30.1
+  },
+  {
+   "step": 25,
+   "train_kl": 0.027849256992340088,
+   "val_kl": 0.042231179773807526,
+   "s": 291.0
+  },
+  {
+   "step": 50,
+   "train_kl": 0.03129543736577034,
+   "val_kl": 0.03755107335746288,
+   "s": 552.0
+  },
+  {
+   "step": 75,
+   "train_kl": 0.038403911516070366,
+   "val_kl": 0.035690152551978827,
+   "s": 813.5
+  },
+  {
+   "step": 100,
+   "train_kl": 0.01781370909884572,
+   "val_kl": 0.033903355710208416,
+   "s": 1075.3
+  },
+  {
+   "step": 125,
+   "train_kl": 0.032636484131217,
+   "val_kl": 0.03287028009071946,
+   "s": 1337.1
+  },
+  {
+   "step": 150,
+   "train_kl": 0.010875799227505922,
+   "val_kl": 0.03254324709996581,
+   "s": 1598.2
+  },
+  {
+   "step": 175,
+   "train_kl": 0.03588563948869705,
+   "val_kl": 0.032749395817518234,
+   "s": 1859.3
+  },
+  {
+   "step": 199,
+   "train_kl": 0.03708529286086559,
+   "val_kl": 0.03252638690173626,
+   "s": 2110.2
+  }
+ ],
+ "VAL": {
+  "files": {
+   "razor": "8b_razor_f25_val_pg19_val",
+   "calkv": "statsctl_razor25_8b_own_pg19_val",
+   "lora": "8b_m3a_lora25_val_pg19_val",
+   "stacked": "8b_calkvlora25_val_pg19_val"
+  },
+  "task": "pg19_val",
+  "n_docs": 19,
+  "n_key_identical_across_arms": true,
+  "key_nll": {
+   "razor": 1.3908316085213108,
+   "calkv": 1.1307322414297807,
+   "lora": 1.1061689916409945,
+   "stacked": 1.0811260201429065
+  },
+  "gain_over_razor": {
+   "calkv": [
+    0.26009936709153025,
+    0.16884113573714307,
+    0.354395049575128
+   ],
+   "lora": [
+    0.28466261688031647,
+    0.17513186163023897,
+    0.38351171604896844
+   ],
+   "stacked": [
+    0.30970558837840434,
+    0.20310787574241035,
+    0.41384947456811605
+   ]
+  },
+  "stacked_minus_calkv": [
+   -0.049606221286874065,
+   -0.08606592640280723,
+   -0.010065957119590374
+  ],
+  "stacked_minus_lora": [
+   -0.025042971498087832,
+   -0.0789163802015154,
+   0.02185127942969924
+  ],
+  "lora_minus_calkv": [
+   -0.024563249788786237,
+   -0.09169021852706608,
+   0.05014807958351936
+  ],
+  "m3a_lora_share_of_calkv_gain": [
+   1.094437945249372,
+   0.8112271619153536,
+   1.4181562617621473
+  ],
+  "m3a_reading": "B (distribution-shift repair)",
+  "em_syn_seed1": {
+   "niah_single": {
+    "razor": 1.0,
+    "lora": 1.0,
+    "stacked": 1.0
+   },
+   "niah_multikey": {
+    "razor": 1.0,
+    "lora": 1.0,
+    "stacked": 1.0
+   },
+   "niah_multivalue": {
+    "razor": 0.9,
+    "lora": 0.925,
+    "stacked": 0.9125
+   },
+   "vartrack": {
+    "razor": 0.1,
+    "lora": 0.125,
+    "stacked": 0.1375
+   },
+   "cwe": {
+    "razor": 0.25,
+    "lora": 0.25,
+    "stacked": 0.25
+   },
+   "multiturn": {
+    "razor": 1.0,
+    "lora": 1.0,
+    "stacked": 1.0
+   }
+  }
+ },
+ "TEST": {
+  "files": {
+   "razor": "8b_razor_f25",
+   "calkv": "8b_calkv_f25",
+   "lora": "8b_lora_f25",
+   "stacked": "8b_calkvlora_f25"
+  },
+  "task": "pg19",
+  "n_docs": 20,
+  "n_key_identical_across_arms": true,
+  "key_nll": {
+   "razor": 1.359288477897644,
+   "calkv": 1.1034012652933598,
+   "lora": 1.0542860925197601,
+   "stacked": 1.0111236974596978
+  },
+  "gain_over_razor": {
+   "calkv": [
+    0.25588721260428426,
+    0.1960329407826066,
+    0.3155236200988292
+   ],
+   "lora": [
+    0.30500238537788393,
+    0.2299599201977253,
+    0.3805417027324438
+   ],
+   "stacked": [
+    0.3481647804379463,
+    0.27000136632472277,
+    0.42467762172222134
+   ]
+  },
+  "stacked_minus_calkv": [
+   -0.09227756783366203,
+   -0.13832342594861985,
+   -0.05110567349940539
+  ],
+  "stacked_minus_lora": [
+   -0.043162395060062406,
+   -0.06875478599220514,
+   -0.017458127737045307
+  ],
+  "lora_minus_calkv": [
+   -0.04911517277359963,
+   -0.10949278950691223,
+   0.006943373866379245
+  ],
+  "m3a_lora_share_of_calkv_gain": [
+   1.1919407080710736,
+   0.9740558067982236,
+   1.4630052243397682
+  ],
+  "m3a_reading": "B (distribution-shift repair)",
+  "em": {
+   "niah_single": {
+    "razor": 1.0,
+    "calkv": 1.0,
+    "lora": 1.0,
+    "stacked": 1.0
+   },
+   "niah_multikey": {
+    "razor": 1.0,
+    "calkv": 1.0,
+    "lora": 1.0,
+    "stacked": 1.0
+   },
+   "niah_multivalue": {
+    "razor": 0.8875,
+    "calkv": 0.8875,
+    "lora": 0.9125,
+    "stacked": 0.9125
+   },
+   "vartrack": {
+    "razor": 0.0625,
+    "calkv": 0.0875,
+    "lora": 0.1,
+    "stacked": 0.0875
+   },
+   "cwe": {
+    "razor": 0.31666666666666665,
+    "calkv": 0.3,
+    "lora": 0.31666666666666665,
+    "stacked": 0.31666666666666665
+   },
+   "multiturn": {
+    "razor": 1.0,
+    "calkv": 1.0,
+    "lora": 1.0,
+    "stacked": 1.0
+   }
+  },
+  "em_deciding_mean": {
+   "razor": 0.971875,
+   "calkv": 0.971875,
+   "lora": 0.978125,
+   "stacked": 0.978125
+  }
+ }
+}

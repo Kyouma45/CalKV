@@ -1,0 +1,95 @@
+{
+ "status": "FINAL (confirmed by the user directly in this session, 2026-12-01 ~10:09 IST)",
+ "rule": "RULER average difference (ours - ref) over the 13 tasks; paired bootstrap over examples within tasks (10k, seed 0). Non-inferior iff the lower 95% bound > -2.0 points; superior iff > 0 (PLAN item 1, user-confirmed).",
+ "ours": "ruler16k_n100_cake_calkv",
+ "ref": "ruler16k_n100_cake",
+ "ruler_avg_ours": 69.93461538461538,
+ "ruler_avg_ref": 68.59358974358975,
+ "diff": 1.341025641025638,
+ "ci95": [
+  0.5884615384615405,
+  2.074358974358973
+ ],
+ "non_inferior": true,
+ "superior": true,
+ "per_task": {
+  "cwe": {
+   "ours": 67.39999999999999,
+   "ref": 56.3,
+   "diff": 11.099999999999998,
+   "n": 100
+  },
+  "fwe": {
+   "ours": 68.0,
+   "ref": 67.66666666666667,
+   "diff": 0.33333333333332993,
+   "n": 100
+  },
+  "niah_multikey_1": {
+   "ours": 98.0,
+   "ref": 98.0,
+   "diff": 0.0,
+   "n": 100
+  },
+  "niah_multikey_2": {
+   "ours": 52.0,
+   "ref": 49.0,
+   "diff": 3.0000000000000027,
+   "n": 100
+  },
+  "niah_multikey_3": {
+   "ours": 14.000000000000002,
+   "ref": 12.0,
+   "diff": 2.0000000000000018,
+   "n": 100
+  },
+  "niah_multiquery": {
+   "ours": 95.0,
+   "ref": 93.5,
+   "diff": 1.4999999999999902,
+   "n": 100
+  },
+  "niah_multivalue": {
+   "ours": 84.75,
+   "ref": 84.25,
+   "diff": 0.5000000000000004,
+   "n": 100
+  },
+  "niah_single_1": {
+   "ours": 100.0,
+   "ref": 100.0,
+   "diff": 0.0,
+   "n": 100
+  },
+  "niah_single_2": {
+   "ours": 99.0,
+   "ref": 100.0,
+   "diff": -1.0000000000000009,
+   "n": 100
+  },
+  "niah_single_3": {
+   "ours": 10.0,
+   "ref": 12.0,
+   "diff": -1.9999999999999991,
+   "n": 100
+  },
+  "qa_1": {
+   "ours": 70.0,
+   "ref": 68.0,
+   "diff": 1.9999999999999907,
+   "n": 100
+  },
+  "qa_2": {
+   "ours": 51.0,
+   "ref": 51.0,
+   "diff": 0.0,
+   "n": 100
+  },
+  "vt": {
+   "ours": 100.0,
+   "ref": 100.0,
+   "diff": 0.0,
+   "n": 100
+  }
+ }
+}

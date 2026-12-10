@@ -1,0 +1,107 @@
+{
+ "configs": [
+  {
+   "config": {
+    "tau1": 0.2,
+    "tau2": 0.4
+   },
+   "val_key_nll": 2.8351608514785767,
+   "val_nll": 3.1115489482879637,
+   "val_em": 0.325,
+   "measured_frac": 0.14997359295280613
+  },
+  {
+   "config": {
+    "tau1": 0.2,
+    "tau2": 1.5
+   },
+   "val_key_nll": 3.1169359253512487,
+   "val_nll": 3.1107415199279784,
+   "val_em": 0.1375,
+   "measured_frac": 0.14997184909119898
+  },
+  {
+   "config": {
+    "tau1": 0.2,
+    "tau2": 3
+   },
+   "val_key_nll": 3.344314608309004,
+   "val_nll": 3.1175616145133973,
+   "val_em": 0.1,
+   "measured_frac": 0.14997334382971939
+  },
+  {
+   "config": {
+    "tau1": 1,
+    "tau2": 0.4
+   },
+   "val_key_nll": 2.266335646311442,
+   "val_nll": 2.8700775384902952,
+   "val_em": 0.45,
+   "measured_frac": 0.14997110172193878
+  },
+  {
+   "config": {
+    "tau1": 1,
+    "tau2": 1.5
+   },
+   "val_key_nll": 2.2813661992549896,
+   "val_nll": 2.8609732747077943,
+   "val_em": 0.4375,
+   "measured_frac": 0.14997110172193878
+  },
+  {
+   "config": {
+    "tau1": 1,
+    "tau2": 3
+   },
+   "val_key_nll": 2.333406067556805,
+   "val_nll": 2.861433720588684,
+   "val_em": 0.4125,
+   "measured_frac": 0.1499740911989796
+  },
+  {
+   "config": {
+    "tau1": 2,
+    "tau2": 0.4
+   },
+   "val_key_nll": 2.272945750090811,
+   "val_nll": 2.8664251565933228,
+   "val_em": 0.4125,
+   "measured_frac": 0.14997259646045918
+  },
+  {
+   "config": {
+    "tau1": 2,
+    "tau2": 1.5
+   },
+   "val_key_nll": 2.2480275399155087,
+   "val_nll": 2.8609285593032836,
+   "val_em": 0.5,
+   "measured_frac": 0.14997209821428573
+  },
+  {
+   "config": {
+    "tau1": 2,
+    "tau2": 3
+   },
+   "val_key_nll": 2.330523651507166,
+   "val_nll": 2.8617032766342163,
+   "val_em": 0.425,
+   "measured_frac": 0.14997234733737247
+  }
+ ],
+ "rule": "PLAN.md \u00a73: VAL only, budget 15%; min val key-NLL, ties (< 0.005 nats) by deciding EM, then grid order",
+ "budget_frac": 0.15,
+ "deciding_tasks": [
+  "multiturn"
+ ],
+ "val_data": {
+  "key_nll": "pg19_val, 20 books, seed 0",
+  "em": "validation seeds 1000-1019"
+ },
+ "selected": {
+  "tau1": 2,
+  "tau2": 1.5
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "finding": "Needle retrieval is redundant across layers: dropping all out-of-window KV (sinks + W = 256 kept) in six type-B layers (12, 26, 25, 24, 14, 8) leaves NIAH single / multi-key EM unchanged, while LongPPL key-token NLL rises sharply.",
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "L": 8192,
+ "W": 256,
+ "n_per_task": 20,
+ "device": "cpu",
+ "sources": [
+  "results/eval/Qwen3-0.6B-Base_gate_full_L8192.json",
+  "results/eval/Qwen3-0.6B-Base_gate_drop_x0_L8192.json"
+ ],
+ "tasks": {
+  "niah_single": {
+   "full_em": 1.0,
+   "drop_em": 1.0,
+   "full_logp": -0.012005015858449042,
+   "drop_logp": -0.019756888062693177
+  },
+  "niah_multikey": {
+   "full_em": 1.0,
+   "drop_em": 1.0,
+   "full_logp": -0.019260720675811173,
+   "drop_logp": -0.028637941787019373
+  },
+  "niah_multivalue": {
+   "full_em": 0.8,
+   "drop_em": 0.75,
+   "full_logp": -0.09069396485574543,
+   "drop_logp": -0.130938174854964
+  },
+  "vartrack": {
+   "full_em": 0.4,
+   "drop_em": 0.1125,
+   "full_logp": -0.8212103846948594,
+   "drop_logp": -1.7461513306945562
+  },
+  "cwe": {
+   "full_em": 0.08333333333333333,
+   "drop_em": 0.06666666666666667,
+   "full_logp": -5.279289696613947,
+   "drop_logp": -6.0695668935775755
+  },
+  "multiturn": {
+   "full_em": 0.9875,
+   "drop_em": 0.9125,
+   "full_logp": -0.013985233456878632,
+   "drop_logp": -0.0453685235886951
+  }
+ },
+ "pg19": {
+  "full": {
+   "nll": 2.7704858779907227,
+   "nll_key": 0.7034059658646583,
+   "nll_far": 2.0962836146354675
+  },
+  "drop": {
+   "nll": 2.8251250207424166,
+   "nll_key": 1.8524227738380432,
+   "nll_far": 2.2445849239826203
+  }
+ }
+}

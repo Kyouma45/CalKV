@@ -1,0 +1,34 @@
+{
+ "configs": [
+  {
+   "config": {
+    "obs": 32
+   },
+   "val_key_nll": 4.91309196419186,
+   "val_nll": 2.9433197259902952,
+   "val_em": 0.0,
+   "measured_frac": 0.13952885841836735
+  },
+  {
+   "config": {
+    "obs": 64
+   },
+   "val_key_nll": 4.920059521993001,
+   "val_nll": 2.9436127662658693,
+   "val_em": 0.0,
+   "measured_frac": 0.13952885841836735
+  }
+ ],
+ "rule": "PLAN.md \u00a73: VAL only, budget 15%; min val key-NLL, ties (< 0.005 nats) by deciding EM, then grid order",
+ "budget_frac": 0.15,
+ "deciding_tasks": [
+  "multiturn"
+ ],
+ "val_data": {
+  "key_nll": "pg19_val, 20 books, seed 0",
+  "em": "validation seeds 1000-1019"
+ },
+ "selected": {
+  "obs": 32
+ }
+}

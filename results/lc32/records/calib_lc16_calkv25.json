@@ -1,0 +1,138 @@
+{
+ "source": "calibrate_r25.log + joint_lc16_calkv25_B3.json",
+ "curve": [
+  {
+   "step": 0,
+   "train_kl": 0.0502,
+   "val_kl": 0.0425,
+   "peak_gb": 30.3,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 25,
+   "train_kl": 0.037,
+   "val_kl": 0.0337,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 50,
+   "train_kl": 0.0269,
+   "val_kl": 0.0336,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 75,
+   "train_kl": 0.0288,
+   "val_kl": 0.0319,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 100,
+   "train_kl": 0.0367,
+   "val_kl": 0.0305,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 125,
+   "train_kl": 0.0447,
+   "val_kl": 0.031,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 150,
+   "train_kl": 0.0166,
+   "val_kl": 0.0315,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 175,
+   "train_kl": 0.0304,
+   "val_kl": 0.031,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 199,
+   "train_kl": 0.0457,
+   "val_kl": 0.0302,
+   "peak_gb": 30.6,
+   "attempt": 1,
+   "src": "log"
+  },
+  {
+   "step": 200,
+   "train_kl": 0.0302,
+   "val_kl": 0.0304,
+   "peak_gb": 30.3,
+   "attempt": 2,
+   "src": "log"
+  },
+  {
+   "step": 225,
+   "train_kl": 0.0313,
+   "val_kl": 0.0311,
+   "peak_gb": 30.6,
+   "attempt": 2,
+   "src": "log"
+  },
+  {
+   "step": 250,
+   "train_kl": 0.0239,
+   "val_kl": 0.030267008114606142,
+   "peak_gb": 30.6,
+   "attempt": 4,
+   "src": "curve_json"
+  },
+  {
+   "step": 275,
+   "train_kl": 0.0231,
+   "val_kl": 0.03091089427471161,
+   "peak_gb": 30.6,
+   "attempt": 4,
+   "src": "curve_json"
+  },
+  {
+   "step": 299,
+   "train_kl": 0.0376,
+   "val_kl": 0.03059239685535431,
+   "peak_gb": 30.6,
+   "attempt": 4,
+   "src": "curve_json"
+  }
+ ],
+ "plateau_decisions": [
+  {
+   "at_steps": 200,
+   "val_kl_prev": 0.031,
+   "step_prev": 175,
+   "val_kl_last": 0.0302,
+   "step_last": 199,
+   "rel_change": -0.02580645161290318,
+   "outcome": "extend"
+  },
+  {
+   "at_steps": 300,
+   "val_kl_prev": 0.03091089427471161,
+   "step_prev": 275,
+   "val_kl_last": 0.03059239685535431,
+   "step_last": 299,
+   "rel_change": -0.010303727110796159,
+   "outcome": "cap reached (300)"
+  }
+ ],
+ "attempts_note": "attempt = the n-th training command in the log. 1: --steps 200 (steps 0-199); 2: --steps 300 --resume (steps 200-225, preempted after the 225 checkpoint); 3: after the 03:43 relaunch the calibration loop restarts at --steps 200 --resume, which printed 'already complete' and ran no steps (no curve points); 4: --steps 300 --resume from the step-225 checkpoint (next_step 226) to 299."
+}

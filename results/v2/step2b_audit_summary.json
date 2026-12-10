@@ -1,0 +1,63 @@
+{
+ "audit1_causality": true,
+ "audit2_full_reference_val": {
+  "full": {
+   "nll": 2.802769649028778,
+   "nll_key": 0.5942475530836318,
+   "nll_far": 1.999024546146393
+  },
+  "razor_bank": {
+   "nll": 2.871959948539734,
+   "nll_key": 1.3402481691704855,
+   "nll_far": 2.08975710272789
+  },
+  "razor_bank_above_full_every_doc": true
+ },
+ "audit3_key_tokens_identical_windows": {
+  "audit3_key_tokens_identical": true,
+  "n_key": [
+   13,
+   3,
+   14,
+   0,
+   13,
+   21,
+   2,
+   8,
+   35,
+   7,
+   21,
+   11,
+   9,
+   10,
+   6,
+   8,
+   5,
+   5,
+   0,
+   26
+  ],
+  "P": 7168,
+  "window_razor": 128,
+  "window_razor_bank": 64
+ },
+ "audit4_ood_wikitext": {
+  "full": 0.5473063382364455,
+  "razor": 2.67276254154387,
+  "razor_bank": 1.6831506802922203,
+  "gain": 0.99,
+  "ci95": [
+   0.784,
+   1.27
+  ],
+  "n_docs": 21
+ },
+ "audit5_decomposition_val_key_nll": {
+  "razor_w128_comp": 2.269,
+  "w64_comp_no_bank": 2.4110340906514063,
+  "w64_no_comp_no_bank": 2.8782349791791706,
+  "w64_bank": 1.34
+ },
+ "verdict": "all audits pass: no future leakage (exact), above full attention on every doc, identical key tokens, gain holds OOD (+0.99), gain attributable to the bank",
+ "reviewed": "2026-11-27 15:30 IST (this session); releases the 2b@35% hold"
+}

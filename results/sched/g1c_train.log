@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:49,  1.82it/s]Loading weights:  88%|████████▊ | 273/310 [00:00<00:00, 558.74it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 427.03it/s]
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:479: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-32054-0z7g2xfn'}
+  warnings.warn(

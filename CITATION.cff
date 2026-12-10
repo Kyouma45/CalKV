@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper."
+title: "CalKV: code and results for What Learned KV-Cache Compensation Actually Repairs"
+authors:
+  - family-names: Rai
+    given-names: Satyam
+license: Apache-2.0
+preferred-citation:
+  type: article
+  journal: "arXiv preprint arXiv:2612.11620"
+  title: "What Learned KV-Cache Compensation Actually Repairs"
+  authors:
+    - family-names: Rai
+      given-names: Satyam
+  year: 2026
+  url: "https://arxiv.org/abs/2612.11620"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.11620"
+      description: "arXiv preprint"
+    - type: doi
+      value: "10.5281/zenodo.24869368"
+      description: "Zenodo, all versions"

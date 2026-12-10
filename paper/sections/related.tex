@@ -1,0 +1,22 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Choosing what to keep.}
+Eviction methods keep a few initial tokens and a recent window~\citep{streamingllm}, the tokens recent queries attend to~\citep{h2o,snapkv}, budgets spread across layers or heads~\citep{pyramidkv,adakv,dynamickv,cake,squeezeattention}, the full cache only in retrieval heads~\citep{retrievalhead,duoattention,razorattention,headkv}, or whole layers~\citep{lighttransfer,flux}; RDKV~\citep{rdkv} adds quantization.
+Some learn the eviction decision itself, with gates or retaining heads trained against the full model or a teacher score~\citep{dms,locret,fastkvzip,lkv}.
+\method{} does not choose what to keep and can be added to any of these methods.
+
+\paragraph{Compensating for discarded tokens.}
+Training-free methods merge discarded tokens into centroids~\citep{d2o,reskv}, reconstruct their values (VECTOR;~\citealp{vector}), refit the kept entries~\citep{attnmatching,kvsurgeon}, or patch the weights~\citep{patchkv}.
+MomentKV~\citep{momentkv} stores the count, mean key, mean value and value--key covariance of the discarded tokens and corrects the mean value in closed form; \method{}'s correction is a learned counterpart.
+Learned compensations on frozen models write discarded tokens into a memory or summary fitted layer by layer, to each layer's attention output~\citep{less,indexmem,core,kvsculpt} or attention logits~\citep{residualmass}.
+End-to-end training against the full model has been used for gates and for compensation: \citet{gatingevict} train a gate over centroid compensation by KL to the full model's predictions, and find that a larger memory read outside the softmax barely helps; RestoreKV~\citep{restorekv} self-distills restore tokens that read the full cache once after prefill and write a compact, context-conditioned cache within the budget, with large gains on KVzip.
+Our finding that the repair depends little on the discarded content concerns compensations from its statistics, not ones that read it.
+We compare layer-wise and joint calibration head-to-head on the same compensations, and separate the discarded tokens' share of the attention from their contribution; DGE~\citep{dge} reports that restoring the share alone gives no gain on LongBench.
+That layer-wise fitting falls short of end-to-end calibration is well known for weight quantization~\citep{brecq,omniquant,aqlm,pvtuning,guidedquant}; we show that it decides whether KV compensation works at all.
+
+\paragraph{Questions unknown at compression time.}
+Methods that score tokens with the current question degrade when the cache is reused for later questions~\citep{scbench}.
+KVzip~\citep{kvzip} scores tokens without the question, by how well the context can be reconstructed, and Expected Attention~\citep{expectedattn} estimates the attention of future queries.
+A matched-budget audit~\citep{queryvis} shows that method rankings change when the question is hidden at compression time.
+\Cref{app:related} discusses linearized and hybrid models, multi-timescale memories, and learned corrections for quantized caches.

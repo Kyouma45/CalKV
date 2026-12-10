@@ -1,0 +1,51 @@
+\section{Why Training-Free Compensation Fails}
+\label{sec:analysis}
+
+\subsection{Attention over a compressed cache}
+
+Consider one attention head and a query $q$ at position $t$, with scores $s_j=q^\top k_j/\sqrt d$ for the past tokens $j\le t$.
+An eviction method splits the past tokens into a kept set $\Xset$ and a discarded set $\Eset$.
+For any set $\mathcal S$ of tokens, let $\LSE_{\mathcal S}=\log\sum_{j\in\mathcal S}e^{s_j}$ be the logarithm of its softmax normalizer, and $o_{\mathcal S}=\sum_{j\in\mathcal S}e^{s_j-\LSE_{\mathcal S}}v_j$ softmax attention restricted to $\mathcal S$.
+
+\begin{proposition}[Kept--discarded merge identity]
+\label{prop:decomp}
+Full softmax attention satisfies
+\begin{equation}
+\begin{gathered}
+\ofull=\lambda\,\oX+(1-\lambda)\,\oE,\\
+\lambda=\sigma\!\left(\LSE_{\Xset}-\LSE_{\Eset}\right)=\frac{Z_\Xset}{Z_\Xset+Z_\Eset},
+\end{gathered}
+\label{eq:decomp}
+\end{equation}
+where $Z_{\mathcal S}=e^{\LSE_{\mathcal S}}$.
+For any estimates $\hat\lambda$ and $\hatoE$, the output $o=\hat\lambda\oX+(1-\hat\lambda)\hatoE$ has error
+\begin{equation}
+o-\ofull=(\hat\lambda-\lambda)(\oX-\oE)+(1-\hat\lambda)(\hatoE-\oE).
+\label{eq:err}
+\end{equation}
+\end{proposition}
+This is the standard identity for merging partial softmax results, used for example in online softmax and FlashAttention~\citep{onlinesoftmax,flashattention}; we use it as a lens on compensation (proof in \cref{app:proofs}).
+Here $\lambda$ is the share of the attention that falls on the kept tokens, and $1-\lambda$ the share that falls on the discarded ones.
+Attention over the kept tokens gives $\oX$ and $\LSE_\Xset$ exactly.
+To reproduce full attention exactly, a compensation would have to estimate two quantities for every query: the discarded tokens' log-normalizer $\LSE_\Eset$, which fixes their \emph{share}, and their attention output $\oE$, which we call their \emph{contribution}.
+Plain eviction sets $\hat\lambda=1$ and incurs the error $(1-\lambda)(\oX-\oE)$.
+
+\subsection{Training-free statistics are far off}
+\label{sec:keep-or-summarize}
+
+Plain eviction's error can be reduced by keeping more tokens or by summarizing the discarded ones in fixed memory.
+Keeping $k$ more tokens reduces it roughly in proportion to $k/n_{\text{eff}}$, if the discarded attention is spread over about $n_{\text{eff}}$ tokens (the exponential of its entropy).
+A fixed summary (a count, means and covariances) gives both the share and the contribution up to a second-order error, but only if the discarded scores differ little from their mean (\cref{prop:summary}, \cref{app:proofs}).
+RazorAttention's compensation token~\citep{razorattention} uses the first-order estimates, the mean value $\bar v$ and $\log n+q^\top\bar k/\sqrt d$; MomentKV~\citep{momentkv} adds a covariance term to the contribution.
+
+We measured the tokens that CAKE~\citep{cake} discards at 15\% of the cache on \mbox{Qwen3-0.6B} (validation books, 8K-token contexts).
+Even after CAKE's selection, the error of the attention output is still \prelim{61\%} of its error with the recent window alone (median over heads).
+% src: results/v2/step0_residual.json sets.cake_f15.summary.median_ratio (0.610)
+The discarded attention is spread over a median of about \prelim{800} tokens per head, out of roughly 6,600 discarded tokens, so keeping a few more tokens would change little.
+% src: results/v2/step0_residual.json sets.cake_f15.n_eff_E (median over 224 KV heads: 807; kept_tokens_mean 1075 of ~7,700 past tokens at the scored positions)
+Yet it is far from even: the variance of the scores over the discarded set is \prelim{8.3} on average (median \prelim{6.2}), well outside the range where a fixed summary is accurate.
+The first-order estimate $\log n+\bar s$ of the log-normalizer is too low by \prelim{3.1} nats on average (by Jensen's inequality it is always too low), and adding the exact second-order term overshoots, leaving an average error of \prelim{1.1} nats.
+% src: results/v2/E_mass_diagnostic.json fields E1_signed_err (-3.125), E3_abs_err (1.096), E3_signed_err (+1.029), var_delta_mean (8.31), var_delta_median (6.23); CAKE 15% evicted sets, pg19_val docs 0-1, first 64 decode queries, all layers/heads
+The mean value is also a poor estimate of the contribution: the discarded attention falls mostly on about an eighth of the discarded tokens, while the mean value weights all of them equally.
+So neither keeping a few more tokens nor training-free statistics recovers much (\cref{sec:exp-main}).
+A jointly calibrated correction of these statistics recovers far more, but, as we show in \cref{sec:exp-mech}, mostly not by fixing these estimates.

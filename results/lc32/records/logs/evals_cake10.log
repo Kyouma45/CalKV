@@ -1,0 +1,33 @@
+
+### 23:28:02 /usr/local/bin/python -u scripts/eval_suite.py --method cake --tau1 2 --tau2 1.5 --frac 0.10 --plugin nostate --params_tag lc16_cakecalkv10 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_cakecalkv_f10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   8%|▊         | 31/399 [00:00<00:01, 288.21it/s]Loading weights:  15%|█▌        | 60/399 [00:00<00:01, 269.07it/s]Loading weights:  27%|██▋       | 108/399 [00:00<00:00, 351.97it/s]Loading weights:  36%|███▌      | 144/399 [00:00<00:01, 248.81it/s]Loading weights:  49%|████▉     | 196/399 [00:00<00:00, 204.34it/s]Loading weights:  55%|█████▌    | 220/399 [00:01<00:01, 149.24it/s]Loading weights:  60%|█████▉    | 239/399 [00:01<00:01, 140.08it/s]Loading weights:  64%|██████▍   | 256/399 [00:01<00:01, 112.46it/s]Loading weights:  68%|██████▊   | 270/399 [00:01<00:01, 107.13it/s]Loading weights:  71%|███████   | 282/399 [00:01<00:01, 87.23it/s] Loading weights:  73%|███████▎  | 292/399 [00:02<00:01, 82.09it/s]Loading weights:  76%|███████▋  | 305/399 [00:02<00:01, 88.74it/s]Loading weights:  80%|███████▉  | 318/399 [00:02<00:00, 96.98it/s]Loading weights: 100%|██████████| 399/399 [00:02<00:00, 162.40it/s]
+23:29:32 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.0062, "em_turn1": 1.0}
+23:30:19 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.0172, "em_turn1": 0.95}
+23:31:06 niah_multivalue  {"em": 0.8625, "all_em": 0.6, "logp": -0.091, "em_turn1": 0.95, "em_turn2": 0.9, "em_turn3": 0.8, "em_turn4": 0.8}
+23:31:53 vartrack         {"em": 0.1, "all_em": 0.0, "logp": -0.8697, "em_turn1": 0.0, "em_turn2": 0.15, "em_turn3": 0.15, "em_turn4": 0.1}
+23:32:40 cwe              {"em": 0.1667, "all_em": 0.0, "logp": -4.0812, "em_turn1": 0.05, "em_turn2": 0.45, "em_turn3": 0.0}
+23:33:29 multiturn        {"em": 1.0, "all_em": 1.0, "logp": -0.0071, "em_turn1": 1.0, "em_turn2": 1.0, "em_turn3": 1.0, "em_turn4": 1.0}
+23:35:22 pg19             {"nll": 2.2406, "nll_key": 2.9284, "nll_far": 1.9651}
+### rc=0
+
+### 23:35:28 /usr/local/bin/python -u scripts/eval_suite.py --method cake --tau1 2 --tau2 1.5 --frac 0.10 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_cake_f10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  10%|█         | 40/399 [00:00<00:00, 397.24it/s]Loading weights:  20%|██        | 80/399 [00:00<00:01, 243.03it/s]Loading weights:  27%|██▋       | 108/399 [00:00<00:01, 234.08it/s]Loading weights:  34%|███▎      | 134/399 [00:00<00:01, 205.09it/s]Loading weights:  42%|████▏     | 167/399 [00:00<00:00, 236.39it/s]Loading weights:  50%|████▉     | 198/399 [00:00<00:00, 233.41it/s]Loading weights:  57%|█████▋    | 227/399 [00:00<00:00, 236.92it/s]Loading weights:  65%|██████▍   | 259/399 [00:01<00:00, 257.23it/s]Loading weights:  72%|███████▏  | 286/399 [00:01<00:00, 257.15it/s]Loading weights:  78%|███████▊  | 313/399 [00:01<00:00, 217.62it/s]Loading weights:  85%|████████▌ | 341/399 [00:01<00:00, 231.76it/s]Loading weights:  93%|█████████▎| 373/399 [00:01<00:00, 229.79it/s]Loading weights: 100%|██████████| 399/399 [00:01<00:00, 245.11it/s]
+23:36:41 niah_single      {"em": 1.0, "all_em": 1.0, "logp": -0.0067, "em_turn1": 1.0}
+23:37:27 niah_multikey    {"em": 0.95, "all_em": 0.95, "logp": -0.0191, "em_turn1": 0.95}
+23:38:14 niah_multivalue  {"em": 0.8125, "all_em": 0.5, "logp": -0.1249, "em_turn1": 0.95, "em_turn2": 0.8, "em_turn3": 0.75, "em_turn4": 0.75}
+23:39:01 vartrack         {"em": 0.075, "all_em": 0.0, "logp": -0.9439, "em_turn1": 0.0, "em_turn2": 0.15, "em_turn3": 0.1, "em_turn4": 0.05}
+23:39:47 cwe              {"em": 0.2, "all_em": 0.0, "logp": -3.9472, "em_turn1": 0.05, "em_turn2": 0.55, "em_turn3": 0.0}
+23:40:35 multiturn        {"em": 1.0, "all_em": 1.0, "logp": -0.0072, "em_turn1": 1.0, "em_turn2": 1.0, "em_turn3": 1.0, "em_turn4": 1.0}
+23:42:24 pg19             {"nll": 2.249, "nll_key": 3.1913, "nll_far": 1.9902}
+### rc=0
+
+### 23:42:28 /usr/local/bin/python -u scripts/eval_suite.py --method streaming --frac 0.10 --L 16384 --W 1024 --n_sink 4 --key_W 1024 --n 20 --seed 0 --tasks niah_single,niah_multikey,niah_multivalue,vartrack,cwe,multiturn,pg19 --name lc16_streaming_f10
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:   8%|▊         | 31/399 [00:00<00:01, 299.53it/s]Loading weights:  16%|█▋        | 65/399 [00:00<00:01, 322.00it/s]Loading weights:  25%|██▍       | 98/399 [00:00<00:01, 212.24it/s]Loading weights:  31%|███       | 123/399 [00:00<00:01, 203.19it/s]Loading weights:  41%|████▏     | 165/399 [00:00<00:00, 251.17it/s]Loading weights:  48%|████▊     | 193/399 [00:00<00:00, 246.83it/s]Loading weights:  55%|█████▍    | 219/399 [00:00<00:00, 218.88it/s]Loading weights:  62%|██████▏   | 249/399 [00:01<00:00, 214.36it/s]Loading weights:  70%|██████▉   | 279/399 [00:01<00:00, 224.60it/s]Loading weights:  77%|███████▋  | 307/399 [00:01<00:00, 233.61it/s]Loading weights:  85%|████████▌ | 340/399 [00:01<00:00, 252.07it/s]Loading weights:  92%|█████████▏| 366/399 [00:01<00:00, 237.94it/s]Loading weights: 100%|██████████| 399/399 [00:01<00:00, 242.06it/s]
+23:43:06 niah_single      {"em": 0.05, "all_em": 0.05, "logp": -2.2606, "em_turn1": 0.05}
+23:43:30 niah_multikey    {"em": 0.0, "all_em": 0.0, "logp": -2.3868, "em_turn1": 0.0}
+23:43:54 niah_multivalue  {"em": 0.0375, "all_em": 0.0, "logp": -2.3165, "em_turn1": 0.0, "em_turn2": 0.0, "em_turn3": 0.0, "em_turn4": 0.15}
+23:44:18 vartrack         {"em": 0.0, "all_em": 0.0, "logp": -5.633, "em_turn1": 0.0, "em_turn2": 0.0, "em_turn3": 0.0, "em_turn4": 0.0}
+23:44:41 cwe              {"em": 0.3167, "all_em": 0.0, "logp": -3.1919, "em_turn1": 0.05, "em_turn2": 0.9, "em_turn3": 0.0}
+23:45:07 multiturn        {"em": 0.0, "all_em": 0.0, "logp": -2.3975, "em_turn1": 0.0, "em_turn2": 0.0, "em_turn3": 0.0, "em_turn4": 0.0}
+23:46:35 pg19             {"nll": 2.2755, "nll_key": 4.4641, "nll_far": 2.0778}
+### rc=0

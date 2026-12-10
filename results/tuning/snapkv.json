@@ -1,0 +1,77 @@
+{
+ "configs": [
+  {
+   "config": {
+    "obs": 16,
+    "kernel": 5
+   },
+   "val_key_nll": 2.609135515160031,
+   "val_nll": 2.871286189556122,
+   "val_em": 0.6125,
+   "measured_frac": 0.14997209821428573
+  },
+  {
+   "config": {
+    "obs": 16,
+    "kernel": 7
+   },
+   "val_key_nll": 2.5569039583206177,
+   "val_nll": 2.871979808807373,
+   "val_em": 0.5625,
+   "measured_frac": 0.14997209821428573
+  },
+  {
+   "config": {
+    "obs": 32,
+    "kernel": 5
+   },
+   "val_key_nll": 2.481523480680254,
+   "val_nll": 2.867301368713379,
+   "val_em": 0.425,
+   "measured_frac": 0.14997209821428573
+  },
+  {
+   "config": {
+    "obs": 32,
+    "kernel": 7
+   },
+   "val_key_nll": 2.4123947305811777,
+   "val_nll": 2.866885483264923,
+   "val_em": 0.3875,
+   "measured_frac": 0.14997209821428573
+  },
+  {
+   "config": {
+    "obs": 64,
+    "kernel": 5
+   },
+   "val_key_nll": 2.57607634862264,
+   "val_nll": 2.8639525532722474,
+   "val_em": 0.15,
+   "measured_frac": 0.14997209821428573
+  },
+  {
+   "config": {
+    "obs": 64,
+    "kernel": 7
+   },
+   "val_key_nll": 2.510400596592161,
+   "val_nll": 2.8650741457939146,
+   "val_em": 0.175,
+   "measured_frac": 0.14997209821428573
+  }
+ ],
+ "rule": "PLAN.md \u00a73: VAL only, budget 15%; min val key-NLL, ties (< 0.005 nats) by deciding EM, then grid order",
+ "budget_frac": 0.15,
+ "deciding_tasks": [
+  "multiturn"
+ ],
+ "val_data": {
+  "key_nll": "pg19_val, 20 books, seed 0",
+  "em": "validation seeds 1000-1019"
+ },
+ "selected": {
+  "obs": 32,
+  "kernel": 7
+ }
+}

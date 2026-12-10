@@ -1,0 +1,55 @@
+{
+ "config": {
+  "variant": "B3",
+  "layers": "12,26,25,24,14,8",
+  "init_tag": "lc8k",
+  "tag": "lc8k_joint_s1",
+  "L": 8192,
+  "W": 256,
+  "n_sink": 4,
+  "n_train_books": 128,
+  "n_val_books": 2,
+  "steps": 200,
+  "lr": 0.0003,
+  "kl_positions": 1024,
+  "min_pos": 1024,
+  "lm_chunk": 256,
+  "eval_every": 25,
+  "seed": 1,
+  "init_seed": 1,
+  "max_steps_probe": 0,
+  "resume": true,
+  "probe_out": "",
+  "modes_json": "",
+  "sampler_json": "",
+  "model": "Qwen/Qwen3-0.6B-Base",
+  "device": "mps:0",
+  "torch": "2.14.0"
+ },
+ "curve": [
+  {
+   "step": 175,
+   "train_kl": 0.025067717069759965,
+   "val_kl": 0.0455709770321846,
+   "s": 1464.0
+  },
+  {
+   "step": 199,
+   "train_kl": 0.02128914138302207,
+   "val_kl": 0.04556160233914852,
+   "s": 2866.2
+  }
+ ],
+ "peak_device_gb": 16.89813232421875,
+ "seconds": 2866.3,
+ "fold_layers": [
+  12,
+  26,
+  25,
+  24,
+  14,
+  8
+ ],
+ "val_assignments": null,
+ "fixed_modes": null
+}
