@@ -1,4 +1,4 @@
-\begin{thebibliography}{72}
+\begin{thebibliography}{77}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -10,6 +10,14 @@ Abdellatif, S.
 \newblock Quality recovery for quantized {KV} caches via low-rank attention
   adaptation.
 \newblock \emph{arXiv preprint arXiv:2609.04263}, 2026.
+
+\bibitem[Adnan et~al.(2024)Adnan, Arunkumar, Jain, Nair, Soloveychik, and
+  Kamath]{keyformer}
+Adnan, M., Arunkumar, A., Jain, G., Nair, P.~J., Soloveychik, I., and Kamath,
+  P.
+\newblock {Keyformer: KV Cache Reduction through Key Tokens Selection for
+  Efficient Generative Inference}.
+\newblock In \emph{Proceedings of Machine Learning and Systems (MLSys)}, 2024.
 
 \bibitem[Baek et~al.(2026)Baek, Shin, and Kong]{restorekv}
 Baek, C., Shin, S., and Kong, K.
@@ -24,6 +32,13 @@ Cai, Z., Zhang, Y., Gao, B., Liu, Y., Li, Y., Liu, T., Lu, K., Xiong, W.,
 \newblock {PyramidKV: Dynamic KV Cache Compression based on Pyramidal
   Information Funneling}.
 \newblock \emph{arXiv preprint arXiv:2406.02069}, 2024.
+
+\bibitem[Chang et~al.(2024)Chang, Lin, Lin, Chen, Hu, Wang, Huang, Ceze,
+  Abdelfattah, and Wu]{palu}
+Chang, C.-C., Lin, W.-C., Lin, C.-Y., Chen, C.-Y., Hu, Y.-F., Wang, P.-S.,
+  Huang, N.-C., Ceze, L., Abdelfattah, M.~S., and Wu, K.-C.
+\newblock {Palu: Compressing KV-Cache with Low-Rank Projection}.
+\newblock \emph{arXiv preprint arXiv:2407.21118}, 2024.
 
 \bibitem[Dao et~al.(2022)Dao, Fu, Ermon, Rudra, and R{\'e}]{flashattention}
 Dao, T., Fu, D.~Y., Ermon, S., Rudra, A., and R{\'e}, C.
@@ -84,6 +99,12 @@ Gangavarapu, T., Tabak, G., and Schaefer, C.~J.
 \newblock {Muir: Linear Attention with Sensitivity-Allocated Gating and
   Matched-Filter Readout}.
 \newblock \emph{arXiv preprint arXiv:2611.08376}, 2026.
+
+\bibitem[Geh et~al.(2026)Geh, Chen, Israel, Grover, and {Van den
+  Broeck}]{probeviction}
+Geh, R., Chen, A., Israel, D., Grover, A., and {Van den Broeck}, G.
+\newblock {A Probabilistic Interpretation of KV Cache Eviction}.
+\newblock \emph{arXiv preprint arXiv:2608.28293}, 2026.
 
 \bibitem[Gu et~al.(2026)Gu, Yang, Li, Zhu, Yang, Zhu, Li, Zhang,
   et~al.]{gatingevict}
@@ -380,6 +401,17 @@ Xiao, G., Tang, J., Zuo, J., Guo, J., Yang, S., Tang, H., Fu, Y., and Han, S.
 \newblock {DuoAttention: Efficient Long-Context LLM Inference with Retrieval
   and Streaming Heads}.
 \newblock \emph{arXiv preprint arXiv:2410.10819}, 2024.
+
+\bibitem[Xie \& Alanwar(2026)Xie and Alanwar]{evictcert}
+Xie, P. and Alanwar, A.
+\newblock {Error Certificates for KV-Cache Eviction via Randomized Design}.
+\newblock \emph{arXiv preprint arXiv:2607.21475}, 2026.
+
+\bibitem[Yan et~al.(2025)Yan, Li, Zhang, Qin, Kong, Zhang, and Yang]{recalkv}
+Yan, X., Li, Z., Zhang, T., Qin, H., Kong, L., Zhang, Y., and Yang, X.
+\newblock {ReCalKV: Low-Rank KV Cache Compression via Head Reordering and
+  Offline Calibration}.
+\newblock \emph{arXiv preprint arXiv:2505.24357}, 2025.
 
 \bibitem[Yang et~al.(2025)Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao,
   et~al.]{qwen3}

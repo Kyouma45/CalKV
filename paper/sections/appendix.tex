@@ -777,6 +777,13 @@ RazorAttention & \best{\prelim{2.61}} & \best{\prelim{1.00}} & \best{\prelim{0.9
 \section{Extended related work}
 \label{app:related}
 
+\paragraph{Training-free corrections of the discarded attention.}
+Keyformer~\citep{keyformer} observes that discarding tokens changes the distribution of the remaining attention scores, and adds Gumbel noise to the score it uses to choose which tokens to keep; the attention used for generation is not corrected.
+Two recent methods correct it by keeping a random sample of the prompt's entries, drawn with known probabilities, instead of a deterministic top-$k$: \citet{probeviction} sample entries from a score-based proposal and reweight them by self-normalized importance sampling, and \citet{evictcert} keep each remaining token with a probability proportional to its score, add the log of its inverse probability to the token's logit, and derive a per-step error certificate from the sample.
+\citet{evictcert} also prove that no estimator computed only from what a deterministic eviction keeps, with selection that does not read the values, is consistent for its own error.
+\method{} instead stores the discarded tokens' mean key and value and learns a correction of them.
+Our training-free comparisons (\cref{sec:keep-or-summarize}, \cref{app:baselines}) cover fixed statistics of the discarded tokens, not sampling-based corrections.
+
 \paragraph{Learned memories of discarded tokens.}
 LESS~\citep{less} pairs eviction with a constant-size low-rank state.
 Infini-attention~\citep{infiniattention} adds a compressive memory to segment attention.
@@ -808,6 +815,10 @@ Recovery adapters trained after compression are common for pruned weights~\citep
 Our equal-size adapter control (\cref{sec:exp-mech}) has the same form, applied only while decoding; that it matches a compensation of the discarded tokens questions the premise of storing more of them.
 SmallKV~\citep{smallkv} instead compensates a compressed cache with the attention of a small companion model.
 GuidedQuant~\citep{guidedquant} weights layer-wise quantization error by the gradient of the end loss.
+
+\paragraph{Low-rank caches.}
+Low-rank methods compress the cache along the hidden dimension rather than the token axis, and can be combined with eviction.
+Palu~\citep{palu} factorizes the key and value projections and caches the low-rank intermediate states; ReCalKV~\citep{recalkv} fits its value factors in closed form to reconstruct each layer's value projection on calibration data, a layer-local objective.
 
 \paragraph{Multi-state and multi-timescale linear memory.}
 RetNet~\citep{retnet} assigns fixed decays per head.
